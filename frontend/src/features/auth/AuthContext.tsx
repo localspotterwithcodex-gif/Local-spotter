@@ -15,6 +15,7 @@ interface BackendUser {
   avatarUrl?: string | null;
   profileId?: string;
   isGuest?: boolean;
+  mfaSetupRequired?: boolean;
   createdAt: string;
 }
 
@@ -28,14 +29,17 @@ function mapBackendUser(u: BackendUser): User {
     avatarUrl: u.avatarUrl ?? undefined,
     role: u.role,
     isGuest: u.isGuest === true,
+    mfaSetupRequired: u.mfaSetupRequired === true,
     createdAt: u.createdAt,
   };
 }
 
 interface RegisterPayload {
-  email?: string;
-  phone?: string;
+  email: string;
+  phone: string;
   password: string;
+  /** From POST /auth/signup/phone/verify; the API refuses sign-up without it. */
+  phoneVerificationToken: string;
   role: UserRole;
   displayName: string;
   firstName?: string;
@@ -43,23 +47,22 @@ interface RegisterPayload {
   acceptTerms: boolean;
 }
 
-interface PendingVerification {
-  identifier: string;
-  channel: "EMAIL" | "MOBILE";
-  intendedRole: UserRole;
-}
-
 interface AuthContextType {
   user: User | null;
   role: UserRole;
   isAuthenticated: boolean;
   isLoading: boolean;
-  pendingVerification: PendingVerification | null;
   /** Logs in with an email, mobile number, or username (admins use username). */
-  login: (identifier: string, password: string) => Promise<User>;
+  login: (identifier: string, password: string) => Promise<User | { mfaToken: string } | { otpToken: string; phoneHint: string }>;
+  /** Login step 2 for customers and shop owners: the SMS code. */
+  verifyLoginOtp: (otpToken: string, code: string) => Promise<User>;
+  resendLoginOtp: (otpToken: string) => Promise<void>;
+  /** Admin login step 2: authenticator or recovery code. */
+  verifyMfa: (mfaToken: string, code: string) => Promise<User>;
   /** Signs in / up with a Google ID token. `role` is only needed for a brand-new account. */
   socialLogin: (provider: "google", token: string, role?: UserRole) => Promise<User>;
-  register: (payload: RegisterPayload) => Promise<void>;
+  /** Creates the account (phone already verified) and signs it in. */
+  register: (payload: RegisterPayload) => Promise<User>;
   /** Starts a password-less guest session for checkout (after the visitor accepted the terms). */
   startGuest: (payload: { name: string; email: string; phone?: string; acceptTerms: boolean }) => Promise<User>;
   /** Opens a guest session from the token of an emailed order link. */
@@ -68,8 +71,6 @@ interface AuthContextType {
   reloadUser: () => Promise<User | null>;
   /** Customer account becomes a shop-owner account (the API issues a new session). */
   becomeOwner: () => Promise<User>;
-  verifyCode: (code: string) => Promise<User>;
-  resendCode: () => Promise<void>;
   logout: () => void;
 }
 
@@ -78,7 +79,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [pendingVerification, setPendingVerification] = useState<PendingVerification | null>(null);
 
   // The session lives in an HttpOnly cookie that JavaScript cannot read, so the
   // only way to know who is signed in is to ask the backend.
@@ -89,8 +89,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       .then((me) => {
         if (!cancelled) setUser(mapBackendUser(me));
       })
-      .catch(() => {
+      .catch((err) => {
         if (!cancelled) setUser(null);
+        // A cookie the API rejects (expired, revoked) would make the proxy (src/proxy.ts) bounce between
+        // /login and the portal forever; ask the API to clear it.
+        if (err instanceof ApiError && err.status === 401) apiClient.post("/auth/logout").catch(() => undefined);
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -101,10 +104,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = useCallback(async (identifier: string, password: string) => {
-    const res = await apiClient.post<{ user: BackendUser }>("/auth/login", { identifier, password });
+    const res = await apiClient.post<{ user: BackendUser } | { mfaRequired: true; mfaToken: string } | { otpRequired: true; otpToken: string; phoneHint: string }>("/auth/login", { identifier, password });
+    if ("mfaToken" in res) return { mfaToken: res.mfaToken };
+    if ("otpToken" in res) return { otpToken: res.otpToken, phoneHint: res.phoneHint };
     const mapped = mapBackendUser(res.user);
     setUser(mapped);
     return mapped;
+  }, []);
+
+  const verifyMfa = useCallback(async (mfaToken: string, code: string) => {
+    const res = await apiClient.post<{ user: BackendUser }>("/auth/mfa/verify", { mfaToken, code });
+    const mapped = mapBackendUser(res.user);
+    setUser(mapped);
+    return mapped;
+  }, []);
+
+  const verifyLoginOtp = useCallback(async (otpToken: string, code: string) => {
+    const res = await apiClient.post<{ user: BackendUser }>("/auth/login/otp", { otpToken, code });
+    const mapped = mapBackendUser(res.user);
+    setUser(mapped);
+    return mapped;
+  }, []);
+
+  const resendLoginOtp = useCallback(async (otpToken: string) => {
+    await apiClient.post("/auth/login/otp/resend", { otpToken });
   }, []);
 
   const socialLogin = useCallback(async (provider: "google", token: string, role?: UserRole) => {
@@ -115,17 +138,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const register = useCallback(async (payload: RegisterPayload) => {
-    const res = await apiClient.post<{
-      pendingVerification: boolean;
-      verificationChannel: "EMAIL" | "MOBILE";
-      identifier: string;
-    }>("/auth/register", payload);
-
-    setPendingVerification({
-      identifier: res.identifier,
-      channel: res.verificationChannel,
-      intendedRole: payload.role,
-    });
+    const res = await apiClient.post<{ user: BackendUser }>("/auth/register", payload);
+    const mapped = mapBackendUser(res.user);
+    setUser(mapped);
+    return mapped;
   }, []);
 
   const startGuest = useCallback(async (payload: { name: string; email: string; phone?: string; acceptTerms: boolean }) => {
@@ -161,35 +177,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const verifyCode = useCallback(
-    async (code: string) => {
-      if (!pendingVerification) {
-        throw new ApiError("No verification pending", 400, null);
-      }
-      const res = await apiClient.post<{ user: BackendUser }>("/auth/verify-code", {
-        identifier: pendingVerification.identifier,
-        code,
-      });
-      const mapped = mapBackendUser(res.user);
-      setUser(mapped);
-      setPendingVerification(null);
-      return mapped;
-    },
-    [pendingVerification]
-  );
-
-  const resendCode = useCallback(async () => {
-    if (!pendingVerification) return;
-    await apiClient.post("/auth/resend-code", { identifier: pendingVerification.identifier });
-  }, [pendingVerification]);
-
   const logout = useCallback(() => {
     // Ask the backend to clear the HttpOnly cookie, then do a full navigation so
     // every portal's in-memory state (dashboards, cart) is discarded and the
-    // middleware re-evaluates the (now absent) session.
+    // proxy re-evaluates the (now absent) session.
     const finish = () => {
       setUser(null);
-      setPendingVerification(null);
       if (typeof window !== "undefined") {
         document.cookie = "ls_guest=; path=/; max-age=0";
         window.location.assign("/login");
@@ -205,16 +198,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role: user?.role ?? "PUBLIC",
         isAuthenticated: !!user,
         isLoading,
-        pendingVerification,
         login,
+        verifyMfa,
+        verifyLoginOtp,
+        resendLoginOtp,
         socialLogin,
         register,
         startGuest,
         openGuestLink,
         reloadUser,
         becomeOwner,
-        verifyCode,
-        resendCode,
         logout,
       }}
     >

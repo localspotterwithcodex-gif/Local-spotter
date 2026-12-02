@@ -8,11 +8,12 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { Prisma, UserRole, UserStatus } from '@prisma/client';
+import { Prisma, UserRole, UserStatus, OtpPurpose } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { Resolver } from 'dns/promises';
@@ -24,6 +25,9 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { normalizeMobile } from '../common/phone';
 import { SMS_VERIFIER, SmsVerifier } from './sms/sms-verifier';
+import { OtpService } from './otp/otp.service';
+import { decryptSecret, encryptSecret, parseEncryptionKey } from '../common/crypto/secret-box';
+import { generateRecoveryCodes, generateTotpSecret, hashRecoveryCode, otpauthUrl, verifyTotp } from './mfa/totp';
 
 /** Stored instead of a code hash when the SMS provider owns the code (Twilio Verify). */
 const SMS_PROVIDER_CODE = 'sms-provider';
@@ -34,14 +38,24 @@ export const RESEND_COOLDOWN_MS = 60 * 1000;
 export const MAX_VERIFICATION_ATTEMPTS = 5;
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const BCRYPT_ROUNDS = 12;
+/** Purpose of the short-lived token between password and TOTP step; never accepted as a session. */
+export const MFA_LOGIN_PURPOSE = 'mfa-login';
+/** Purpose of the short-lived token between password and SMS code; never accepted as a session. */
+export const OTP_LOGIN_PURPOSE = 'otp-login';
+/** Purpose of the signed 'trusted device' cookie (LOGIN_OTP_TRUST_DAYS > 0). */
+export const TRUSTED_DEVICE_PURPOSE = 'trusted-device';
+const RESET_CODE_TOKEN_TTL_MS = 10 * 60 * 1000;
 /** Pre-computed hash so login timing does not reveal whether an account exists. */
 const DUMMY_HASH = '$2b$12$C6UzMDM.H6dfI/f/IKcEeO5VnVTfKkfUlZqe1k3sFvD0jV6mQXZ3W';
 
-const GENERIC_REGISTER_RESPONSE = (identifier: string, channel: 'EMAIL' | 'MOBILE') => ({
-  pendingVerification: true,
-  verificationChannel: channel,
-  identifier,
-});
+/** Sign-up: a verified number must be used within this time. */
+const SIGNUP_TOKEN_TTL_MS = 30 * 60 * 1000;
+/** Sign-up: at most this many codes per number per window (on top of the 60 s cooldown). */
+
+const PHONE_FORMAT_ERROR = () =>
+  new BadRequestException({ code: 'PHONE_FORMAT', message: 'Voer je mobiele nummer in met landcode, bijv. +31 6 12345678 of +91 63741 74789' });
+const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
+const isUniqueViolation = (err: unknown) => err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 
 /** Profiles plus their picture, so every auth response can carry the avatar URL. */
 const WITH_PROFILES = {
@@ -63,78 +77,120 @@ export class AuthService {
     private config: ConfigService,
     @Inject(MAIL_PROVIDER) private mail: MailProvider,
     @Inject(SMS_VERIFIER) private sms: SmsVerifier,
+    private smsCodes: OtpService,
   ) {}
 
+  /**
+   * Sign-up step 1: sends a code to a number before any account exists. The server enforces the
+   * 60 s cooldown and an hourly cap per number; the route adds a per-IP limit.
+   */
+  /** Twilio Verify only when no SMS provider is set (temporary: removed once Bird is verified on staging). */
+  private externalVerifier() {
+    return !this.smsCodes.canSend() && this.sms.isConfigured() ? this.sms : undefined;
+  }
+
+  /**
+   * Sign-up step 1: sends a code to a number before any account exists. OtpService enforces the cooldown and the
+   * hourly/daily caps per number; the route adds a per-IP limit.
+   */
+  async sendSignupCode(phone: string, ctx: { ip?: string; locale?: 'nl' | 'en' } = {}) {
+    const mobile = normalizeMobile(phone);
+    if (!mobile) throw PHONE_FORMAT_ERROR();
+    const external = this.externalVerifier();
+    if (!this.smsCodes.canSend(external)) throw new HttpException('Registratie is tijdelijk niet beschikbaar', HttpStatus.SERVICE_UNAVAILABLE);
+    return this.smsCodes.send(OtpPurpose.SIGNUP, mobile, { ...ctx, external });
+  }
+
+  /**
+   * Sign-up step 2: checks the code and returns a one-time token bound to this number. Each attempt is
+   * counted before the check; a used or expired code is refused (no replay).
+   */
+  async verifySignupCode(phone: string, code: string) {
+    const mobile = normalizeMobile(phone);
+    if (!mobile) throw new BadRequestException({ code: 'OTP_INVALID', message: 'Ongeldige of verlopen code' });
+    const token = crypto.randomBytes(32).toString('base64url');
+    await this.smsCodes.verify(
+      OtpPurpose.SIGNUP,
+      mobile,
+      code,
+      { verifiedAt: new Date(), tokenHash: sha256(token), expiresAt: new Date(Date.now() + SIGNUP_TOKEN_TTL_MS) },
+      this.externalVerifier(),
+    );
+    return { phone: mobile, verificationToken: token };
+  }
+
+  /**
+   * Sign-up step 3. Needs the token from a verified phone; the token is consumed in the same
+   * transaction that creates the account, and the database's unique email/mobile constraints
+   * decide any race between parallel sign-ups.
+   */
   async register(dto: RegisterDto) {
-    // Sign-up needs both: the mobile number is verified with an SMS code, the e-mail address must exist.
     const email = dto.email.toLowerCase().trim();
     const mobile = normalizeMobile(dto.phone);
-    if (!mobile) {
-      throw new BadRequestException({ code: 'PHONE_FORMAT', message: 'Voer je mobiele nummer in met landcode, bijv. +31 6 12345678 of +91 63741 74789' });
-    }
-    if (!(await this.emailDomainAcceptsMail(email))) {
-      throw new BadRequestException({ code: 'EMAIL_INVALID', message: 'Dit e-mailadres kan geen e-mail ontvangen. Controleer het adres.' });
-    }
+    if (!mobile) throw PHONE_FORMAT_ERROR();
     if (dto.role !== UserRole.CONSUMER && dto.role !== UserRole.BUSINESS_OWNER) {
       // Defence in depth: the DTO already restricts this; privileged roles are
       // never created through public registration.
       throw new BadRequestException('Rol moet CONSUMER of BUSINESS_OWNER zijn');
     }
-    const verificationChannel = 'MOBILE' as const;
-    const canDeliver = this.sms.isConfigured() || (this.mail.isConfigured() && this.mail.supports('SMS'));
-    if (!canDeliver) {
-      // Do not create accounts nobody can verify (e.g. mobile signup while no SMS provider exists).
-      throw new HttpException('Registratie is tijdelijk niet beschikbaar', HttpStatus.SERVICE_UNAVAILABLE);
+    const verification = { mobile, purpose: OtpPurpose.SIGNUP, tokenHash: sha256(dto.phoneVerificationToken), verifiedAt: { not: null }, expiresAt: { gt: new Date() } };
+    const notVerified = () => new BadRequestException({ code: 'PHONE_NOT_VERIFIED', message: 'Bevestig eerst je mobiele nummer met de sms-code.' });
+    // Checked before the duplicate check, so only the owner of the number learns which details are taken.
+    if (!(await this.prisma.phoneVerification.findFirst({ where: verification, select: { id: true } }))) throw notVerified();
+    if (!(await this.emailDomainAcceptsMail(email))) {
+      throw new BadRequestException({ code: 'EMAIL_INVALID', message: 'Dit e-mailadres kan geen e-mail ontvangen. Controleer het adres.' });
     }
-    const identifier = mobile;
-
-    const existingUser = await this.prisma.user.findFirst({
-      where: { OR: [{ email: { equals: email, mode: 'insensitive' } }, { mobile }] },
-    });
-
-    if (existingUser) {
-      // Same response as a fresh registration (no account enumeration). The
-      // real owner is told on the contact detail that matched.
-      if (existingUser.email?.toLowerCase() === email) await this.notifyExistingAccount(existingUser, 'EMAIL', email);
-      else await this.notifyExistingAccount(existingUser, 'MOBILE', mobile);
-      return GENERIC_REGISTER_RESPONSE(identifier, verificationChannel);
-    }
+    await this.assertContactsAreNew(email, mobile);
 
     const passwordHash = await bcrypt.hash(dto.password, BCRYPT_ROUNDS);
-
-    const user = await this.prisma.$transaction(async (tx) => {
-      const newUser = await tx.user.create({
-        data: {
-          email,
-          mobile,
-          passwordHash,
-          role: dto.role,
-          status: UserStatus.PENDING_VERIFICATION,
-          consentAcceptedAt: new Date(),
-          consentVersion: CONSENT_VERSION,
-        },
-      });
-
-      if (dto.role === UserRole.CONSUMER) {
-        await tx.consumerProfile.create({
+    let user: UserWithProfiles;
+    try {
+      user = await this.prisma.$transaction(async (tx) => {
+        const { count } = await tx.phoneVerification.deleteMany({ where: verification });
+        if (count !== 1) throw notVerified();
+        const now = new Date();
+        const newUser = await tx.user.create({
           data: {
-            userId: newUser.id,
-            displayName: dto.displayName,
-            firstName: dto.firstName || null,
-            lastName: dto.lastName || null,
-            phone: mobile,
+            email,
+            mobile,
+            passwordHash,
+            role: dto.role,
+            status: UserStatus.ACTIVE,
+            mobileVerifiedAt: now,
+            consentAcceptedAt: now,
+            consentVersion: CONSENT_VERSION,
           },
         });
-      } else {
-        await tx.businessOwnerProfile.create({
-          data: { userId: newUser.id, displayName: dto.displayName, phone: mobile },
-        });
+        if (dto.role === UserRole.CONSUMER) {
+          await tx.consumerProfile.create({
+            data: { userId: newUser.id, displayName: dto.displayName, firstName: dto.firstName || null, lastName: dto.lastName || null, phone: mobile },
+          });
+        } else {
+          await tx.businessOwnerProfile.create({ data: { userId: newUser.id, displayName: dto.displayName, phone: mobile } });
+        }
+        return tx.user.findUniqueOrThrow({ where: { id: newUser.id }, include: WITH_PROFILES });
+      });
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        await this.assertContactsAreNew(email, mobile); // says which detail a parallel sign-up took
+        throw new ConflictException({ code: 'ACCOUNT_EXISTS', message: 'Er bestaat al een account met deze gegevens. Log in.' });
       }
-      return newUser;
-    });
+      throw err;
+    }
+    return { accessToken: this.generateJwt(user), user: this.sanitizeUser(user) };
+  }
 
-    await this.issueVerificationCode(user.id, verificationChannel, identifier);
-    return GENERIC_REGISTER_RESPONSE(identifier, verificationChannel);
+  /** Sign-up refuses an e-mail address or number that already has an account, and says which. */
+  private async assertContactsAreNew(email: string, mobile: string) {
+    const taken = await this.prisma.user.findMany({
+      where: { OR: [{ email: { equals: email, mode: 'insensitive' } }, { mobile }] },
+      select: { email: true, mobile: true },
+    });
+    const emailTaken = taken.some((u) => u.email?.toLowerCase() === email);
+    const mobileTaken = taken.some((u) => u.mobile === mobile);
+    if (emailTaken && mobileTaken) throw new ConflictException({ code: 'ACCOUNT_EXISTS', message: 'Er bestaat al een account met deze gegevens. Log in.' });
+    if (emailTaken) throw new ConflictException({ code: 'EMAIL_EXISTS', message: 'Er bestaat al een account met dit e-mailadres. Log in.' });
+    if (mobileTaken) throw new ConflictException({ code: 'MOBILE_EXISTS', message: 'Dit mobiele nummer is al geregistreerd. Log in.' });
   }
 
   /**
@@ -166,28 +222,15 @@ export class AuthService {
     return Date.now() - issuedAt < RESEND_COOLDOWN_MS;
   }
 
-  private async notifyExistingAccount(user: { id: string; status: UserStatus; verificationCodeExpiresAt: Date | null }, channel: 'EMAIL' | 'MOBILE', identifier: string) {
-    try {
-      if (user.status === UserStatus.PENDING_VERIFICATION) {
-        if (this.codeRecentlySent(user)) return;
-        await this.issueVerificationCode(user.id, channel, identifier);
-      } else if (channel === 'EMAIL' || !this.sms.isConfigured()) {
-        // Verify-style SMS providers only send codes, so an existing mobile account gets no free-text notice.
-        await this.mail.send({
-          to: identifier,
-          channel: channel === 'EMAIL' ? 'EMAIL' : 'SMS',
-          subject: 'Je hebt al een LocalSpotter-account',
-          text: 'Iemand probeerde een account aan te maken met dit adres. Je hebt al een account: log in of gebruik "Wachtwoord vergeten".',
-        });
-      }
-    } catch (err) {
-      this.logger.warn(`Could not notify existing account holder (${err instanceof Error ? err.name : 'error'})`);
-    }
-  }
-
   /** HMAC so a database leak alone does not reveal valid one-time codes. */
   private hashCode(userId: string, code: string): string {
     return crypto.createHmac('sha256', this.config.getOrThrow<string>('JWT_SECRET')).update(`otp:${userId}:${code}`).digest('hex');
+  }
+
+  private codeMatches(storedHash: string, id: string, code: string): boolean {
+    const expected = Buffer.from(storedHash, 'hex');
+    const actual = Buffer.from(this.hashCode(id, code), 'hex');
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
   }
 
   /**
@@ -253,7 +296,12 @@ export class AuthService {
       throw invalid();
     }
 
-    if (user.verificationAttempts >= MAX_VERIFICATION_ATTEMPTS) {
+    // Count the attempt before comparing, atomically, so parallel guesses can't exceed the limit.
+    const counted = await this.prisma.user.updateMany({
+      where: { id: user.id, verificationAttempts: { lt: MAX_VERIFICATION_ATTEMPTS } },
+      data: { verificationAttempts: { increment: 1 } },
+    });
+    if (counted.count === 0) {
       // Code burned: the user must request a new one.
       await this.prisma.user.update({ where: { id: user.id }, data: { verificationCode: null, verificationCodeExpiresAt: null } });
       throw new HttpException('Te veel pogingen. Vraag een nieuwe code aan.', HttpStatus.TOO_MANY_REQUESTS);
@@ -263,15 +311,10 @@ export class AuthService {
     if (user.verificationCode === SMS_PROVIDER_CODE) {
       matches = !!user.mobile && (await this.sms.check(user.mobile, code));
     } else {
-      const expected = Buffer.from(user.verificationCode, 'hex');
-      const actual = Buffer.from(this.hashCode(user.id, code), 'hex');
-      matches = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+      matches = this.codeMatches(user.verificationCode, user.id, code);
     }
 
-    if (!matches) {
-      await this.prisma.user.update({ where: { id: user.id }, data: { verificationAttempts: { increment: 1 } } });
-      throw invalid();
-    }
+    if (!matches) throw invalid();
 
     const updated = await this.prisma.user.update({
       where: { id: user.id },
@@ -306,7 +349,7 @@ export class AuthService {
     });
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, ctx: { ip?: string; locale?: 'nl' | 'en'; trustedDevice?: string } = {}) {
     const user = await this.findByIdentifier(dto.identifier);
 
     // Always run one bcrypt comparison so response time does not reveal
@@ -324,9 +367,154 @@ export class AuthService {
       throw new UnauthorizedException('Account is nog niet geverifieerd. Controleer je e-mail of telefoon voor de verificatiecode.');
     }
 
+    if (user.role === UserRole.SUPER_ADMIN && user.mfaEnabledAt) {
+      // Password was right; the session is only issued after the second factor (verifyMfaLogin).
+      return { mfaRequired: true as const, mfaToken: this.jwtService.sign({ sub: user.id, purpose: MFA_LOGIN_PURPOSE, sv: user.sessionVersion }, { expiresIn: '5m' }) };
+    }
+
+    // Customers and shop owners with a verified mobile confirm each login with an SMS code (8.3; D1: every login
+    // unless LOGIN_OTP_TRUST_DAYS trusts this device). Admins use the authenticator app instead (D9).
+    // D-013: accounts without a verified mobile (older or social-login accounts) cannot get a code and log in as before.
+    const external = this.externalVerifier();
+    if (user.role !== UserRole.SUPER_ADMIN && user.mobile && user.mobileVerifiedAt && this.smsCodes.canSend(external) && !this.isTrustedDevice(ctx.trustedDevice, user)) {
+      await this.sendLoginCode(user.id, user.mobile, ctx);
+      return {
+        otpRequired: true as const,
+        otpToken: this.jwtService.sign({ sub: user.id, purpose: OTP_LOGIN_PURPOSE, sv: user.sessionVersion }, { expiresIn: '10m' }),
+        phoneHint: `•••• ${user.mobile.slice(-4)}`,
+      };
+    }
+
     await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
 
     return { accessToken: this.generateJwt(user), user: this.sanitizeUser(user) };
+  }
+
+  /** Sends a login code; a second login within the cooldown re-uses the code that was just sent. */
+  private async sendLoginCode(userId: string, mobile: string, ctx: { ip?: string; locale?: 'nl' | 'en' }) {
+    try {
+      return await this.smsCodes.send(OtpPurpose.LOGIN, mobile, { userId, ip: ctx.ip, locale: ctx.locale, external: this.externalVerifier() });
+    } catch (err) {
+      if (err instanceof HttpException && (err.getResponse() as { code?: string })?.code === 'OTP_COOLDOWN') return null;
+      throw err;
+    }
+  }
+
+  private async loginOtpUser(otpToken: string) {
+    const invalid = () => new UnauthorizedException('Ongeldige of verlopen code');
+    let payload: { sub?: string; purpose?: string; sv?: number };
+    try {
+      payload = this.jwtService.verify(otpToken);
+    } catch {
+      throw invalid();
+    }
+    if (payload.purpose !== OTP_LOGIN_PURPOSE || !payload.sub) throw invalid();
+    const user = await this.prisma.user.findUnique({ where: { id: payload.sub }, include: WITH_PROFILES });
+    if (!user || user.status !== UserStatus.ACTIVE || !user.mobile || !user.mobileVerifiedAt || (payload.sv ?? 0) !== user.sessionVersion) throw invalid();
+    return user as UserWithProfiles & { mobile: string };
+  }
+
+  /** Login step 2: the SMS code. Issues the session (and, if enabled, a trusted-device token). */
+  async verifyLoginOtp(otpToken: string, code: string) {
+    const user = await this.loginOtpUser(otpToken);
+    await this.smsCodes.verify(OtpPurpose.LOGIN, user.mobile, code, { consumedAt: new Date() }, this.externalVerifier());
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    const days = this.trustDays();
+    return {
+      accessToken: this.generateJwt(user),
+      user: this.sanitizeUser(user),
+      trustedDevice: days > 0 ? this.jwtService.sign({ sub: user.id, purpose: TRUSTED_DEVICE_PURPOSE, sv: user.sessionVersion }, { expiresIn: `${days}d` }) : null,
+      trustedDeviceMaxAgeMs: days * 24 * 60 * 60 * 1000,
+    };
+  }
+
+  async resendLoginOtp(otpToken: string, ctx: { ip?: string; locale?: 'nl' | 'en' } = {}) {
+    const user = await this.loginOtpUser(otpToken);
+    return this.smsCodes.send(OtpPurpose.LOGIN, user.mobile, { userId: user.id, ...ctx, external: this.externalVerifier() });
+  }
+
+  private trustDays(): number {
+    const n = Number(this.config.get<string>('LOGIN_OTP_TRUST_DAYS') ?? 0);
+    return Number.isInteger(n) && n > 0 ? Math.min(n, 90) : 0;
+  }
+
+  /** A device stays trusted until it expires or the account's sessions are revoked (password reset, ...). */
+  private isTrustedDevice(token: string | undefined, user: { id: string; sessionVersion: number }): boolean {
+    if (!token || this.trustDays() === 0) return false;
+    try {
+      const p = this.jwtService.verify(token) as { sub?: string; purpose?: string; sv?: number };
+      return p.purpose === TRUSTED_DEVICE_PURPOSE && p.sub === user.id && (p.sv ?? 0) === user.sessionVersion;
+    } catch {
+      return false;
+    }
+  }
+
+  // ==========================================
+  // ADMIN MFA (TOTP + one-time recovery codes)
+  // ==========================================
+
+  private mfaKey(): Buffer {
+    const key = parseEncryptionKey(this.config.get<string>('ENCRYPTION_KEY'));
+    if (!key) throw new ServiceUnavailableException('MFA is unavailable: ENCRYPTION_KEY is not configured');
+    return key;
+  }
+
+  /** Step 1 of enrolment: stores a new (not yet active) secret and returns it for the authenticator app. */
+  async startMfaEnrollment(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.role !== UserRole.SUPER_ADMIN) throw new NotFoundException('Gebruiker niet gevonden');
+    if (user.mfaEnabledAt) throw new ConflictException('Tweestapsverificatie is al ingeschakeld');
+    const secret = generateTotpSecret();
+    await this.prisma.user.update({ where: { id: userId }, data: { mfaSecret: encryptSecret(secret, this.mfaKey()) } });
+    return { secret, otpauthUrl: otpauthUrl(secret, user.username ?? user.email ?? 'admin') };
+  }
+
+  /** Step 2: a valid code activates MFA, revokes older sessions and returns the recovery codes (shown once). */
+  async enableMfa(userId: string, code: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || user.role !== UserRole.SUPER_ADMIN || !user.mfaSecret) throw new BadRequestException('Start eerst het instellen van tweestapsverificatie');
+    if (user.mfaEnabledAt) throw new ConflictException('Tweestapsverificatie is al ingeschakeld');
+    if (!verifyTotp(decryptSecret(user.mfaSecret, this.mfaKey()), code)) throw new BadRequestException('Ongeldige code');
+    const { codes, hashes } = generateRecoveryCodes();
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: { mfaEnabledAt: new Date(), mfaRecoveryCodes: hashes, sessionVersion: { increment: 1 } },
+      include: WITH_PROFILES,
+    });
+    await this.prisma.auditLog.create({ data: { actorUserId: userId, action: 'MFA_ENABLED', targetType: 'USER', targetId: userId } });
+    return { accessToken: this.generateJwt(updated, true), user: this.sanitizeUser(updated), recoveryCodes: codes };
+  }
+
+  /** Second login step: TOTP code or one recovery code (consumed atomically). */
+  async verifyMfaLogin(mfaToken: string, code: string) {
+    const invalid = () => new UnauthorizedException('Ongeldige of verlopen code');
+    let payload: { sub?: string; purpose?: string; sv?: number };
+    try {
+      payload = this.jwtService.verify(mfaToken);
+    } catch {
+      throw invalid();
+    }
+    if (payload.purpose !== MFA_LOGIN_PURPOSE || !payload.sub) throw invalid();
+    const user = await this.prisma.user.findUnique({ where: { id: payload.sub }, include: WITH_PROFILES });
+    if (!user || user.status !== UserStatus.ACTIVE || !user.mfaEnabledAt || !user.mfaSecret || (payload.sv ?? 0) !== user.sessionVersion) throw invalid();
+
+    const ok = /^\d{6}$/.test(code)
+      ? verifyTotp(decryptSecret(user.mfaSecret, this.mfaKey()), code)
+      : await this.useRecoveryCode(user.id, code);
+    if (!ok) throw invalid();
+
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    return { accessToken: this.generateJwt(user, true), user: this.sanitizeUser(user) };
+  }
+
+  private async useRecoveryCode(userId: string, code: string): Promise<boolean> {
+    const hash = hashRecoveryCode(code);
+    const removed = await this.prisma.$executeRaw`
+      UPDATE "users" SET "mfa_recovery_codes" = array_remove("mfa_recovery_codes", ${hash})
+      WHERE "id" = ${userId}::uuid AND ${hash} = ANY("mfa_recovery_codes")`;
+    if (removed !== 1) return false;
+    await this.prisma.auditLog.create({ data: { actorUserId: userId, action: 'MFA_RECOVERY_CODE_USED', targetType: 'USER', targetId: userId } });
+    return true;
   }
 
   /** Removes the provider link (idempotent). The user's own account is kept until they ask for full deletion. */
@@ -447,15 +635,31 @@ export class AuthService {
     return this.sanitizeUser(user);
   }
 
-  async forgotPassword(dto: ForgotPasswordDto) {
-    const response = { message: 'Als de e-mail bekend is bij ons, is er een herstelinstructie verzonden.' };
-    if (!this.mail.isConfigured()) {
+  /**
+   * Step 1 of a password reset, by e-mail address or phone number. With a verified mobile the code goes by SMS
+   * (8.3); otherwise the e-mail link is sent. The answer is the same in every case, so it never reveals an account.
+   */
+  async forgotPassword(dto: ForgotPasswordDto, ctx: { ip?: string; locale?: 'nl' | 'en' } = {}) {
+    const response = { message: 'Als het account bij ons bekend is, hebben we een sms-code of een herstellink gestuurd.' };
+    const external = this.externalVerifier();
+    if (!this.mail.isConfigured() && !this.smsCodes.canSend(external)) {
       throw new HttpException('Wachtwoordherstel is tijdelijk niet beschikbaar', HttpStatus.SERVICE_UNAVAILABLE);
     }
+    const identifier = (dto.identifier ?? dto.email ?? '').trim();
+    const user = identifier ? await this.findByIdentifier(identifier) : null;
+    if (!user || user.status === UserStatus.DELETED || user.isGuest) return response;
 
-    const email = dto.email.toLowerCase().trim();
-    const user = await this.prisma.user.findFirst({ where: { email } });
-    if (!user || user.status === UserStatus.DELETED) return response;
+    if (user.mobile && user.mobileVerifiedAt && this.smsCodes.canSend(external)) {
+      try {
+        await this.smsCodes.send(OtpPurpose.PASSWORD_RESET, user.mobile, { userId: user.id, ...ctx, external });
+      } catch (err) {
+        // Cooldown, limits or a failed SMS must not reveal that the account exists.
+        this.logger.warn(`Password reset code not sent (${err instanceof HttpException ? err.getStatus() : 'error'})`);
+      }
+      return response;
+    }
+    if (!user.email || !this.mail.isConfigured()) return response;
+    const email = user.email;
 
     const token = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -484,6 +688,23 @@ export class AuthService {
     return response;
   }
 
+  /** Step 2 with an SMS code: returns a one-time reset token (10 min) for /auth/reset-password. */
+  async verifyResetCode(identifier: string, code: string) {
+    const invalid = () => new BadRequestException({ code: 'OTP_INVALID', message: 'Ongeldige of verlopen code' });
+    const user = await this.findByIdentifier(identifier);
+    if (!user || !user.mobile || !user.mobileVerifiedAt || user.status === UserStatus.DELETED) throw invalid();
+    await this.smsCodes.verify(OtpPurpose.PASSWORD_RESET, user.mobile, code, { consumedAt: new Date() }, this.externalVerifier());
+
+    const token = crypto.randomBytes(32).toString('hex');
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } }),
+      this.prisma.passwordResetToken.create({
+        data: { userId: user.id, tokenHash: crypto.createHash('sha256').update(token).digest('hex'), expiresAt: new Date(Date.now() + RESET_CODE_TOKEN_TTL_MS) },
+      }),
+    ]);
+    return { resetToken: token };
+  }
+
   async resetPassword(dto: ResetPasswordDto) {
     const tokenHash = crypto.createHash('sha256').update(dto.token).digest('hex');
 
@@ -494,10 +715,16 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
 
-    await this.prisma.$transaction([
-      this.prisma.user.update({ where: { id: resetToken.userId }, data: { passwordHash } }),
-      this.prisma.passwordResetToken.update({ where: { id: resetToken.id }, data: { usedAt: new Date() } }),
-    ]);
+    await this.prisma.$transaction(async (tx) => {
+      // Claim the token atomically: a concurrent request with the same token gets count 0.
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: { id: resetToken.id, usedAt: null, expiresAt: { gt: new Date() } },
+        data: { usedAt: new Date() },
+      });
+      if (claimed.count !== 1) throw new BadRequestException('Ongeldige of verlopen reset token');
+      // New password ends every existing session.
+      await tx.user.update({ where: { id: resetToken.userId }, data: { passwordHash, sessionVersion: { increment: 1 } } });
+    });
 
     return { message: 'Wachtwoord succesvol bijgewerkt. Je kunt nu inloggen.' };
   }
@@ -509,9 +736,9 @@ export class AuthService {
     return 24 * 60 * 60 * 1000;
   }
 
-  private generateJwt(user: { id: string; role: UserRole }): string {
+  private generateJwt(user: { id: string; role: UserRole; sessionVersion: number }, mfa = false): string {
     // No PII in the token: it is also readable by the Next.js edge middleware.
-    return this.jwtService.sign({ sub: user.id, role: user.role });
+    return this.jwtService.sign({ sub: user.id, role: user.role, sv: user.sessionVersion, ...(mfa ? { mfa: true } : {}) });
   }
 
   private sanitizeUser(user: UserWithProfiles) {

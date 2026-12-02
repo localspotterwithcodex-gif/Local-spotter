@@ -55,7 +55,7 @@ function make(conversation: any = baseConversation) {
   };
   const notifications = { notifyUser: jest.fn().mockResolvedValue(undefined) };
   const employees = { isActiveStaff: jest.fn().mockResolvedValue(false), canAccessShop: jest.fn().mockResolvedValue(false) };
-  const media = { uploadImage: jest.fn().mockResolvedValue({ id: 'asset1', url: 'https://img/new.jpg' }) };
+  const media = { uploadImage: jest.fn().mockResolvedValue({ id: 'asset1', url: 'https://img/new.jpg' }), readableUrl: jest.fn(async (a: { url: string } | null) => a?.url ?? null) };
   return { svc: new ChatService(prisma, notifications as any, media as any, employees as any), prisma, notifications, media, employees };
 }
 
@@ -118,7 +118,8 @@ describe('ChatService', () => {
   it('scopes the list per role', async () => {
     const { svc, prisma } = make();
     await svc.list(consumer);
-    expect(prisma.conversation.findMany.mock.calls[0][0].where).toEqual({ consumerProfileId: 'c1' });
+    // Customers don't see conversations they hid themselves (the shop still does).
+    expect(prisma.conversation.findMany.mock.calls[0][0].where).toEqual({ consumerProfileId: 'c1', consumerHiddenAt: null });
     await svc.list(owner);
     expect(prisma.conversation.findMany.mock.calls[1][0].where).toEqual({ business: { ownerProfileId: 'o1' } });
     await expect(svc.list(admin)).rejects.toBeInstanceOf(ForbiddenException);

@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { validateEnv } from './config/env.validation';
 import { MailModule } from './mail/mail.module';
+import { SmsModule } from './sms/sms.module';
 import { OriginCheckGuard } from './common/guards/origin-check.guard';
 import { PrismaModule } from './prisma/prisma.module';
 import { HealthModule } from './health/health.module';
@@ -38,10 +39,12 @@ import { ReviewsModule } from './reviews/reviews.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      // .env.local (git-ignored, local overrides) wins over .env; missing files are skipped.
+      envFilePath: ['.env.local', '.env'],
       validate: validateEnv,
     }),
     MailModule,
+    SmsModule,
     TranslationModule,
     MediaModule,
     FinanceModule,
