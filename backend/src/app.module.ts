@@ -39,7 +39,8 @@ import { ReviewsModule } from './reviews/reviews.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      // .env.local (git-ignored, local overrides) wins over .env; missing files are skipped.
+      envFilePath: ['.env.local', '.env'],
       validate: validateEnv,
     }),
     MailModule,
