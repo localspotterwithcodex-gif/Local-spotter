@@ -11,6 +11,7 @@ import { SocialButtons } from "@/components/auth/SocialButtons";
 import { useAuth } from "@/features/auth/AuthContext";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/hooks/useErrorMessage";
+import { useWebOtp } from "@/lib/hooks/useWebOtp";
 import { routeForRole, safeRedirect } from "@/lib/auth/redirect";
 import type { User } from "@/types/user";
 
@@ -31,6 +32,7 @@ function LoginForm() {
   const [mfaToken, setMfaToken] = useState("");
   const [mfaCode, setMfaCode] = useState("");
   const [smsHint, setSmsHint] = useState(""); // set only for the SMS step
+  useWebOtp(!!mfaToken && !!smsHint, setMfaCode);
   const [notice, setNotice] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {

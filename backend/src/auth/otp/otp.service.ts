@@ -26,11 +26,26 @@ export interface ExternalVerifier {
 
 const sha256 = (v: string) => crypto.createHash('sha256').update(v).digest('hex');
 
-export function otpText(code: string, purpose: OtpPurpose, locale: 'nl' | 'en'): string {
+/**
+ * With `host`, the last line is the origin-bound format ("@host #code") read by Android Chrome's WebOTP API and
+ * iOS/macOS Safari autofill, which then offer the code only on that site (no autofill on a phishing domain).
+ */
+export function otpText(code: string, purpose: OtpPurpose, locale: 'nl' | 'en', host?: string): string {
   const min = OTP_TTL_MS[purpose] / 60_000;
-  return locale === 'en'
+  const text = locale === 'en'
     ? `LocalSpotter: your code is ${code}. Valid for ${min} min. Never share this code.`
     : `LocalSpotter: je code is ${code}. Geldig ${min} min. Deel deze code met niemand.`;
+  return host ? `${text}\n\n@${host} #${code}` : text;
+}
+
+/** Hostname of the site that asks for the code (FRONTEND_URL, else the first CORS_ORIGIN); undefined if unparsable. */
+export function otpHost(config: ConfigService): string | undefined {
+  const url = config.get<string>('FRONTEND_URL') || (config.get<string>('CORS_ORIGIN') || 'http://localhost:3000').split(',')[0];
+  try {
+    return new URL(url.trim()).hostname || undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -117,7 +132,7 @@ export class OtpService {
       const sent = await this.sms.send({
         purpose: SMS_PURPOSE[purpose],
         to: mobile,
-        text: otpText(code!, purpose, opts.locale ?? 'nl'),
+        text: otpText(code!, purpose, opts.locale ?? 'nl', otpHost(this.config)),
         category: 'authentication',
         idempotencyKey: `otp:${rowId}:${now.getTime()}`,
         userId: opts.userId ?? null,

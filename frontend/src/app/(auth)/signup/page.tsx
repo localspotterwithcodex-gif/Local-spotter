@@ -13,6 +13,7 @@ import { useAuth } from "@/features/auth/AuthContext";
 import { PASSWORD_RULES, emailLooksValid, fullMobile, mobileLooksValid, passwordOk } from "@/features/auth/signupRules";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/hooks/useErrorMessage";
+import { useWebOtp } from "@/lib/hooks/useWebOtp";
 import { ApiError, apiClient } from "@/lib/api/client";
 
 /** Netherlands first (default); the rest lets international numbers sign up. */
@@ -69,6 +70,7 @@ export default function SignupPage() {
 
   const mobile = fullMobile(dialCode, localNumber);
   const phoneVerified = verificationToken !== "";
+  useWebOtp(otpSent && !phoneVerified, setOtp);
   const confirmMismatch = confirmPassword !== "" && confirmPassword !== password;
   const canSubmit =
     name.trim() !== "" && emailLooksValid(email) && phoneVerified && passwordOk(password) && password === confirmPassword && acceptTerms;
@@ -302,6 +304,7 @@ export default function SignupPage() {
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
+                    maxLength={6}
                     placeholder="123456"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}

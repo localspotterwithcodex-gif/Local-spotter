@@ -1,5 +1,5 @@
 import { OtpPurpose } from '@prisma/client';
-import { OtpService, OTP_MAX_PER_DAY, otpText } from './otp.service';
+import { OtpService, OTP_MAX_PER_DAY, otpHost, otpText } from './otp.service';
 
 const MOBILE = '+31612345678';
 
@@ -82,5 +82,16 @@ describe('OtpService', () => {
       expect(/^[\x20-\x7E]+$/.test(text)).toBe(true);
     }
     expect(otpText('123456', OtpPurpose.LOGIN, 'nl')).toBe('LocalSpotter: je code is 123456. Geldig 5 min. Deel deze code met niemand.');
+  });
+
+  it('SMS text ends with the WebOTP / Safari origin-bound line when a host is known, still one segment', () => {
+    const text = otpText('482916', OtpPurpose.PASSWORD_RESET, 'nl', 'www.localspotter.nl');
+    expect(text.split('\n').pop()).toBe('@www.localspotter.nl #482916');
+    expect(text.length).toBeLessThanOrEqual(160);
+    expect(/^[\x20-\x7E\n]+$/.test(text)).toBe(true);
+    const cfg = (env: Record<string, string>) => ({ get: (k: string) => env[k] }) as any;
+    expect(otpHost(cfg({ FRONTEND_URL: 'https://www.localspotter.nl/' }))).toBe('www.localspotter.nl');
+    expect(otpHost(cfg({ CORS_ORIGIN: 'http://localhost:3000, https://x.nl' }))).toBe('localhost');
+    expect(otpHost(cfg({ FRONTEND_URL: 'not a url' }))).toBeUndefined();
   });
 });

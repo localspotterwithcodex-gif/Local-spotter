@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { apiClient } from "@/lib/api/client";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/hooks/useErrorMessage";
+import { useWebOtp } from "@/lib/hooks/useWebOtp";
 
 export default function ForgotPasswordPage() {
   const { t } = useLocale();
@@ -18,6 +19,7 @@ export default function ForgotPasswordPage() {
   const [identifier, setIdentifier] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [code, setCode] = useState("");
+  useWebOtp(submitted, setCode);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
