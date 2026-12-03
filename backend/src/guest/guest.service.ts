@@ -174,7 +174,7 @@ export class GuestService {
       to: user.guestEmail,
       channel: 'EMAIL',
       subject: 'Je LocalSpotter verificatiecode',
-      text: `Je verificatiecode is ${code}. Deze is 10 minuten geldig. Deel deze code met niemand.`,
+      text: `Je verificatiecode is ${code}. Deze is 1 minuut geldig. Deel deze code met niemand.`,
     });
     return { message: 'We hebben een code naar je e-mailadres gestuurd.' };
   }

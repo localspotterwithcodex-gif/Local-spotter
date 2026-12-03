@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Equals, IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString, Length, Matches, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { PasswordPolicy } from '../../auth/password-policy';
 
 export class CreateGuestDto {
   @ApiProperty({ example: 'jan@voorbeeld.nl' })
@@ -52,8 +53,7 @@ export class ClaimCompleteDto {
   @Matches(/^\d{6}$/, { message: 'De code bestaat uit 6 cijfers' })
   code!: string;
 
-  @ApiProperty({ description: 'Minimum 8 characters' })
-  @IsString()
-  @Length(8, 72, { message: 'Wachtwoord moet 8 tot 72 tekens lang zijn' })
+  @ApiProperty({ description: 'Minimum 6 characters with a lowercase letter, an uppercase letter and a digit' })
+  @PasswordPolicy()
   password!: string;
 }

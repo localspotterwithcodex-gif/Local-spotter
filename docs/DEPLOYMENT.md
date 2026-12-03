@@ -62,7 +62,7 @@ Bird (SMS) · Stripe Checkout iDEAL · Resend (e-mail) · DeepL · Google sign-i
 |---|---|---|
 | `localspotter-api` | `backend` | Vercel detects `src/main.ts` (NestJS). Region `fra1`. All backend env from `ENVIRONMENT.md`, incl. `CRON_SECRET` (Production) |
 | `localspotter-web` | `frontend` | `BACKEND_URL=https://api.<domain>`, `NEXT_PUBLIC_PORTAL=public`, `SUPABASE_STORAGE_HOST` |
-| `localspotter-admin` | `frontend` | `BACKEND_URL=https://api.<domain>`, `NEXT_PUBLIC_PORTAL=admin`, `SUPABASE_STORAGE_HOST` |
+| `localspotter-admin` | `admin` | Vite + Refine SPA, build `npm run build`, output `dist`. **No environment variables.** `admin/vercel.json` proxies `/api/v1/*` to `https://api.localspotter.in` so the session cookie stays same-origin |
 
 - Backend `CORS_ORIGIN=https://www.<domain>,https://admin.<domain>`, `FRONTEND_URL=https://www.<domain>`, `NODE_ENV=production`.
 - **Cron**: `backend/vercel.json` schedules the jobs (UTC). Vercel calls them with GET + `Authorization: Bearer <CRON_SECRET>`,
@@ -70,8 +70,10 @@ Bird (SMS) · Stripe Checkout iDEAL · Resend (e-mail) · DeepL · Google sign-i
   Weekly payouts run Monday 05:00 UTC (06:00 Amsterdam in winter, 07:00 in summer).
 - **`TRUST_PROXY`**: verify on a preview — log `req.ip` against `X-Forwarded-For` for a request through the web → API
   rewrite. A wrong hop count makes all visitors share one IP, and per-IP limits then block everyone or nobody.
-- The admin project returns 404 for everything except `/admin/**`, the sign-in pages and `/api/v1/**`, and sends
-  `X-Robots-Tag: noindex`; the public project returns 404 for `/admin/**` (`frontend/src/proxy.ts`).
+- The admin project (`admin/`) sends `X-Robots-Tag: noindex`, a frame-deny and a strict CSP (`connect-src 'self'`). Until the owner approves
+  feature parity, the old `(admin)` routes and `NEXT_PUBLIC_PORTAL` in `frontend/` stay; the public project returns 404 for `/admin/**` (`frontend/src/proxy.ts`).
+- Domains: `www` → web, `api` → api, `admin` → admin (CNAMEs at Strato, see section 3). Release order: api → web → admin.
+- Admin parity gap (not built yet): category CRUD and translation status. Remove `(admin)/admin/**` from `frontend/` only in a separate PR after sign-off.
 
 ## 5. Release order and rollback
 
@@ -90,3 +92,24 @@ the monthly report; owner A cannot reach owner B's data; `/admin` is 404 on the 
 `.github/workflows/ci.yml` runs on every pull request and on `main`: backend validate, typecheck, unit tests, build,
 `migrate deploy` on an empty Postgres, drift check, RLS check, end-to-end tests; frontend typecheck, lint, tests, build;
 `npm audit` reported. Merge to `main` only when it is green.
+
+## 5. Backups, restore test and the Pro go-live gate
+
+**Production must not stay on the Supabase Free plan once real customers or orders exist.** Free pauses a project after a
+week without activity and makes no automatic backups: a paused or damaged database is an outage with no recovery.
+Move production to **Pro before the first real order** (Pro: daily backups with 7-day retention, no pausing, 8 GB disk,
+100 GB storage). This is a go-live gate.
+
+Until then `.github/workflows/db-backup.yml` dumps production every Sunday (03:00 UTC), encrypts it with
+`BACKUP_PASSPHRASE` and keeps it 30 days as an Actions artifact. Set the secrets `PROD_BACKUP_DATABASE_URL` (session pooler,
+port 5432) and `BACKUP_PASSPHRASE`; run it once from the Actions tab ("Run workflow") to check it. Staging on Free is fine.
+
+Restore test (do it once, on an empty scratch database, never on production):
+
+```bash
+gpg --output restore.pgdump --decrypt localspotter-YYYY-MM-DD.pgdump.gpg          # asks for the passphrase
+createdb restore_test
+pg_restore --no-owner --no-privileges -d restore_test restore.pgdump
+psql restore_test -c "select count(*) from users;"                                 # counts look plausible
+dropdb restore_test && rm restore.pgdump                                           # the dump holds personal data
+```

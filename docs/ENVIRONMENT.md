@@ -48,3 +48,8 @@ Scripts only (not on Vercel): `ADMIN_EMAIL` (create-admin), `ALLOW_DEMO_SEED`, `
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | O | — | Help page contact |
 
 The production API refuses to start when a required value is missing or malformed (`backend/src/config/env.validation.ts`).
+
+`CRON_SECRET`: use letters and digits only (e.g. `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`). Vercel sends it as `Authorization: Bearer <value>`; a space or line break makes every cron call fail with 401. A new value takes effect only after a redeploy. `API_PUBLIC_URL` is not read by the code; do not set it.
+
+## Admin app (`admin/`)
+No environment variables in production (it calls the API through the `/api/v1` proxy in `admin/vercel.json`). Dev only: `BACKEND_URL` (default `http://localhost:4000`). The API `CORS_ORIGIN` must include `https://admin.localspotter.in`.

@@ -32,7 +32,8 @@ import { generateRecoveryCodes, generateTotpSecret, hashRecoveryCode, otpauthUrl
 /** Stored instead of a code hash when the SMS provider owns the code (Twilio Verify). */
 const SMS_PROVIDER_CODE = 'sms-provider';
 
-export const VERIFICATION_CODE_TTL_MS = 10 * 60 * 1000;
+/** Verification codes sent by e-mail (and the legacy provider-SMS code) expire after 60 seconds. */
+export const VERIFICATION_CODE_TTL_MS = 60 * 1000;
 /** Minimum time between two verification codes (the sign-up screen shows the same countdown). */
 export const RESEND_COOLDOWN_MS = 60 * 1000;
 export const MAX_VERIFICATION_ATTEMPTS = 5;
@@ -235,7 +236,7 @@ export class AuthService {
 
   /**
    * Generates a cryptographically random 6-digit code, stores only its HMAC
-   * (10 minute expiry, attempt counter reset) and sends it through the
+   * (60 second expiry, attempt counter reset) and sends it through the
    * configured provider. The code is never logged or returned.
    */
   private async issueVerificationCode(userId: string, channel: 'EMAIL' | 'MOBILE', to: string) {
@@ -263,7 +264,7 @@ export class AuthService {
       to,
       channel: channel === 'EMAIL' ? 'EMAIL' : 'SMS',
       subject: 'Je LocalSpotter verificatiecode',
-      text: `Je verificatiecode is ${code}. Deze is 10 minuten geldig. Deel deze code met niemand.`,
+      text: `Je verificatiecode is ${code}. Deze is 1 minuut geldig. Deel deze code met niemand.`,
     });
   }
 

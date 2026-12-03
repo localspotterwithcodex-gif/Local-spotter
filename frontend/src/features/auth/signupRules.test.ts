@@ -9,12 +9,12 @@ describe("password rules", () => {
     assert.deepEqual(failing("sterk-wachtw00rd"), ["upper"]);
     assert.deepEqual(failing("STERK-WACHTW00RD"), ["lower"]);
     assert.deepEqual(failing("Sterk-Wachtwoord"), ["number"]);
-    assert.deepEqual(failing("SterkWachtw00rd"), ["special"]);
-    assert.deepEqual(failing("Aa1-aaa"), ["length"]);
+    assert.deepEqual(failing("Aa1ab"), ["length"]);
   });
 
   it("accepts a password meeting all of them", () => {
     assert.equal(passwordOk("Sterk-Wachtw00rd"), true);
+    assert.equal(passwordOk("Abcde1"), true); // 6 characters, no special character needed
     assert.equal(passwordOk(""), false);
   });
 });

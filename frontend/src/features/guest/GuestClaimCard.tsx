@@ -71,7 +71,7 @@ export function GuestClaimCard() {
         <form onSubmit={complete} className="space-y-3">
           <p className="text-[11px] text-ls-muted">{t("guest.claim.codeSent")}</p>
           <Input label={t("guest.claim.code")} inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} required />
-          <Input label={t("guest.claim.password")} type="password" autoComplete="new-password" minLength={8} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input label={t("guest.claim.password")} type="password" autoComplete="new-password" minLength={6} maxLength={72} value={password} onChange={(e) => setPassword(e.target.value)} required />
           <Button type="submit" variant="primary" isLoading={busy}>{t("guest.claim.complete")}</Button>
         </form>
       )}

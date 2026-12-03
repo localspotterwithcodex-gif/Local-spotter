@@ -5,7 +5,9 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // Vercel functions run on Amazon Linux (OpenSSL 3); "native" keeps Windows/macOS/CI working locally.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 // ==========================================
