@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { apiClient } from "@/lib/api/client";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useErrorMessage } from "@/lib/hooks/useErrorMessage";
+import { PASSWORD_RULES, passwordOk } from "@/features/auth/signupRules";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -27,8 +28,7 @@ function ResetPasswordForm() {
   const [error, setError] = useState("");
 
   // Password validation rules
-  const hasMinLength = password.length >= 8;
-  const hasNumber = /\d/.exec(password) !== null;
+  const meetsRules = passwordOk(password);
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,8 +39,8 @@ function ResetPasswordForm() {
       setError(t("authx.reset.invalidLink"));
       return;
     }
-    if (!hasMinLength) {
-      setError(t("authx.reset.minLength"));
+    if (!meetsRules) {
+      setError(t("authx.reset.weak"));
       return;
     }
     if (!passwordsMatch) {
@@ -147,18 +147,17 @@ function ResetPasswordForm() {
           {/* Password Requirements Checklist */}
           <div className="p-3 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] space-y-2 text-xs">
             <span className="font-bold text-[#111111] block mb-1">{t("authx.reset.requirements")}</span>
-            <div className="flex items-center gap-2 text-[#111111]">
-              <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${hasMinLength ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#EAEAEA] text-ls-muted"}`}>
-                ✓
-              </div>
-              <span className={hasMinLength ? "text-[#111111]" : "text-ls-muted"}>{t("authx.reset.ruleLength")}</span>
-            </div>
-            <div className="flex items-center gap-2 text-[#111111]">
-              <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${hasNumber ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#EAEAEA] text-ls-muted"}`}>
-                ✓
-              </div>
-              <span className={hasNumber ? "text-[#111111]" : "text-ls-muted"}>{t("authx.reset.ruleNumber")}</span>
-            </div>
+            {PASSWORD_RULES.map((rule) => {
+              const met = rule.test(password);
+              return (
+                <div key={rule.key} className="flex items-center gap-2 text-[#111111]">
+                  <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${met ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#EAEAEA] text-ls-muted"}`}>
+                    ✓
+                  </div>
+                  <span className={met ? "text-[#111111]" : "text-ls-muted"}>{t(`authx.pw.rule.${rule.key}`)}</span>
+                </div>
+              );
+            })}
             <div className="flex items-center gap-2 text-[#111111]">
               <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${passwordsMatch ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#EAEAEA] text-ls-muted"}`}>
                 ✓

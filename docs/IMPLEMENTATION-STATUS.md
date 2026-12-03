@@ -83,3 +83,11 @@ Do not treat the project as complete until the "Commands for you" in `REPAIR-CHA
 | backend `tsc --noEmit` | exit 0 |
 | backend jest run this round | auth (+mail) 25 pass; addresses + routes 13 pass; products 10 pass. Full backend suite and e2e **not re-run** after these changes |
 | Not verified | browser click-through of EN/NL on every page; live Resend delivery; `next build`; `prisma validate`; `npm audit` |
+
+## Round 2026-12-03 (deployment, Phases A1-A5)
+| Item | Result |
+|---|---|
+| Password policy | min 6, lower+upper+digit; e-mail code valid 60 s |
+| Admin app | `admin/` Refine panel built; typecheck, lint, 9 tests, build PASS |
+| Backend | build PASS; 760 unit tests PASS (before the admin work; unchanged since) |
+| Not verified | Vercel preview deploys, live click-through of the admin app, Supabase staging/production, Bird/Stripe/Resend live, DNS |

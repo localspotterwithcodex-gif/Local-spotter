@@ -26,6 +26,7 @@ What protects what, and where it lives in the code. Report vulnerabilities to th
 - The backend is the boundary: `JwtAuthGuard`, `RolesGuard`, shop membership (`EmployeesService.canAccessShop`) and
   ownership checks in every service. The frontend proxy (`frontend/src/proxy.ts`) only routes.
 - Plan features and limits: `SubscriptionEntitlementService` only; denials are 403 `PLAN_FEATURE_REQUIRED` / `NO_SUBSCRIPTION`.
+- The admin panel (`admin/`) is a separate origin with no secrets; it only calls the API through a same-origin proxy and shows nothing to non-super-admins (the API enforces the role).
 - `/admin/**` API routes require `SUPER_ADMIN` with MFA; the public site returns 404 for `/admin`.
 - CSRF: `OriginCheckGuard` on every cookie-authenticated write; CORS limited to `CORS_ORIGIN`.
 

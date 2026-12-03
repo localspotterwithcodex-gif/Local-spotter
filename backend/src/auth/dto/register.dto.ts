@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Equals, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { UserRole } from '@prisma/client';
+import { PasswordPolicy } from '../password-policy';
 
 export class RegisterDto {
   @ApiProperty({ example: 'consument@example.nl', description: 'E-mail address (its domain must accept mail)' })
@@ -8,14 +9,8 @@ export class RegisterDto {
   @MaxLength(254)
   email: string;
 
-  @ApiProperty({ example: 'Choose-A-Str0ng-Password', description: 'Minimum 8 characters' })
-  @IsString()
-  @MinLength(8, { message: 'Wachtwoord moet minimaal 8 tekens lang zijn' })
-  @MaxLength(72, { message: 'Wachtwoord mag maximaal 72 tekens lang zijn' })
-  @Matches(/[A-Z]/, { message: 'Wachtwoord moet een hoofdletter bevatten' })
-  @Matches(/[a-z]/, { message: 'Wachtwoord moet een kleine letter bevatten' })
-  @Matches(/\d/, { message: 'Wachtwoord moet een cijfer bevatten' })
-  @Matches(/[^A-Za-z0-9]/, { message: 'Wachtwoord moet een speciaal teken bevatten' })
+  @ApiProperty({ example: 'Choose-A-Str0ng-Password', description: 'Minimum 6 characters with a lowercase letter, an uppercase letter and a digit' })
+  @PasswordPolicy()
   password: string;
 
   @ApiProperty({ description: 'One-time token from POST /auth/signup/phone/verify' })

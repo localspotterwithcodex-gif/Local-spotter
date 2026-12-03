@@ -309,11 +309,15 @@ describe('AuthService', () => {
       ['no uppercase', 'sterk-wachtw00rd'],
       ['no lowercase', 'STERK-WACHTW00RD'],
       ['no number', 'Sterk-Wachtwoord'],
-      ['no special character', 'SterkWachtw00rd'],
-      ['too short', 'Aa1-aaa'],
+      ['too short', 'Aa1ab'],
     ])('%s is rejected', async (_name, password) => {
       const errors = await validate(plainToInstance(RegisterDto, { email: 'a@b.nl', phone: '+31612345678', password, role: 'CONSUMER', displayName: 'A', acceptTerms: true, phoneVerificationToken: 't' }));
       expect(errors.some((e) => e.property === 'password')).toBe(true);
+    });
+
+    it('6 characters with lowercase, uppercase and a digit pass, no special character needed', async () => {
+      const errors = await validate(plainToInstance(RegisterDto, { email: 'a@b.nl', phone: '+31612345678', password: 'Abcde1', role: 'CONSUMER', displayName: 'A', acceptTerms: true, phoneVerificationToken: 't' }));
+      expect(errors).toEqual([]);
     });
 
     it('a password meeting every rule passes', async () => {

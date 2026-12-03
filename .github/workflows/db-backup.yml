@@ -1,0 +1,55 @@
+name: Weekly database backup
+
+# Supabase Free has no automatic backups. This takes a weekly dump of PRODUCTION, encrypts it with a passphrase
+# (the repository may be public, artifacts of a public repository can be downloaded by anyone) and keeps it 30 days.
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   PROD_BACKUP_DATABASE_URL  Supabase *session pooler* URL (port 5432) of the production project
+#   BACKUP_PASSPHRASE         long random passphrase; keep a copy in your password manager, without it the dump is unreadable
+# Restore test: docs/DEPLOYMENT.md, "Backups and restore". Remove this workflow once production is on Supabase Pro.
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # Sundays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip when the secrets are not set
+        id: gate
+        env:
+          URL: ${{ secrets.PROD_BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$PASS" ]; then echo "run=false" >> "$GITHUB_OUTPUT"; echo "Secrets not set: nothing to do."; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the PostgreSQL 17 client (the Supabase server version or newer)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump and encrypt
+        if: steps.gate.outputs.run == 'true'
+        env:
+          URL: ${{ secrets.PROD_BACKUP_DATABASE_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --no-privileges "$URL" -f dump.pgdump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 -o "localspotter-$(date -u +%Y-%m-%d).pgdump.gpg" dump.pgdump
+          rm -f dump.pgdump
+          ls -l ./*.gpg
+      - name: Keep the encrypted dump for 30 days
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: '*.pgdump.gpg'
+          retention-days: 30
+          if-no-files-found: error
