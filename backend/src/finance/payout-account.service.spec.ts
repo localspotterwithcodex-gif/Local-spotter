@@ -15,14 +15,14 @@ function make(config: Record<string, string> = { ENCRYPTION_KEY: KEY.toString('b
     auditLog: { create: jest.fn().mockReturnValue('audit') },
     $transaction: jest.fn().mockResolvedValue([]),
   };
-  return { svc: new PayoutAccountService(prisma, { get: (k: string) => config[k] } as any), prisma };
+  return { svc: new PayoutAccountService(prisma, { get: (k: string) => config[k] } as any, { isConfigured: () => true, getConnectAccount: jest.fn() } as any), prisma };
 }
 
 describe('PayoutAccountService', () => {
   it('stores the IBAN encrypted, returns it masked and keeps it out of the audit log', async () => {
     const { svc, prisma } = make();
     const out = await svc.upsert('b1', owner, { accountHolderName: ' Jansen BV ', iban: IBAN });
-    expect(out).toEqual({ configured: true, accountHolderName: 'Jansen BV', ibanMasked: '•••• 4300' });
+    expect(out).toEqual({ configured: true, accountHolderName: 'Jansen BV', ibanMasked: '•••• 4300', stripeStatus: 'NOT_STARTED' });
     const args = prisma.payoutAccount.upsert.mock.calls[0][0];
     expect(args.update.ibanEncrypted).not.toContain('NL91');
     expect(decryptSecret(args.update.ibanEncrypted, KEY)).toBe('NL91ABNA0417164300');
@@ -61,6 +61,37 @@ describe('PayoutAccountService', () => {
   });
 
   it('reports an unconfigured account', async () => {
-    expect(await make().svc.get('b1', owner)).toEqual({ configured: false, accountHolderName: null, ibanMasked: null });
+    expect(await make().svc.get('b1', owner)).toEqual({ configured: false, accountHolderName: null, ibanMasked: null, stripeStatus: 'NOT_STARTED' });
+  });
+
+  describe('Stripe Connect onboarding', () => {
+    it('creates the Express account once, stores its id and returns a Stripe link back to the owner payouts page', async () => {
+      const { svc, prisma } = make({ ENCRYPTION_KEY: KEY.toString('base64'), FRONTEND_URL: 'https://www.localspotter.nl' });
+      const stripe: any = { isConfigured: () => true, createConnectAccount: jest.fn().mockResolvedValue({ accountId: 'acct_9' }), createAccountLink: jest.fn().mockResolvedValue('https://connect.stripe.com/x') };
+      (svc as any).stripe = stripe;
+      const out = await svc.startStripeOnboarding('b1', owner);
+      expect(stripe.createConnectAccount).toHaveBeenCalledWith('b1');
+      expect(stripe.createAccountLink).toHaveBeenCalledWith('acct_9', 'https://www.localspotter.nl/owner/payouts', 'https://www.localspotter.nl/owner/payouts');
+      expect(prisma.payoutAccount.upsert).toHaveBeenCalledWith(expect.objectContaining({ update: { provider: 'STRIPE', providerAccountId: 'acct_9' } }));
+      expect(out).toEqual({ url: 'https://connect.stripe.com/x' });
+    });
+
+    it('reuses the existing connected account instead of creating a second one', async () => {
+      const { svc, prisma } = make({ FRONTEND_URL: 'https://www.localspotter.nl' });
+      prisma.payoutAccount.findUnique.mockResolvedValue({ providerAccountId: 'acct_1', stripePayoutsEnabled: false });
+      const stripe: any = { isConfigured: () => true, createConnectAccount: jest.fn(), createAccountLink: jest.fn().mockResolvedValue('u') };
+      (svc as any).stripe = stripe;
+      await svc.startStripeOnboarding('b1', owner);
+      expect(stripe.createConnectAccount).not.toHaveBeenCalled();
+    });
+
+    it('is owner-only and unavailable without a Stripe key', async () => {
+      const { svc, prisma } = make();
+      prisma.businessOwnerProfile.findUnique.mockResolvedValue({ id: 'someone-else' });
+      await expect(svc.startStripeOnboarding('b1', owner)).rejects.toBeInstanceOf(ForbiddenException);
+      prisma.businessOwnerProfile.findUnique.mockResolvedValue({ id: 'p1' });
+      (svc as any).stripe = { isConfigured: () => false };
+      await expect(svc.startStripeOnboarding('b1', owner)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
   });
 });

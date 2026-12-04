@@ -1,8 +1,9 @@
-import { ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NotificationType, PayoutStatus, Prisma } from '@prisma/client';
 import { decryptSecret, parseEncryptionKey } from '../common/crypto/secret-box';
 import { NotificationsService } from '../notifications/notifications.service';
+import { StripeGateway } from '../payments/stripe.gateway';
 import { PrismaService } from '../prisma/prisma.service';
 import { availableBalanceCents } from './balance';
 import { DEFAULT_PAYOUT_MIN_CENTS, LEDGER, isoWeekKey } from './ledger';
@@ -42,6 +43,7 @@ export class PayoutsService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly notifications: NotificationsService,
+    private readonly stripe: StripeGateway,
   ) {}
 
   private minCents(): number {
@@ -55,7 +57,7 @@ export class PayoutsService {
     const result: WeeklyRunResult = { periodKey, created: 0, alreadyExists: 0, belowMinimum: 0, failed: 0 };
 
     const accounts = await this.prisma.payoutAccount.findMany({
-      where: { ibanEncrypted: { not: null }, business: { deletedAt: null } },
+      where: { OR: [{ ibanEncrypted: { not: null } }, { stripePayoutsEnabled: true }], business: { deletedAt: null } },
       select: { businessId: true, accountHolderName: true, ibanEncrypted: true },
     });
 
@@ -106,6 +108,24 @@ export class PayoutsService {
       });
       return { kind: 'CREATED', payoutId: payout.id, amountCents } as const;
     });
+  }
+
+  /**
+   * Pays an open payout by Stripe Transfer to the shop's connected account, then marks it PAID with the transfer id.
+   * The transfer carries an idempotency key per payout, so a second click or a retry after a failed DB write returns
+   * the same transfer instead of paying twice.
+   */
+  async payViaStripe(payoutId: string, adminId: string) {
+    const payout = await this.prisma.payout.findUnique({ where: { id: payoutId } });
+    if (!payout) throw new NotFoundException('Uitbetaling niet gevonden');
+    if (!OPEN_STATUSES.includes(payout.status)) throw new ConflictException('Deze uitbetaling is al afgehandeld');
+    const account = await this.prisma.payoutAccount.findUnique({ where: { businessId: payout.businessId } });
+    if (!account?.providerAccountId || !account.stripePayoutsEnabled) {
+      throw new BadRequestException({ code: 'STRIPE_ACCOUNT_NOT_READY', message: 'De winkel heeft Stripe nog niet geactiveerd' });
+    }
+    const cents = Math.round(Number(payout.amount.toString()) * 100);
+    const { transferId } = await this.stripe.createTransfer(account.providerAccountId, cents, payout.id);
+    return this.markPaid(payoutId, adminId, transferId);
   }
 
   async markPaid(payoutId: string, adminId: string, providerReference: string) {

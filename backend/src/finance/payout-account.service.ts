@@ -4,13 +4,18 @@ import { AuthUser } from '../common/types/auth-user';
 import { encryptSecret, parseEncryptionKey } from '../common/crypto/secret-box';
 import { isValidIban, normalizeIban } from '../common/iban';
 import { PrismaService } from '../prisma/prisma.service';
+import { StripeGateway } from '../payments/stripe.gateway';
 import { UpsertPayoutAccountDto } from './dto/payout.dto';
 
 export interface PayoutAccountView {
   configured: boolean;
   accountHolderName: string | null;
   ibanMasked: string | null;
+  /** Stripe Connect state: NOT_STARTED, ACTION_NEEDED (owner must finish onboarding) or ACTIVE (can be paid by transfer). */
+  stripeStatus: StripeStatus;
 }
+
+export type StripeStatus = 'NOT_STARTED' | 'ACTION_NEEDED' | 'ACTIVE';
 
 /** Owner-only: the bank account the weekly payout is sent to. The IBAN is encrypted at rest and never returned in full. */
 @Injectable()
@@ -18,13 +23,59 @@ export class PayoutAccountService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
+    private readonly stripe: StripeGateway,
   ) {}
 
   async get(businessId: string, user: AuthUser): Promise<PayoutAccountView> {
     await this.assertOwner(businessId, user);
-    const account = await this.prisma.payoutAccount.findUnique({ where: { businessId } });
-    if (!account?.ibanEncrypted) return { configured: false, accountHolderName: account?.accountHolderName ?? null, ibanMasked: null };
-    return { configured: true, accountHolderName: account.accountHolderName, ibanMasked: account.ibanLast4 ? `•••• ${account.ibanLast4}` : null };
+    let account = await this.prisma.payoutAccount.findUnique({ where: { businessId } });
+    // Owner just came back from Stripe's onboarding page: read the real state instead of waiting for the webhook.
+    if (account?.providerAccountId && !account.stripePayoutsEnabled) account = (await this.syncStripe(account.providerAccountId)) ?? account;
+    const stripeStatus = this.stripeStatus(account);
+    if (!account?.ibanEncrypted) return { configured: false, accountHolderName: account?.accountHolderName ?? null, ibanMasked: null, stripeStatus };
+    return { configured: true, accountHolderName: account.accountHolderName, ibanMasked: account.ibanLast4 ? `•••• ${account.ibanLast4}` : null, stripeStatus };
+  }
+
+  private stripeStatus(account: { providerAccountId: string | null; stripePayoutsEnabled: boolean } | null): StripeStatus {
+    if (!account?.providerAccountId) return 'NOT_STARTED';
+    return account.stripePayoutsEnabled ? 'ACTIVE' : 'ACTION_NEEDED';
+  }
+
+  /** Reads the connected account at Stripe and stores the flags. Null when Stripe cannot be reached (the stored state stays). */
+  async syncStripe(accountId: string) {
+    try {
+      const state = await this.stripe.getConnectAccount(accountId);
+      const res = await this.prisma.payoutAccount.updateMany({
+        where: { providerAccountId: accountId },
+        data: { stripeChargesEnabled: state.chargesEnabled, stripePayoutsEnabled: state.payoutsEnabled, stripeRequirementsDue: state.requirementsDue },
+      });
+      return res.count ? this.prisma.payoutAccount.findFirst({ where: { providerAccountId: accountId } }) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Owner: returns a one-time Stripe onboarding URL (creates the Express account on first use). */
+  async startStripeOnboarding(businessId: string, user: AuthUser): Promise<{ url: string }> {
+    await this.assertOwner(businessId, user);
+    if (!this.stripe.isConfigured()) throw new ServiceUnavailableException('Uitbetalen via Stripe is nog niet beschikbaar');
+    const existing = await this.prisma.payoutAccount.findUnique({ where: { businessId } });
+    let accountId = existing?.providerAccountId ?? null;
+    if (!accountId) {
+      accountId = (await this.stripe.createConnectAccount(businessId)).accountId;
+      await this.prisma.$transaction([
+        this.prisma.payoutAccount.upsert({
+          where: { businessId },
+          create: { businessId, provider: 'STRIPE', providerAccountId: accountId },
+          update: { provider: 'STRIPE', providerAccountId: accountId },
+        }),
+        this.prisma.auditLog.create({ data: { actorUserId: user.id, action: 'STRIPE_ACCOUNT_CREATED', targetType: 'BUSINESS', targetId: businessId, metadata: { accountId } } }),
+      ]);
+    }
+    const base = (this.config.get<string>('FRONTEND_URL') || this.config.get<string>('CORS_ORIGIN') || '').split(',')[0].trim().replace(/\/$/, '');
+    if (!/^https?:\/\//.test(base)) throw new ServiceUnavailableException('FRONTEND_URL is niet ingesteld');
+    const back = `${base}/owner/payouts`;
+    return { url: await this.stripe.createAccountLink(accountId, back, back) };
   }
 
   async upsert(businessId: string, user: AuthUser, dto: UpsertPayoutAccountDto): Promise<PayoutAccountView> {
@@ -39,12 +90,12 @@ export class PayoutAccountService {
       ibanEncrypted: encryptSecret(stored, key),
       ibanLast4: last4,
     };
-    await this.prisma.$transaction([
+    const [saved] = await this.prisma.$transaction([
       this.prisma.payoutAccount.upsert({ where: { businessId }, create: { businessId, ...data }, update: data }),
       // The audit entry never contains the IBAN.
       this.prisma.auditLog.create({ data: { actorUserId: user.id, action: 'PAYOUT_ACCOUNT_UPDATED', targetType: 'BUSINESS', targetId: businessId, metadata: { last4: data.ibanLast4 } } }),
     ]);
-    return { configured: true, accountHolderName: data.accountHolderName, ibanMasked: `•••• ${data.ibanLast4}` };
+    return { configured: true, accountHolderName: data.accountHolderName, ibanMasked: `•••• ${data.ibanLast4}`, stripeStatus: this.stripeStatus(saved) };
   }
 
   /**

@@ -736,11 +736,17 @@ export class AdminService {
     }
 
     const [payouts, total] = await Promise.all([
-      this.prisma.payout.findMany({ where, skip: offset, take: limit, orderBy: { createdAt: 'desc' as const }, include: { business: { select: { name: true } } } }),
+      this.prisma.payout.findMany({ where, skip: offset, take: limit, orderBy: { createdAt: 'desc' as const }, include: { business: { select: { name: true, payoutAccounts: { select: { stripePayoutsEnabled: true } } } } } }),
       this.prisma.payout.count({ where }),
     ]);
 
-    return { data: { payouts: payouts.map(({ ibanEncrypted: _hidden, ...rest }) => rest), meta: { total, page: Math.floor(offset / limit) + 1, limit } } };
+    // stripeReady: the shop finished Stripe Connect onboarding, so the payout can be paid by transfer.
+    const rows = payouts.map(({ ibanEncrypted: _hidden, business, ...rest }) => ({
+      ...rest,
+      business: business ? { name: business.name } : business,
+      stripeReady: !!business?.payoutAccounts?.some((a) => a.stripePayoutsEnabled),
+    }));
+    return { data: { payouts: rows, meta: { total, page: Math.floor(offset / limit) + 1, limit } } };
   }
 
   async getPayout(payoutId: string) {

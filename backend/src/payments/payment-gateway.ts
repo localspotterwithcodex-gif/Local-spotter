@@ -109,7 +109,7 @@ export class UnconfiguredPaymentGateway implements PaymentGateway {
     return {
       configured: false, keyKind: 'none', frontendUrl, frontendUrlValid: /^https?:\/\/[^\s/]+/.test(frontendUrl),
       ok: false, httpStatus: null, code: 'NO_KEY', param: null, message: 'STRIPE_SECRET_KEY is not set on the server.',
-      hint: 'Set STRIPE_SECRET_KEY (sk_test_…) in the Render environment and redeploy.',
+      hint: 'Set STRIPE_SECRET_KEY (sk_test_…) in the Vercel API project and redeploy.',
     };
   }
 }

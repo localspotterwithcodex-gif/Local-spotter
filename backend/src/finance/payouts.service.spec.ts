@@ -26,8 +26,9 @@ function make(config: Record<string, string> = { ENCRYPTION_KEY: KEY_B64 }) {
   };
   prisma.$transaction = jest.fn(async (cb: any) => cb(prisma));
   const notifications: any = { notifyUser: jest.fn().mockResolvedValue(undefined) };
-  const svc = new PayoutsService(prisma, { get: (k: string) => config[k] } as any, notifications);
-  return { svc, prisma, notifications };
+  const stripe: any = { createTransfer: jest.fn().mockResolvedValue({ transferId: 'tr_1' }) };
+  const svc = new PayoutsService(prisma, { get: (k: string) => config[k] } as any, notifications, stripe);
+  return { svc, prisma, notifications, stripe };
 }
 
 describe('PayoutsService.runWeekly', () => {
@@ -63,11 +64,11 @@ describe('PayoutsService.runWeekly', () => {
     expect(prisma.payout.create).not.toHaveBeenCalled();
   });
 
-  it('only considers stores that have a bank account and are not deleted', async () => {
+  it('only considers stores with a bank account or an active Stripe account, and not deleted', async () => {
     const { svc, prisma } = make();
     await svc.runWeekly();
     expect(prisma.payoutAccount.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { ibanEncrypted: { not: null }, business: { deletedAt: null } } }),
+      expect.objectContaining({ where: { OR: [{ ibanEncrypted: { not: null } }, { stripePayoutsEnabled: true }], business: { deletedAt: null } } }),
     );
   });
 
@@ -118,6 +119,42 @@ describe('PayoutsService admin actions', () => {
     prisma.businessLedgerEntry.findFirst.mockResolvedValueOnce({ businessId: 'b1', amountCents: -12000, currency: 'EUR' }).mockResolvedValueOnce({ id: 'already' });
     await svc.fail('po1', 'admin-1', 'FAILED', 'bank retour');
     expect(prisma.businessLedgerEntry.create).not.toHaveBeenCalled();
+  });
+});
+
+describe('PayoutsService.payViaStripe', () => {
+  const open = { id: 'po1', businessId: 'b1', amount: '120.00', status: 'PENDING' };
+  function ready(account: any) {
+    const m = make();
+    m.prisma.payout.findUnique.mockResolvedValue(open);
+    m.prisma.payoutAccount.findUnique = jest.fn().mockResolvedValue(account);
+    return m;
+  }
+
+  it('transfers the payout amount in cents with the payout id, then marks it PAID with the transfer id', async () => {
+    const { svc, prisma, stripe } = ready({ providerAccountId: 'acct_1', stripePayoutsEnabled: true });
+    const out = await svc.payViaStripe('po1', 'admin-1');
+    expect(stripe.createTransfer).toHaveBeenCalledWith('acct_1', 12000, 'po1');
+    expect(prisma.payout.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: 'PAID', providerReference: 'tr_1' }) }));
+    expect(out.status).toBe('PAID');
+  });
+
+  it('refuses when the shop has no active Stripe account and sends no transfer', async () => {
+    const { svc, stripe } = ready({ providerAccountId: 'acct_1', stripePayoutsEnabled: false });
+    await expect(svc.payViaStripe('po1', 'admin-1')).rejects.toMatchObject({ response: { code: 'STRIPE_ACCOUNT_NOT_READY' } });
+    expect(stripe.createTransfer).not.toHaveBeenCalled();
+  });
+
+  it('refuses a payout that is already final and sends no transfer', async () => {
+    const { svc, prisma, stripe } = ready({ providerAccountId: 'acct_1', stripePayoutsEnabled: true });
+    prisma.payout.findUnique.mockResolvedValue({ ...open, status: 'PAID' });
+    await expect(svc.payViaStripe('po1', 'admin-1')).rejects.toBeInstanceOf(ConflictException);
+    expect(stripe.createTransfer).not.toHaveBeenCalled();
+  });
+
+  it('reports an unknown payout', async () => {
+    const { svc } = make();
+    await expect(svc.payViaStripe('nope', 'admin-1')).rejects.toBeInstanceOf(NotFoundException);
   });
 });
 

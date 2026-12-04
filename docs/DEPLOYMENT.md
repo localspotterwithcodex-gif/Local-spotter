@@ -53,7 +53,12 @@ Bird (SMS) · Stripe Checkout iDEAL · Resend (e-mail) · DeepL · Google sign-i
 - Stripe: webhook endpoint `https://api.<domain>/api/v1/payments/webhooks/stripe` for `checkout.session.completed`,
   `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`.
   Test keys (`sk_test_…`) on staging; the signing secret is `STRIPE_WEBHOOK_SECRET`.
-- Resend: verify the sending domain; `MAIL_TRANSPORT=resend`, `RESEND_API_KEY`, `MAIL_FROM`.
+- Stripe Connect (shop payouts, D-016): enable Connect in the Dashboard (platform profile, Express accounts, NL), then add a second
+  endpoint for **events on connected accounts**: `https://api.<domain>/api/v1/payments/webhooks/stripe-connect`, events
+  `account.updated` and `transfer.reversed`; its signing secret is `STRIPE_CONNECT_WEBHOOK_SECRET`. The platform balance must hold
+  enough available EUR for transfers (iDEAL settles in about 2 business days; payouts are created after the 14-day hold).
+- E-mail via Bird: verify `localspotter.nl` as a sending domain in Bird (DNS records at Strato), then `MAIL_TRANSPORT=bird` and
+  `MAIL_FROM="LocalSpotter <no-reply@localspotter.nl>"`; the Bird key needs the email-send permission too. (Resend still works: `MAIL_TRANSPORT=resend`, `RESEND_API_KEY`.)
 - DNS: `www`, `admin` and `api` point at the three Vercel projects (D5: `*.vercel.app` until a domain exists).
 
 ## 4. Vercel (three projects, same repository)
@@ -62,7 +67,7 @@ Bird (SMS) · Stripe Checkout iDEAL · Resend (e-mail) · DeepL · Google sign-i
 |---|---|---|
 | `localspotter-api` | `backend` | Vercel detects `src/main.ts` (NestJS). Region `fra1`. All backend env from `ENVIRONMENT.md`, incl. `CRON_SECRET` (Production) |
 | `localspotter-web` | `frontend` | `BACKEND_URL=https://api.<domain>`, `NEXT_PUBLIC_PORTAL=public`, `SUPABASE_STORAGE_HOST` |
-| `localspotter-admin` | `admin` | Vite + Refine SPA, build `npm run build`, output `dist`. **No environment variables.** `admin/vercel.json` proxies `/api/v1/*` to `https://api.localspotter.in` so the session cookie stays same-origin |
+| `localspotter-admin` | `admin` | Vite + Refine SPA, build `npm run build`, output `dist`. **No environment variables.** `admin/vercel.json` proxies `/api/v1/*` to `https://api.localspotter.nl` so the session cookie stays same-origin |
 
 - Backend `CORS_ORIGIN=https://www.<domain>,https://admin.<domain>`, `FRONTEND_URL=https://www.<domain>`, `NODE_ENV=production`.
 - **Cron**: `backend/vercel.json` schedules the jobs (UTC). Vercel calls them with GET + `Authorization: Bearer <CRON_SECRET>`,

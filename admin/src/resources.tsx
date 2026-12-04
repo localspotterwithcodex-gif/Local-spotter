@@ -139,6 +139,7 @@ export const RESOURCES: ResourceDef[] = [
       { title: 'Account holder', path: 'accountHolder' },
       { title: 'Amount', path: 'amount', render: eur },
       { title: 'Status', path: 'status', render: status },
+      { title: 'Stripe', path: 'stripeReady', render: (v) => (v ? 'Ready' : '-') },
       { title: 'Reference', path: 'providerReference' },
       { title: 'Created', path: 'createdAt', render: date },
     ],
@@ -147,6 +148,7 @@ export const RESOURCES: ResourceDef[] = [
     toolbar: [{ label: 'Run weekly payouts now', confirm: 'Create the pending payouts for last week now? Running it twice creates nothing new.', run: () => api('/admin/payouts/run', { method: 'POST' }) }],
     actions: [
       { label: 'Approve', show: (r) => r.status === 'PENDING', confirm: 'Approve this payout for the bank transfer?', run: (r) => patch(`payouts/${r.id}/approve`, {}) },
+      { label: 'Pay via Stripe', show: (r) => r.status === 'APPROVED' && r.stripeReady, confirm: 'Send this amount to the Stripe account of the shop now? This moves real money and cannot be undone here.', run: (r) => patch(`payouts/${r.id}/pay-stripe`, {}) },
       { label: 'Mark paid', show: (r) => r.status === 'APPROVED', confirm: 'Mark as paid? Only after the bank transfer was made.', prompt: { label: 'Bank reference', required: true }, run: (r, v) => patch(`payouts/${r.id}/paid`, { providerReference: v }) },
       { label: 'Reject', danger: true, show: (r) => r.status === 'PENDING' || r.status === 'APPROVED', confirm: 'Reject this payout? The shop is told.', prompt: { label: 'Reason', required: true }, run: (r, v) => patch(`payouts/${r.id}/reject`, { status: 'REJECTED', reason: v }) },
     ],

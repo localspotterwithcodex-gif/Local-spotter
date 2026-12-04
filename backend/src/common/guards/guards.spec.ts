@@ -115,7 +115,9 @@ describe('validateEnv', () => {
   });
   it('requires resend settings in production and when resend is selected', () => {
     const prod = { ...ok, NODE_ENV: 'production', CORS_ORIGIN: 'https://a' };
-    expect(() => validateEnv(prod)).toThrow(/MAIL_TRANSPORT=resend is required/);
+    expect(() => validateEnv(prod)).toThrow(/MAIL_TRANSPORT=bird or resend is required/);
+    expect(() => validateEnv({ ...prod, MAIL_TRANSPORT: 'bird' })).toThrow(/BIRD_API_KEY is required when MAIL_TRANSPORT=bird/);
+    expect(() => validateEnv({ ...prod, MAIL_TRANSPORT: 'bird', BIRD_API_KEY: 'bk' })).toThrow(/MAIL_FROM is required when MAIL_TRANSPORT=bird/);
     expect(() => validateEnv({ ...prod, MAIL_TRANSPORT: 'resend' })).toThrow(/RESEND_API_KEY/);
     expect(() => validateEnv({ ...prod, MAIL_TRANSPORT: 'resend', RESEND_API_KEY: 're_x' })).toThrow(/MAIL_FROM/);
     const sms = { SMS_PROVIDER: 'bird', BIRD_API_KEY: 'bk_eu1_x', BIRD_SMS_FROM: 'LocalSpotter', OTP_HMAC_SECRET: 'o'.repeat(40) };

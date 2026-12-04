@@ -26,6 +26,6 @@ import { CronSecretGuard } from '../common/guards/cron-secret.guard';
       },
     },
   ],
-  exports: [PaymentsService, PAYMENT_GATEWAY],
+  exports: [PaymentsService, PAYMENT_GATEWAY, StripeGateway],
 })
 export class PaymentsModule {}

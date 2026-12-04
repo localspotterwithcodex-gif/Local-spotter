@@ -58,6 +58,22 @@ function stripeLocale(locale?: string): string {
   return locale?.toLowerCase().startsWith('nl') ? 'nl' : 'en';
 }
 
+export interface ConnectAccountState {
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  requirementsDue: string[];
+}
+
+/** Reduces a Stripe Account object to what we store. */
+export function connectState(account: any): ConnectAccountState {
+  const due = account?.requirements?.currently_due;
+  return {
+    chargesEnabled: account?.charges_enabled === true,
+    payoutsEnabled: account?.payouts_enabled === true,
+    requirementsDue: Array.isArray(due) ? due.filter((d: unknown): d is string => typeof d === 'string') : [],
+  };
+}
+
 /** Internal: Stripe answered with an error. Converted to a coded 502 before leaving the gateway. */
 class StripeRejected extends Error {
   constructor(readonly status: number, readonly param: string, readonly detail: string) {
@@ -122,7 +138,7 @@ export class StripeGateway implements PaymentGateway {
       : 'unknown';
     const frontendUrlValid = /^https?:\/\/[^\s/]+/.test(frontendUrl);
     const base = { configured: !!key, keyKind: kind, frontendUrl, frontendUrlValid };
-    if (!key) return { ...base, ok: false, httpStatus: null, code: 'NO_KEY', param: null, message: 'STRIPE_SECRET_KEY is not set on the server.', hint: 'Set STRIPE_SECRET_KEY (sk_test_…) on Render and redeploy.' };
+    if (!key) return { ...base, ok: false, httpStatus: null, code: 'NO_KEY', param: null, message: 'STRIPE_SECRET_KEY is not set on the server.', hint: 'Set STRIPE_SECRET_KEY (sk_test_…) in the Vercel API project and redeploy.' };
     if (kind === 'publishable') return { ...base, ok: false, httpStatus: null, code: 'WRONG_KEY_TYPE', param: null, message: 'STRIPE_SECRET_KEY holds a publishable key (pk_…).', hint: 'Use the SECRET key (sk_test_…) from Stripe → Developers → API keys.' };
     const params = this.checkoutParams({
       amountCents: 100, currency: 'EUR', description: 'LocalSpotter setup check',
@@ -188,6 +204,44 @@ export class StripeGateway implements PaymentGateway {
       req.idempotencyKey,
     );
     return { providerRefundId: String(json.id) };
+  }
+
+  // ---- Stripe Connect (Express accounts; payments stay on the platform, shops are paid with Transfers) ----
+
+  /** Creates an Express account for a shop (NL). Idempotent per business so a double click cannot create two. */
+  async createConnectAccount(businessId: string, email?: string): Promise<{ accountId: string }> {
+    const params: Record<string, string> = {
+      type: 'express',
+      country: 'NL',
+      'capabilities[transfers][requested]': 'true',
+      'metadata[businessId]': businessId,
+    };
+    if (email) params.email = email;
+    const json = await this.call('POST', '/accounts', params, `connect-account:${businessId}`);
+    return { accountId: String(json.id) };
+  }
+
+  /** One-time Stripe-hosted onboarding / update link; the owner returns to `returnUrl` afterwards. */
+  async createAccountLink(accountId: string, returnUrl: string, refreshUrl: string): Promise<string> {
+    const json = await this.call('POST', '/account_links', {
+      account: accountId, return_url: returnUrl, refresh_url: refreshUrl, type: 'account_onboarding',
+    });
+    return String(json.url);
+  }
+
+  async getConnectAccount(accountId: string): Promise<ConnectAccountState> {
+    return connectState(await this.call('GET', `/accounts/${encodeURIComponent(accountId)}`));
+  }
+
+  /** Moves money from the platform balance to the shop's connected account. `idempotencyKey` makes a retry return the same transfer. */
+  async createTransfer(accountId: string, amountCents: number, payoutId: string): Promise<{ transferId: string }> {
+    const json = await this.call(
+      'POST',
+      '/transfers',
+      { amount: String(amountCents), currency: 'eur', destination: accountId, transfer_group: `payout_${payoutId}`, 'metadata[payoutId]': payoutId },
+      `payout:${payoutId}`,
+    );
+    return { transferId: String(json.id) };
   }
 
   private async call(method: 'GET' | 'POST', path: string, params?: Record<string, string>, idempotencyKey?: string): Promise<any> {
