@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -30,5 +30,14 @@ export class PayoutAccountController {
   @ApiOperation({ summary: 'Set the payout bank account (IBAN validated, encrypted at rest)' })
   put(@Param('businessId', ParseUUIDPipe) businessId: string, @CurrentUser() user: AuthUser, @Body() dto: UpsertPayoutAccountDto) {
     return this.accounts.upsert(businessId, user, dto);
+  }
+
+  @Post('stripe/onboarding')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ limit: 10, windowMs: 60 * 60 * 1000 })
+  @ApiOperation({ summary: 'Start or continue Stripe Connect onboarding; returns the one-time Stripe URL' })
+  stripeOnboarding(@Param('businessId', ParseUUIDPipe) businessId: string, @CurrentUser() user: AuthUser) {
+    return this.accounts.startStripeOnboarding(businessId, user);
   }
 }

@@ -40,6 +40,12 @@ export class PayoutsAdminController {
     return this.payouts.markPaid(id, admin.id, dto.providerReference);
   }
 
+  @Patch(':payoutId/pay-stripe')
+  @ApiOperation({ summary: 'Pay an open payout by Stripe Transfer to the shop\'s connected account' })
+  payStripe(@Param('payoutId', ParseUUIDPipe) id: string, @CurrentUser() admin: AuthUser) {
+    return this.payouts.payViaStripe(id, admin.id);
+  }
+
   @Patch(':payoutId/reject')
   @ApiOperation({ summary: 'Reject / fail a payout; the amount returns to the store balance' })
   reject(@Param('payoutId', ParseUUIDPipe) id: string, @CurrentUser() admin: AuthUser, @Body() dto: FailPayoutDto) {

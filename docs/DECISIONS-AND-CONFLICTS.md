@@ -38,4 +38,10 @@ Subscription tiers/prices · commission % and exceptions · PSP · payout condit
 
 ## D-015 (2026-12-03): three deployments, Refine admin app (DEPLOYEMENT_PROMPT.md v3)
 `DEPLOYEMENT_PROMPT.md` replaces MASTER-PROMPT v2 Phase 9 and the rule "admin = the same `frontend/` deployed twice". Target: `localspotter-web` (frontend), `localspotter-api` (backend), `localspotter-admin` (new `admin/` Vite + Refine SPA). Until the admin app has parity and the owner approves, `frontend/src/proxy.ts` (`NEXT_PUBLIC_PORTAL`) and the existing `(admin)` routes stay. The admin login is TOTP (`mfaRequired`), not the SMS step the prompt describes; the Refine auth provider follows the real flow. Audit: `docs/DEPLOYMENT-AUDIT.md`.
-Status 2026-12-03: `admin/` built (A4); parity gap = category CRUD and translation status. Backend `CORS_ORIGIN` must include `https://admin.localspotter.in`.
+Status 2026-12-03: `admin/` built (A4); parity gap = category CRUD and translation status. Backend `CORS_ORIGIN` must include `https://admin.localspotter.nl`.
+
+## D-016 (2026-12-04): shop payouts through Stripe Connect
+Express connected accounts (NL), separate charges and transfers: checkout is unchanged (platform account collects), an admin approves
+a weekly payout and then "Pay via Stripe" creates a Transfer (idempotency key `payout:<id>`) and marks the payout PAID with the `tr_` id.
+The IBAN/CSV path stays for shops without Stripe. `transfer.reversed` is logged for manual review only (the payout is already PAID and
+crediting the shop back is a business decision). Not built: Stripe Billing, Invoicing, application fees, instant payouts.

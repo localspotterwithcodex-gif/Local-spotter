@@ -5,7 +5,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/api/v1/(.*)", "destination": "https://api.localspotter.in/api/v1/$1" },
+    { "source": "/api/v1/(.*)", "destination": "https://api.localspotter.nl/api/v1/$1" },
     { "source": "/((?!assets/).*)", "destination": "/index.html" }
   ],
   "headers": [

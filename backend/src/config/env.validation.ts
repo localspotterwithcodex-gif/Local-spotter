@@ -30,8 +30,12 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     if (!config.RESEND_API_KEY) errors.push('RESEND_API_KEY is required when MAIL_TRANSPORT=resend');
     if (!config.MAIL_FROM) errors.push('MAIL_FROM is required when MAIL_TRANSPORT=resend (e.g. "LocalSpotter <no-reply@your-domain>")');
   }
-  if (isProd && config.MAIL_TRANSPORT !== 'resend') {
-    errors.push('MAIL_TRANSPORT=resend is required in production (otherwise signup and password reset return 503)');
+  if (config.MAIL_TRANSPORT === 'bird') {
+    if (!config.BIRD_API_KEY) errors.push('BIRD_API_KEY is required when MAIL_TRANSPORT=bird');
+    if (!config.MAIL_FROM) errors.push('MAIL_FROM is required when MAIL_TRANSPORT=bird (an address on a domain verified in Bird)');
+  }
+  if (isProd && config.MAIL_TRANSPORT !== 'resend' && config.MAIL_TRANSPORT !== 'bird') {
+    errors.push('MAIL_TRANSPORT=bird or resend is required in production (otherwise signup and password reset return 503)');
   }
 
   const stripeKey = typeof config.STRIPE_SECRET_KEY === 'string' ? config.STRIPE_SECRET_KEY.trim() : '';
@@ -42,6 +46,10 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     const webhookSecret = typeof config.STRIPE_WEBHOOK_SECRET === 'string' ? config.STRIPE_WEBHOOK_SECRET.trim() : '';
     if (webhookSecret && !/^whsec_[A-Za-z0-9]{10,}$/.test(webhookSecret)) {
       errors.push('STRIPE_WEBHOOK_SECRET must be a Stripe webhook signing secret (whsec_...)');
+    }
+    const connectSecret = typeof config.STRIPE_CONNECT_WEBHOOK_SECRET === 'string' ? config.STRIPE_CONNECT_WEBHOOK_SECRET.trim() : '';
+    if (connectSecret && !/^whsec_[A-Za-z0-9]{10,}$/.test(connectSecret)) {
+      errors.push('STRIPE_CONNECT_WEBHOOK_SECRET must be a Stripe webhook signing secret (whsec_...)');
     }
     if (isProd && !webhookSecret) {
       errors.push('STRIPE_WEBHOOK_SECRET is required when STRIPE_SECRET_KEY is set in production (payments are confirmed by Stripe webhooks)');

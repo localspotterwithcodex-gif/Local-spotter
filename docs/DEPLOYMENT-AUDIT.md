@@ -109,7 +109,7 @@ Expected size is far below 500 MB (52 tables, no media in the DB). Storage (1 GB
 
 ## 9. Decisions needed (defaults apply meanwhile)
 
-A1 Ant Design for Refine · A2 Vite SPA · A3 domain `localspotter.in` final? (DNS at Strato) · A4 Supabase Pro before the first real order · A5 stay on Vercel for the API.
+A1 Ant Design for Refine · A2 Vite SPA · A3 domain `localspotter.nl` final? (DNS at Strato) · A4 Supabase Pro before the first real order · A5 stay on Vercel for the API.
 
 **Gate: reply "APPROVED" to start Phase A1 (backend project).**
 

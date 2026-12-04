@@ -343,6 +343,7 @@ export interface PayoutAccount {
   accountHolderName: string | null;
   /** Never the full IBAN. */
   ibanMasked: string | null;
+  stripeStatus: "NOT_STARTED" | "ACTION_NEEDED" | "ACTIVE";
 }
 
 export type ReturnStatus = "REQUESTED" | "APPROVED" | "REJECTED" | "RECEIVED" | "REFUNDED" | "CANCELLED";
@@ -871,6 +872,10 @@ export const api = {
   },
   async savePayoutAccount(businessId: string, input: { accountHolderName: string; iban: string; bankName?: string; bic?: string; country?: string }): Promise<PayoutAccount> {
     return apiClient.put<PayoutAccount>(`/businesses/${businessId}/payout-account`, input);
+  },
+
+  async startStripeOnboarding(businessId: string): Promise<{ url: string }> {
+    return apiClient.post<{ url: string }>(`/businesses/${businessId}/payout-account/stripe/onboarding`, {});
   },
 
   // ---- returns ----

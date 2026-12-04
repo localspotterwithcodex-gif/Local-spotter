@@ -1,6 +1,6 @@
 import { BadGatewayException } from '@nestjs/common';
 import { createHmac } from 'crypto';
-import { StripeGateway, verifyStripeSignature } from './stripe.gateway';
+import { StripeGateway, connectState, verifyStripeSignature } from './stripe.gateway';
 
 const cfg = (values: Record<string, string>) => ({ get: (k: string) => values[k] }) as any;
 const SECRET = 'whsec_testsecret123456';
@@ -102,6 +102,34 @@ describe('StripeGateway', () => {
     expect(params.get('payment_intent')).toBe('pi_123');
     expect(params.get('amount')).toBe('500');
     expect(calls[1][1].headers['Idempotency-Key']).toBe('refund-1');
+  });
+
+  it('creates an Express NL account, an onboarding link and a transfer with a per-payout idempotency key', async () => {
+    const calls: any[] = [];
+    global.fetch = jest.fn(async (url: string, init: any) => {
+      calls.push([url, init]);
+      const json = url.endsWith('/accounts') ? { id: 'acct_1' } : url.endsWith('/account_links') ? { url: 'https://connect.stripe.com/setup/e/x' } : { id: 'tr_1' };
+      return { ok: true, status: 200, text: async () => JSON.stringify(json) };
+    }) as any;
+    const gw = new StripeGateway(cfg({ STRIPE_SECRET_KEY: 'sk_test_abc1234567' }));
+    expect(await gw.createConnectAccount('b1')).toEqual({ accountId: 'acct_1' });
+    const acct = new URLSearchParams(calls[0][1].body);
+    expect(acct.get('type')).toBe('express');
+    expect(acct.get('country')).toBe('NL');
+    expect(acct.get('metadata[businessId]')).toBe('b1');
+    expect(calls[0][1].headers['Idempotency-Key']).toBe('connect-account:b1');
+    expect(await gw.createAccountLink('acct_1', 'https://a/back', 'https://a/back')).toBe('https://connect.stripe.com/setup/e/x');
+    expect(new URLSearchParams(calls[1][1].body).get('type')).toBe('account_onboarding');
+    expect(await gw.createTransfer('acct_1', 12000, 'po1')).toEqual({ transferId: 'tr_1' });
+    const tr = new URLSearchParams(calls[2][1].body);
+    expect([tr.get('amount'), tr.get('currency'), tr.get('destination'), tr.get('metadata[payoutId]')]).toEqual(['12000', 'eur', 'acct_1', 'po1']);
+    expect(calls[2][1].headers['Idempotency-Key']).toBe('payout:po1');
+  });
+
+  it('reduces a Stripe account to the flags and the open requirements', () => {
+    expect(connectState({ charges_enabled: true, payouts_enabled: false, requirements: { currently_due: ['external_account', 3] } }))
+      .toEqual({ chargesEnabled: true, payoutsEnabled: false, requirementsDue: ['external_account'] });
+    expect(connectState({})).toEqual({ chargesEnabled: false, payoutsEnabled: false, requirementsDue: [] });
   });
 
   it('refuses to refund a session that was never paid, and a payment without provider reference', async () => {

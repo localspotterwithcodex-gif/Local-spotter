@@ -1195,17 +1195,22 @@ model BusinessLedgerEntry {
 // ==========================================
 
 model PayoutAccount {
-  id                String           @id @default(uuid()) @db.Uuid
-  businessId        String           @map("business_id") @db.Uuid
-  provider          PaymentProvider? @map("provider")
-  accountHolderName String?          @map("account_holder_name")
-  ibanLast4         String?          @map("iban_last4")
+  id                    String           @id @default(uuid()) @db.Uuid
+  businessId            String           @map("business_id") @db.Uuid
+  provider              PaymentProvider? @map("provider")
+  accountHolderName     String?          @map("account_holder_name")
+  ibanLast4             String?          @map("iban_last4")
   /// Full IBAN, encrypted at rest (AES-256-GCM, key ENCRYPTION_KEY). Decrypted only for the payout export.
-  ibanEncrypted     String?          @map("iban_encrypted")
-  providerAccountId String?          @map("provider_account_id")
-  status            String           @default("PENDING") @map("status")
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
+  ibanEncrypted         String?          @map("iban_encrypted")
+  /// Stripe Connect (Express) account id `acct_...`; kept in sync by the `account.updated` webhook.
+  providerAccountId     String?          @map("provider_account_id")
+  stripeChargesEnabled  Boolean          @default(false) @map("stripe_charges_enabled")
+  stripePayoutsEnabled  Boolean          @default(false) @map("stripe_payouts_enabled")
+  /// Stripe `requirements.currently_due` (field names only): what the owner still has to provide.
+  stripeRequirementsDue Json?            @map("stripe_requirements_due")
+  status                String           @default("PENDING") @map("status")
+  createdAt             DateTime         @default(now()) @map("created_at")
+  updatedAt             DateTime         @updatedAt @map("updated_at")
 
   business Business @relation(fields: [businessId], references: [id])
 

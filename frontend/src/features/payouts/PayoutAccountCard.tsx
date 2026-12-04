@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Landmark } from "lucide-react";
+import { CreditCard, Landmark } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api";
@@ -25,7 +25,21 @@ export function PayoutAccountCard({ businessId }: { businessId: string }) {
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
+  const [stripeBusy, setStripeBusy] = useState(false);
+
   const a = account.data;
+
+  const openStripe = async () => {
+    setError("");
+    setStripeBusy(true);
+    try {
+      const { url } = await api.startStripeOnboarding(businessId);
+      window.location.assign(url); // Stripe-hosted onboarding; it sends the owner back to this page
+    } catch (err) {
+      setError(errMsg(err));
+      setStripeBusy(false);
+    }
+  };
   const showForm = editing || (a !== null && a !== undefined && !a.configured);
 
   const startEdit = () => {
@@ -85,6 +99,24 @@ export function PayoutAccountCard({ businessId }: { businessId: string }) {
               </Button>
             </div>
           )}
+          <div className="border-t border-[#EAEAEA] pt-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-[#790166]" />
+              <h3 className="text-xs font-bold text-[#111111]">{t("payoutsx.stripe.title")}</h3>
+            </div>
+            {a?.stripeStatus === "ACTIVE" ? (
+              <p role="status" className="text-xs text-[#3B9B52]">{t("payoutsx.stripe.active")}</p>
+            ) : (
+              <>
+                <p className="text-[11px] text-ls-muted">
+                  {a?.stripeStatus === "ACTION_NEEDED" ? t("payoutsx.stripe.actionNeeded") : t("payoutsx.stripe.help")}
+                </p>
+                <Button variant="outline" size="sm" isLoading={stripeBusy} onClick={() => void openStripe()}>
+                  {a?.stripeStatus === "ACTION_NEEDED" ? t("payoutsx.stripe.continue") : t("payoutsx.stripe.connect")}
+                </Button>
+              </>
+            )}
+          </div>
           {saved && <p role="status" className="text-xs text-[#3B9B52]">{t("payoutsx.account.saved")}</p>}
           {showForm && (
             <form onSubmit={submit} className="space-y-3">
