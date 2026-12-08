@@ -102,7 +102,7 @@ function SubscriptionPaymentContent() {
           <div className="w-12 h-12 rounded-full bg-[#54D1CA]/10 text-[#54D1CA] flex items-center justify-center font-bold text-xl font-rubik mx-auto mb-2">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111]">
+          <h1 className="text-xl md:text-2xl font-bold font-rubik text-ls-navy">
             {t("onb.pay.title")}
           </h1>
           <p className="text-xs text-ls-muted">
@@ -111,8 +111,8 @@ function SubscriptionPaymentContent() {
         </div>
 
         {/* Order / Subscription Summary */}
-        <div className="bg-[#F9F9F9] p-4 rounded-2xl border border-[#EAEAEA] space-y-2">
-          <div className="flex items-center justify-between text-sm font-bold text-[#111111]">
+        <div className="bg-ls-bg p-4 rounded-2xl border border-[#EAEAEA] space-y-2">
+          <div className="flex items-center justify-between text-sm font-bold text-ls-navy">
             <span>{t("onb.pay.subscription", { plan: plan.name })}</span>
             <span>{t("onb.pay.perMonthShort", { price: f.currency(plan.monthlyPrice) })}</span>
           </div>
@@ -120,7 +120,7 @@ function SubscriptionPaymentContent() {
             <span>{t("onb.pay.vat")}</span>
             <span>{f.currency(vatAmount)}</span>
           </div>
-          <div className="flex items-center justify-between text-base font-extrabold text-[#111111] pt-2 border-t border-[#EAEAEA]">
+          <div className="flex items-center justify-between text-base font-extrabold text-ls-navy pt-2 border-t border-[#EAEAEA]">
             <span>{t("onb.pay.firstTotal")}</span>
             <span className="text-ls-accent-text">{f.currency(totalAmount)}</span>
           </div>
@@ -130,7 +130,7 @@ function SubscriptionPaymentContent() {
         <p className="text-[11px] text-ls-muted text-center">{t("onb.pay.hostedNotice")}</p>
 
         {error && (
-          <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+          <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </div>
@@ -157,8 +157,8 @@ export default function SubscriptionPaymentPage() {
     <Suspense fallback={
       <ConsumerLayout>
         <div className="max-w-xl mx-auto my-12 p-8 bg-white rounded-3xl text-center space-y-4">
-          <div className="w-8 h-8 border-4 border-[#FA1EFF] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-medium text-[#111111]">{t("onb.pay.loading")}</p>
+          <div className="w-8 h-8 border-4 border-ls-pink border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-medium text-ls-navy">{t("onb.pay.loading")}</p>
         </div>
       </ConsumerLayout>
     }>

@@ -2,15 +2,15 @@
 
 import React, { useId, useRef, useState } from "react";
 
-/** Admin-portal palette (matches the analytics reference): dark magenta → pink → lavender. */
+/** Admin-portal palette (matches the analytics reference): logo palette: pink, navy, teal, yellow. */
 export const CHART_COLORS = {
-  primary: "#790166",
-  secondary: "#F4A6D7",
-  tertiary: "#E8D1ED",
-  accent: "#C04BDA",
+  primary: "#EA89B1",
+  secondary: "#0A182E",
+  tertiary: "#54D1CA",
+  accent: "#FBBC3E",
   grid: "#EEEEEE",
   axis: "#B7B7B7",
-  ink: "#111111",
+  ink: "#0A182E",
 };
 
 /** Rounds a maximum up to 1, 2, 5 × 10ⁿ so axis ticks are readable. */
@@ -105,7 +105,7 @@ export function TrendChart({ data, title, labels, formatMoney, formatDay, empty 
   return (
     <figure className="min-w-0 space-y-2">
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-bold font-rubik text-[#111111]">{title}</span>
+        <span className="text-sm font-bold font-rubik text-ls-navy">{title}</span>
         <span className="flex gap-3">
           <LegendDot color={CHART_COLORS.primary} label={labels.revenue} />
           <LegendDot color={CHART_COLORS.secondary} label={labels.orders} />
@@ -144,7 +144,7 @@ export function TrendChart({ data, title, labels, formatMoney, formatDay, empty 
         {!hasData && <p className="absolute inset-0 flex items-center justify-center text-xs text-ls-muted">{empty}</p>}
         {hover !== null && h && (
           <Tooltip x={(x(hover) / W) * 100} y={8} width={150}>
-            <div className="font-bold text-[#111111]">{formatDay(h.date)}</div>
+            <div className="font-bold text-ls-navy">{formatDay(h.date)}</div>
             <div className="mt-1 flex items-center justify-between gap-3"><LegendDot color={CHART_COLORS.primary} label={labels.revenue} /><b>{formatMoney(h.revenue)}</b></div>
             <div className="flex items-center justify-between gap-3"><LegendDot color={CHART_COLORS.secondary} label={labels.orders} /><b>{h.orders}</b></div>
           </Tooltip>
@@ -186,7 +186,7 @@ export function ShopGrowthChart({ data, title, labels, formatDay, empty }: Growt
   return (
     <figure className="min-w-0 space-y-2">
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-bold font-rubik text-[#111111]">{title}</span>
+        <span className="text-sm font-bold font-rubik text-ls-navy">{title}</span>
       </figcaption>
       <div className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={title}>
@@ -215,7 +215,7 @@ export function ShopGrowthChart({ data, title, labels, formatDay, empty }: Growt
         {!hasData && <p className="absolute inset-0 flex items-center justify-center text-xs text-ls-muted">{empty}</p>}
         {hover !== null && h && (
           <Tooltip x={((L + slot * hover + slot / 2) / W) * 100} y={4} width={140}>
-            <div className="font-bold text-[#111111]">{formatDay(h.date)}</div>
+            <div className="font-bold text-ls-navy">{formatDay(h.date)}</div>
             <div className="mt-1 flex items-center justify-between gap-3"><LegendDot color={CHART_COLORS.primary} label={labels.newShops} /><b>{h.newShops}</b></div>
             <div className="flex items-center justify-between gap-3"><LegendDot color={CHART_COLORS.secondary} label={labels.activeShops} /><b>{h.activeShops}</b></div>
           </Tooltip>
@@ -237,7 +237,7 @@ export function BarList({ items, title, formatValue, empty }: { items: { name: s
   const shades = [CHART_COLORS.primary, "#C0398F", CHART_COLORS.secondary, "#CBA3F0", CHART_COLORS.tertiary];
   return (
     <figure className="space-y-3">
-      <figcaption className="text-sm font-bold font-rubik text-[#111111]">{title}</figcaption>
+      <figcaption className="text-sm font-bold font-rubik text-ls-navy">{title}</figcaption>
       {items.length === 0 || max === 0 ? (
         <p className="py-8 text-center text-xs text-ls-muted">{empty}</p>
       ) : (
@@ -248,7 +248,7 @@ export function BarList({ items, title, formatValue, empty }: { items: { name: s
               <span className="h-3 rounded-full bg-[#F7F7F7]" aria-hidden="true">
                 <span className="block h-full rounded-full" style={{ width: `${Math.max(2, (it.value / max) * 100)}%`, background: shades[i % shades.length] }} />
               </span>
-              <span className="whitespace-nowrap font-bold text-[#111111]">
+              <span className="whitespace-nowrap font-bold text-ls-navy">
                 {formatValue(it.value)} <span className="font-normal text-ls-muted">{it.share}%</span>
               </span>
             </li>
@@ -267,7 +267,7 @@ export function Donut({ segments, title, centerLabel, empty }: { segments: { nam
   const r = 52, c = 2 * Math.PI * r;
   return (
     <figure className="min-w-0 space-y-3">
-      <figcaption className="text-sm font-bold font-rubik text-[#111111]">{title}</figcaption>
+      <figcaption className="text-sm font-bold font-rubik text-ls-navy">{title}</figcaption>
       {total === 0 ? (
         <p className="py-8 text-center text-xs text-ls-muted">{empty}</p>
       ) : (
@@ -292,7 +292,7 @@ export function Donut({ segments, title, centerLabel, empty }: { segments: { nam
             {segments.map((s) => (
               <li key={s.name} className="flex items-center justify-between gap-3">
                 <LegendDot color={s.color} label={s.name} />
-                <span className="font-bold text-[#111111]">{s.value.toLocaleString()} <span className="font-normal text-ls-muted">{s.share}%</span></span>
+                <span className="font-bold text-ls-navy">{s.value.toLocaleString()} <span className="font-normal text-ls-muted">{s.share}%</span></span>
               </li>
             ))}
           </ul>

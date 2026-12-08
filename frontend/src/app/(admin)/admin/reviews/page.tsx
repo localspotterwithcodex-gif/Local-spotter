@@ -30,7 +30,7 @@ export default function AdminReviewsPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.reviewModeration")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.reviewModeration")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.reviews.subtitle")}</p>
         </div>
 
@@ -58,8 +58,8 @@ export default function AdminReviewsPage() {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#111111]">{r.consumerName}</span>
-                      <div className="flex items-center text-[#D4B011]">
+                      <span className="text-xs font-bold text-ls-navy">{r.consumerName}</span>
+                      <div className="flex items-center text-ls-yellow">
                         <Star className="w-3.5 h-3.5 fill-current" />
                         <span className="text-xs font-bold ml-1">{r.rating}</span>
                       </div>
@@ -67,7 +67,7 @@ export default function AdminReviewsPage() {
                         {r.businessName} • {label("status", r.status)}
                       </span>
                     </div>
-                    {r.title && <h4 className="text-xs font-bold text-[#111111]">{r.title}</h4>}
+                    {r.title && <h4 className="text-xs font-bold text-ls-navy">{r.title}</h4>}
                     <p className="text-xs text-[#555555]">{r.comment}</p>
                   </div>
 
@@ -84,7 +84,7 @@ export default function AdminReviewsPage() {
                     <button
                       onClick={() => action.run(r.id, () => adminApi.moderateReview(r.id, "PUBLISHED"))}
                       disabled={action.busyId !== null}
-                      className="p-2 text-[#3B9B52] hover:bg-[#CBF5D5] rounded-xl transition-colors shrink-0 disabled:opacity-50"
+                      className="p-2 text-[#1F6633] hover:bg-[#CBF5D5] rounded-xl transition-colors shrink-0 disabled:opacity-50"
                       title={t("adminx.reviews.restore")}
                     >
                       <Eye className="w-4 h-4" />

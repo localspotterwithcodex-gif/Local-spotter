@@ -45,7 +45,7 @@ export default function AdminProductsPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.productModeration")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.productModeration")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.products.subtitle")}</p>
         </div>
 
@@ -67,7 +67,7 @@ export default function AdminProductsPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">{t("adminx.products.colProduct")}</th>
                     <th className="p-3">{t("adminx.products.colShop")}</th>
@@ -77,12 +77,12 @@ export default function AdminProductsPage() {
                     <th className="p-3 text-right">{t("common.actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {products.map((p) => (
-                    <tr key={p.id} className={`hover:bg-[#F9F9F9]/50 transition-colors ${p.active ? "" : "opacity-60"}`}>
-                      <td className="p-3 font-bold text-[#111111]">
+                    <tr key={p.id} className={`hover:bg-ls-bg/50 transition-colors ${p.active ? "" : "opacity-60"}`}>
+                      <td className="p-3 font-bold text-ls-navy">
                         <div className="flex items-center gap-3">
-                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[#F9F9F9] shrink-0">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-ls-bg shrink-0">
                             {p.imageUrl && <Image src={p.imageUrl} alt={p.name} fill unoptimized className="object-cover" />}
                           </div>
                           <span className="truncate max-w-xs">{p.name}</span>
@@ -119,7 +119,7 @@ export default function AdminProductsPage() {
                           <button
                             onClick={() => action.run(p.id, () => adminApi.setProductActive(p.id, true))}
                             disabled={action.busyId !== null}
-                            className="p-1.5 text-[#3B9B52] hover:bg-[#CBF5D5] rounded-lg transition-colors disabled:opacity-50"
+                            className="p-1.5 text-[#1F6633] hover:bg-[#CBF5D5] rounded-lg transition-colors disabled:opacity-50"
                             title={t("adminx.products.restore")}
                           >
                             <Eye className="w-4 h-4" />

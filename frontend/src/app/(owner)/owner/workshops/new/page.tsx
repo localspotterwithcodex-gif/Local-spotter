@@ -116,7 +116,7 @@ export default function AddWorkshopPage() {
     return (
       <OwnerLayout>
         <div className="max-w-2xl mx-auto space-y-6">
-          <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+          <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
             <ArrowLeft className="w-4 h-4" />
             {t("ownerx.backToDashboard")}
           </Link>
@@ -136,11 +136,11 @@ export default function AddWorkshopPage() {
     return (
       <OwnerLayout>
         <div className="max-w-2xl mx-auto space-y-3">
-          <Link href="/owner/workshops" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+          <Link href="/owner/workshops" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
             <ArrowLeft className="w-4 h-4" />
             {t("owner.myWorkshops")}
           </Link>
-          <div className="rounded-2xl bg-[#FFF6DB] border border-[#D4B011] p-4 text-sm text-[#121F3E] space-y-2">
+          <div className="rounded-2xl bg-[#FFF6DB] border border-ls-yellow p-4 text-sm text-ls-navy space-y-2">
             <p>{t("ownerx.workshops.locked")}</p>
             <Link href="/owner/subscription" className="font-bold text-ls-accent-text">{t("ownerx.routes.upgrade")}</Link>
           </div>
@@ -152,19 +152,19 @@ export default function AddWorkshopPage() {
   return (
     <OwnerLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("ownerx.backToDashboard")}
         </Link>
 
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#EAEAEA] shadow-md space-y-6">
           <div className="border-b border-[#EAEAEA] pb-4">
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("ownerx.workshopNew.title")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("ownerx.workshopNew.title")}</h1>
             <p className="text-xs text-ls-muted">{t("ownerx.workshopNew.subtitle")}</p>
           </div>
 
           {error && (
-            <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+            <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
@@ -179,7 +179,7 @@ export default function AddWorkshopPage() {
               onBusyChange={setUploading}
             />
 
-            <p className="text-xs text-[#790166] bg-[#FAE2F0] rounded-xl px-3 py-2">{t("manage.product.translateHint")}</p>
+            <p className="text-xs text-ls-pink-text bg-ls-pink-light rounded-xl px-3 py-2">{t("manage.product.translateHint")}</p>
 
             {/* Workshop Name */}
             <Input
@@ -205,7 +205,7 @@ export default function AddWorkshopPage() {
                 label={t("ownerx.workshopNew.capacityLabel")}
                 type="number"
                 placeholder="8"
-                icon={<Users className="w-4 h-4 text-[#790166]" />}
+                icon={<Users className="w-4 h-4 text-ls-pink-text" />}
                 value={capacity}
                 onChange={(e) => setCapacity(e.target.value)}
                 required
@@ -224,7 +224,7 @@ export default function AddWorkshopPage() {
 
             {/* Sessions */}
             <fieldset className="space-y-3">
-              <legend className="text-sm font-bold text-[#111111]">{t("ownerx.workshopNew.sessionsTitle")}</legend>
+              <legend className="text-sm font-bold text-ls-navy">{t("ownerx.workshopNew.sessionsTitle")}</legend>
               {rows.map((r, i) => (
                 <div key={i} className="rounded-2xl border border-[#EAEAEA] p-3 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -240,7 +240,7 @@ export default function AddWorkshopPage() {
                     <Input
                       label={t("ownerx.workshopNew.startLabel")}
                       type="time"
-                      icon={<Clock className="w-4 h-4 text-[#121F3E]" />}
+                      icon={<Clock className="w-4 h-4 text-ls-navy" />}
                       value={r.startTime}
                       onChange={(e) => setRow(i, { startTime: e.target.value })}
                       required
@@ -248,7 +248,7 @@ export default function AddWorkshopPage() {
                     <Input
                       label={t("ownerx.workshopNew.finishLabel")}
                       type="time"
-                      icon={<Clock className="w-4 h-4 text-[#121F3E]" />}
+                      icon={<Clock className="w-4 h-4 text-ls-navy" />}
                       value={r.finishTime}
                       onChange={(e) => setRow(i, { finishTime: e.target.value })}
                       required
@@ -286,7 +286,7 @@ export default function AddWorkshopPage() {
 
             {/* Policy */}
             <fieldset className="space-y-3">
-              <legend className="text-sm font-bold text-[#111111]">{t("ownerx.workshopNew.policyTitle")}</legend>
+              <legend className="text-sm font-bold text-ls-navy">{t("ownerx.workshopNew.policyTitle")}</legend>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Input
                   label={t("ownerx.workshopNew.deadlineLabel")}
@@ -318,10 +318,10 @@ export default function AddWorkshopPage() {
 
             {/* Description */}
             <div className="space-y-1.5">
-              <label className="text-sm font-bold text-[#111111]">{t("ownerx.workshopNew.descLabel")}</label>
+              <label className="text-sm font-bold text-ls-navy">{t("ownerx.workshopNew.descLabel")}</label>
               <textarea
                 rows={4}
-                className="w-full bg-[#EAEAEA] text-[#111111] text-base p-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white border border-transparent"
+                className="w-full bg-[#EAEAEA] text-ls-navy text-base p-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white border border-transparent"
                 placeholder={t("ownerx.workshopNew.descPlaceholder")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}

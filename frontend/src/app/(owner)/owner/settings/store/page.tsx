@@ -251,7 +251,7 @@ function SettingsForm({ business, categories }: { business: Business; categories
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#EAEAEA]">
           <div>
-            <h1 className="text-2xl font-bold font-rubik text-[#111111]">
+            <h1 className="text-2xl font-bold font-rubik text-ls-navy">
               {t("ownerx.settings.title")}
             </h1>
             <p className="text-xs text-ls-muted">
@@ -260,7 +260,7 @@ function SettingsForm({ business, categories }: { business: Business; categories
           </div>
 
           {isSaved && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-[#CBF5D5] text-[#3B9B52] rounded-2xl text-xs font-bold font-manrope animate-fade-in">
+            <div className="flex items-center gap-2 px-4 py-2 bg-[#CBF5D5] text-[#1F6633] rounded-2xl text-xs font-bold font-manrope animate-fade-in">
               <CheckCircle2 className="w-4 h-4" />
               {t("ownerx.settings.savedBanner")}
             </div>
@@ -268,7 +268,7 @@ function SettingsForm({ business, categories }: { business: Business; categories
         </div>
 
         {error && (
-          <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+          <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </div>
@@ -280,8 +280,8 @@ function SettingsForm({ business, categories }: { business: Business; categories
             onClick={() => setActiveTab("profile")}
             className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
               activeTab === "profile"
-                ? "bg-white text-[#111111] shadow-xs"
-                : "text-ls-muted hover:text-[#111111]"
+                ? "bg-white text-ls-navy shadow-xs"
+                : "text-ls-muted hover:text-ls-navy"
             }`}
           >
             <Store className="w-4 h-4 text-ls-accent-text" /> {t("ownerx.settings.tabProfile")}
@@ -290,8 +290,8 @@ function SettingsForm({ business, categories }: { business: Business; categories
             onClick={() => setActiveTab("hours")}
             className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
               activeTab === "hours"
-                ? "bg-white text-[#111111] shadow-xs"
-                : "text-ls-muted hover:text-[#111111]"
+                ? "bg-white text-ls-navy shadow-xs"
+                : "text-ls-muted hover:text-ls-navy"
             }`}
           >
             <Clock className="w-4 h-4 text-[#54D1CA]" /> {t("ownerx.settings.tabHours")}
@@ -300,11 +300,11 @@ function SettingsForm({ business, categories }: { business: Business; categories
             onClick={() => setActiveTab("notifications")}
             className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${
               activeTab === "notifications"
-                ? "bg-white text-[#111111] shadow-xs"
-                : "text-ls-muted hover:text-[#111111]"
+                ? "bg-white text-ls-navy shadow-xs"
+                : "text-ls-muted hover:text-ls-navy"
             }`}
           >
-            <Bell className="w-4 h-4 text-[#790166]" /> {t("ownerx.settings.tabNotifications")}
+            <Bell className="w-4 h-4 text-ls-pink-text" /> {t("ownerx.settings.tabNotifications")}
           </button>
         </div>
 
@@ -312,7 +312,7 @@ function SettingsForm({ business, categories }: { business: Business; categories
         <form onSubmit={handleSave} className="bg-white p-6 sm:p-8 rounded-3xl border border-[#EAEAEA] shadow-xs space-y-6">
           {activeTab === "profile" && (
             <div className="space-y-6">
-              <h2 className="text-base font-bold text-[#111111] border-b border-[#EAEAEA] pb-2 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ls-navy border-b border-[#EAEAEA] pb-2 flex items-center gap-2">
                 <Store className="w-5 h-5 text-ls-accent-text" /> {t("ownerx.settings.shopInfo")}
               </h2>
 
@@ -358,11 +358,11 @@ function SettingsForm({ business, categories }: { business: Business; categories
                   required
                 />
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-[#111111] block">{t("ownerx.settings.category")}</label>
+                  <label className="text-xs font-bold text-ls-navy block">{t("ownerx.settings.category")}</label>
                   <select
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full h-11 bg-[#EAEAEA] rounded-xl text-xs font-bold px-3 border-none focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+                    className="w-full h-11 bg-[#EAEAEA] rounded-xl text-xs font-bold px-3 border-none focus:outline-none focus:ring-2 focus:ring-ls-pink"
                   >
                     <option value="">{t("ownerx.settings.noCategory")}</option>
                     {categories.map((c) => (
@@ -375,12 +375,12 @@ function SettingsForm({ business, categories }: { business: Business; categories
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[#111111] block">{t("ownerx.settings.shopDescription")}</label>
+                <label className="text-xs font-bold text-ls-navy block">{t("ownerx.settings.shopDescription")}</label>
                 <textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   rows={3}
-                  className="w-full p-3 bg-[#EAEAEA] rounded-2xl text-xs font-bold text-[#111111] border-none focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+                  className="w-full p-3 bg-[#EAEAEA] rounded-2xl text-xs font-bold text-ls-navy border-none focus:outline-none focus:ring-2 focus:ring-ls-pink"
                 />
               </div>
 
@@ -403,7 +403,7 @@ function SettingsForm({ business, categories }: { business: Business; categories
 
               <SocialLinksEditor value={socials} onChange={setSocials} />
 
-              <h2 className="text-base font-bold text-[#111111] border-b border-[#EAEAEA] pt-2 pb-2 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ls-navy border-b border-[#EAEAEA] pt-2 pb-2 flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-[#54D1CA]" /> {t("ownerx.settings.locationGps")}
               </h2>
 
@@ -477,7 +477,7 @@ function SettingsForm({ business, categories }: { business: Business; categories
 
           {activeTab === "hours" && (
             <div className="space-y-6">
-              <h2 className="text-base font-bold text-[#111111] border-b border-[#EAEAEA] pb-2 flex items-center gap-2">
+              <h2 className="text-base font-bold text-ls-navy border-b border-[#EAEAEA] pb-2 flex items-center gap-2">
                 <Clock className="w-5 h-5 text-[#54D1CA]" /> {t("ownerx.settings.hoursPerDay")}
               </h2>
 
@@ -485,17 +485,17 @@ function SettingsForm({ business, categories }: { business: Business; categories
                 {hours.map((item, idx) => (
                   <div
                     key={item.day}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] gap-3"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-ls-bg rounded-2xl border border-[#EAEAEA] gap-3"
                   >
-                    <span className="text-xs font-bold text-[#111111] w-28">{t(DAY_KEYS[item.day])}</span>
+                    <span className="text-xs font-bold text-ls-navy w-28">{t(DAY_KEYS[item.day])}</span>
 
                     <div className="flex items-center gap-2">
-                      <label className="flex items-center gap-2 text-xs font-medium text-[#111111] cursor-pointer">
+                      <label className="flex items-center gap-2 text-xs font-medium text-ls-navy cursor-pointer">
                         <input
                           type="checkbox"
                           checked={item.isClosed}
                           onChange={(e) => updateHour(idx, { isClosed: e.target.checked })}
-                          className="rounded text-ls-accent-text focus:ring-[#FA1EFF]"
+                          className="rounded text-ls-accent-text focus:ring-ls-pink"
                         />
                         {t("ownerx.settings.closed")}
                       </label>
@@ -526,8 +526,8 @@ function SettingsForm({ business, categories }: { business: Business; categories
 
           {activeTab === "notifications" && (
             <div className="space-y-6">
-              <h2 className="text-base font-bold text-[#111111] border-b border-[#EAEAEA] pb-2 flex items-center gap-2">
-                <Bell className="w-5 h-5 text-[#790166]" /> {t("ownerx.settings.notificationsHeading")}
+              <h2 className="text-base font-bold text-ls-navy border-b border-[#EAEAEA] pb-2 flex items-center gap-2">
+                <Bell className="w-5 h-5 text-ls-pink-text" /> {t("ownerx.settings.notificationsHeading")}
               </h2>
 
               <div className="space-y-4">
@@ -538,17 +538,17 @@ function SettingsForm({ business, categories }: { business: Business; categories
                 ] as const).map((item) => (
                   <label
                     key={item.key}
-                    className={`flex items-start gap-3 p-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] ${prefsLoaded ? "cursor-pointer" : "opacity-60"}`}
+                    className={`flex items-start gap-3 p-4 bg-ls-bg rounded-2xl border border-[#EAEAEA] ${prefsLoaded ? "cursor-pointer" : "opacity-60"}`}
                   >
                     <input
                       type="checkbox"
                       disabled={!prefsLoaded}
                       checked={prefs[item.key]}
                       onChange={(e) => togglePref(item.key, e.target.checked)}
-                      className="mt-1 rounded text-ls-accent-text focus:ring-[#FA1EFF]"
+                      className="mt-1 rounded text-ls-accent-text focus:ring-ls-pink"
                     />
                     <div>
-                      <span className="block text-xs font-bold text-[#111111]">{item.title}</span>
+                      <span className="block text-xs font-bold text-ls-navy">{item.title}</span>
                       <span className="block text-[11px] text-ls-muted">{item.text}</span>
                     </div>
                   </label>

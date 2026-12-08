@@ -40,10 +40,10 @@ export default function PrivacySettingsPage() {
   return (
     <RoleLayout>
       <div className="max-w-[560px] mx-auto space-y-6">
-        <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("privacySettings.title")}</h1>
+        <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("privacySettings.title")}</h1>
 
         <section className="bg-white rounded-2xl border border-[#EAEAEA] p-5 space-y-3">
-          <h2 className="text-sm font-bold text-[#111111]">{t("privacySettings.exportTitle")}</h2>
+          <h2 className="text-sm font-bold text-ls-navy">{t("privacySettings.exportTitle")}</h2>
           <p className="text-xs text-[#555555]">{t("privacySettings.exportDesc")}</p>
           <a href="/api/v1/account/export" download>
             <Button variant="secondary" type="button">
@@ -53,7 +53,7 @@ export default function PrivacySettingsPage() {
         </section>
 
         <section className="bg-white rounded-2xl border border-[#F2D9DE] p-5 space-y-3">
-          <h2 className="text-sm font-bold text-[#E54666]">{t("privacySettings.deleteTitle")}</h2>
+          <h2 className="text-sm font-bold text-[#A3243F]">{t("privacySettings.deleteTitle")}</h2>
           <p className="text-xs text-[#555555]">{t("privacySettings.deleteDesc")}</p>
           <form onSubmit={remove} className="space-y-3">
             <Input label={t("privacySettings.password")} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />

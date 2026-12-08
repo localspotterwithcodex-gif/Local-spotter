@@ -27,7 +27,7 @@ export default function AdminRoutesPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.routesModeration")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.routesModeration")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.routes.subtitle")}</p>
         </div>
 
@@ -43,7 +43,7 @@ export default function AdminRoutesPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">{t("adminx.routes.colRoute")}</th>
                     <th className="p-3">{t("adminx.routes.colShop")}</th>
@@ -52,10 +52,10 @@ export default function AdminRoutesPage() {
                     <th className="p-3 text-right">{t("common.actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {routes.map((r) => (
                     <tr key={r.id}>
-                      <td className="p-3 font-bold text-[#111111]">
+                      <td className="p-3 font-bold text-ls-navy">
                         {r.title}
                         <span className="block font-normal text-ls-muted">{r.city}</span>
                       </td>
@@ -81,7 +81,7 @@ export default function AdminRoutesPage() {
                           aria-pressed={r.featured}
                           className={`inline-flex items-center gap-1 font-bold disabled:opacity-50 ${r.featured ? "text-ls-accent-text" : "text-[#555555]"}`}
                         >
-                          <Star className={`w-4 h-4 ${r.featured ? "fill-[#FA1EFF]" : ""}`} />
+                          <Star className={`w-4 h-4 ${r.featured ? "fill-ls-pink" : ""}`} />
                           {r.featured ? t("adminx.routes.unfeature") : t("adminx.routes.feature")}
                         </button>
                         {r.status === "PUBLISHED" ? (
@@ -96,7 +96,7 @@ export default function AdminRoutesPage() {
                           <button
                             onClick={() => action.run(r.id, () => adminApi.moderateRoute(r.id, { status: "PUBLISHED" }))}
                             disabled={action.busyId !== null}
-                            className="font-bold text-[#3B9B52] disabled:opacity-50"
+                            className="font-bold text-[#1F6633] disabled:opacity-50"
                           >
                             {t("adminx.routes.publish")}
                           </button>

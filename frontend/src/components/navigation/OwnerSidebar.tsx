@@ -74,8 +74,8 @@ export const OwnerSidebar: React.FC = () => {
                   href={link.href}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                     isActive
-                      ? "bg-[#FAE2F0] text-ls-accent-text"
-                      : "text-[#111111] hover:bg-[#F9F9F9]"
+                      ? "bg-ls-pink-light text-ls-accent-text"
+                      : "text-ls-navy hover:bg-ls-bg"
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isActive ? "text-ls-accent-text" : "text-ls-muted"}`} />
@@ -88,16 +88,16 @@ export const OwnerSidebar: React.FC = () => {
       </div>
 
       {/* Subscription plan badge at bottom */}
-      <div className="p-3 bg-[#FAE2F0]/60 rounded-xl border border-[#FAE2F0]">
+      <div className="p-3 bg-ls-pink-light/60 rounded-xl border border-ls-pink-light">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#790166]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-ls-pink-text">
             {t("ownerx.sidebar.currentPlan")}
           </span>
           {planName && (
             <span className="text-xs font-bold text-ls-accent-text bg-white px-2 py-0.5 rounded-full">{planName}</span>
           )}
         </div>
-        <p className="text-xs text-[#111111] font-medium">
+        <p className="text-xs text-ls-navy font-medium">
           {subActive ? t("ownerx.sidebar.allFeatures") : sub ? t("ownerx.sidebar.inactive") : t("ownerx.sidebar.noPlan")}
         </p>
       </div>

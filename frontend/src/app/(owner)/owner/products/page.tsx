@@ -48,13 +48,13 @@ export default function OwnerProductsPage() {
     <OwnerLayout>
       <div className="max-w-[640px] mx-auto space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("ownerx.products.title")}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("ownerx.products.title")}</h1>
           <Link href="/owner/products/new">
             <Button size="sm" className="gap-1.5"><Plus className="w-4 h-4" />{t("owner.addProduct")}</Button>
           </Link>
         </div>
 
-        {error && <p role="alert" className="text-xs font-bold text-[#E54666]">{error}</p>}
+        {error && <p role="alert" className="text-xs font-bold text-[#A3243F]">{error}</p>}
 
         {list.loading ? (
           <LoadingState />
@@ -79,19 +79,19 @@ export default function OwnerProductsPage() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-[#111111]">{p.name}</p>
+                  <p className="truncate text-sm font-bold text-ls-navy">{p.name}</p>
                   <p className="text-xs text-ls-muted">
                     {f.currency(p.price)} · {t("ownerx.products.stock", { n: p.stock })} · {p.isActive ? t("ownerx.products.active") : t("ownerx.products.hidden")}
                   </p>
                 </div>
-                <Link href={`/owner/products/${p.id}/edit`} className="p-1.5 text-ls-accent-text hover:bg-[#FAE2F0] rounded-lg" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}>
+                <Link href={`/owner/products/${p.id}/edit`} className="p-1.5 text-ls-accent-text hover:bg-ls-pink-light rounded-lg" title={t("common.edit")} aria-label={`${t("common.edit")}: ${p.name}`}>
                   <Pencil className="w-4 h-4" />
                 </Link>
                 <button
                   type="button"
                   disabled={busyId === p.id}
                   onClick={() => toggleActive(p.id, !p.isActive)}
-                  className="text-xs font-bold text-[#121F3E] disabled:opacity-50"
+                  className="text-xs font-bold text-ls-navy disabled:opacity-50"
                 >
                   {p.isActive ? t("ownerx.products.hide") : t("ownerx.products.show")}
                 </button>

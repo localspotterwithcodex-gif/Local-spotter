@@ -3,9 +3,9 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, XCircle, Clock } from "lucide-react";
 import { ConsumerLayout } from "@/layouts/ConsumerLayout";
 import { Button } from "@/components/ui/Button";
+import { ResultAnimation, Confetti } from "@/components/feedback/ResultAnimation";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -111,30 +111,22 @@ function PaymentReturnContent() {
   const amount = Number(payment.amount);
 
   return (
-    <div className="max-w-md mx-auto my-6 sm:my-10">
-      <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#EAEAEA] shadow-md text-center space-y-4" aria-live="polite">
-        {paid ? (
-          <div className="w-16 h-16 rounded-full bg-[#CBF5D5] text-[#3B9B52] flex items-center justify-center mx-auto">
-            <CheckCircle2 className="w-10 h-10" />
-          </div>
-        ) : waiting ? (
-          <div className="w-16 h-16 rounded-full bg-[#F0E9DF] text-[#E8A74A] flex items-center justify-center mx-auto">
-            <Clock className="w-10 h-10" />
-          </div>
-        ) : (
-          <div className="w-16 h-16 rounded-full bg-[#F2D9DE] text-[#ED4C5C] flex items-center justify-center mx-auto">
-            <XCircle className="w-10 h-10" />
-          </div>
-        )}
+    <div className="max-w-lg mx-auto my-6 sm:my-10">
+      <div className="relative overflow-hidden bg-white p-6 sm:p-10 rounded-3xl border border-ls-line text-center space-y-4" aria-live="polite">
+        {paid && <Confetti />}
+        <ResultAnimation
+          kind={paid ? "success" : waiting ? "pending" : "failed"}
+          label={paid ? t("payment.return.paidTitle") : waiting ? t("payment.return.pendingTitle") : t("payment.return.failedTitle")}
+        />
 
-        <h1 className="text-xl sm:text-2xl font-bold font-rubik text-[#111111]">
+        <h1 className="ls-rise text-2xl sm:text-3xl font-medium font-rubik text-ls-navy pt-2">
           {paid
             ? t("payment.return.paidTitle")
             : waiting
               ? t(polls >= MAX_POLLS ? "payment.return.slowTitle" : "payment.return.pendingTitle")
               : t("payment.return.failedTitle")}
         </h1>
-        <p className="text-sm text-[#555555]">
+        <p className="ls-rise text-[15px] text-ls-muted">
           {paid
             ? t("payment.return.paidDesc", { amount: f.currency(amount) })
             : waiting
@@ -143,12 +135,12 @@ function PaymentReturnContent() {
         </p>
 
         {retryError && (
-          <div role="alert" className="bg-[#F2D9DE]/50 border border-[#ED4C5C]/30 text-[#555555] text-xs rounded-2xl p-3">
+          <div role="alert" className="bg-[#F2D9DE] text-[#A3243F] text-sm font-bold rounded-2xl p-3">
             {retryError}
           </div>
         )}
 
-        <div className="flex flex-col gap-3 pt-2">
+        <div className="ls-rise flex flex-col gap-3 pt-2">
           {!paid && !waiting && relatedId(payment) && (
             <Button variant="primary" fullWidth className="h-12" isLoading={retrying} onClick={() => void retry()}>
               {t("payment.return.tryAgain")}

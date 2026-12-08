@@ -70,13 +70,13 @@ export default function ConsumerOrdersPage() {
   return (
     <ConsumerLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        <Link href="/account" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/account" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("account.back")}
         </Link>
 
         <div>
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("account.myOrders")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("account.myOrders")}</h1>
           <p className="text-xs text-ls-muted">{t("account.ordersSubtitle")}</p>
         </div>
 
@@ -104,9 +104,9 @@ export default function ConsumerOrdersPage() {
                 key={order.id}
                 className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3"
               >
-                <div className="flex items-center justify-between pb-2 border-b border-[#F9F9F9]">
+                <div className="flex items-center justify-between pb-2 border-b border-ls-line">
                   <div>
-                    <span className="text-xs font-bold text-[#111111]">{order.orderNumber}</span>
+                    <span className="text-xs font-bold text-ls-navy">{order.orderNumber}</span>
                     <span className="text-[11px] text-ls-muted block">{f.date(order.createdAt)}</span>
                   </div>
                   <div className="flex flex-col items-end gap-1">
@@ -118,7 +118,7 @@ export default function ConsumerOrdersPage() {
                 {/* Business Info */}
                 <div className="flex items-center gap-2">
                   <Store className="w-4 h-4 text-ls-accent-text" />
-                  <span className="text-xs font-bold text-[#111111]">{order.businessName}</span>
+                  <span className="text-xs font-bold text-ls-navy">{order.businessName}</span>
                 </div>
 
                 <p className="text-[11px] text-ls-muted">{t(`checkout.fulfilment.${order.fulfilmentMethod}` as never)}</p>
@@ -130,7 +130,7 @@ export default function ConsumerOrdersPage() {
                       <span className="text-[#555555]">
                         {item.quantity}x {item.productName} {item.variantSize ? `(${item.variantSize})` : ""}
                       </span>
-                      <span className="font-bold text-[#111111]">{f.currency(item.totalPrice)}</span>
+                      <span className="font-bold text-ls-navy">{f.currency(item.totalPrice)}</span>
                     </div>
                   ))}
                 </div>
@@ -138,10 +138,15 @@ export default function ConsumerOrdersPage() {
                 <OrderTracker status={order.status} method={order.fulfilmentMethod} businessName={order.businessName} defaultOpen={isOpen(order)} />
 
                 {/* Total */}
-                <div className="flex items-center justify-between pt-2 border-t border-[#F9F9F9] text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-ls-line text-xs">
                   <span className="text-ls-muted">{t("account.orderTotal")}</span>
-                  <span className="text-sm font-extrabold text-[#111111]">{f.currency(order.total)}</span>
+                  <span className="text-sm font-extrabold text-ls-navy">{f.currency(order.total)}</span>
                 </div>
+                {!!order.customerOrder?.serviceFee && (
+                  <p className="-mt-2 text-right text-[11px] text-ls-muted">
+                    {t("account.serviceFeeLine", { amount: f.currency(order.customerOrder.serviceFee), checkout: order.customerOrder.orderNumber })}
+                  </p>
+                )}
 
                 <OrderReturns order={order} returns={(returnsRes.data ?? []).filter((r) => r.orderId === order.id)} onChanged={returnsRes.reload} />
 

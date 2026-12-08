@@ -25,7 +25,7 @@ export default function AdminWorkshopsPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.workshopsOverview")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.workshopsOverview")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.workshops.subtitle")}</p>
         </div>
 
@@ -39,7 +39,7 @@ export default function AdminWorkshopsPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">{t("adminx.workshops.colWorkshop")}</th>
                     <th className="p-3">{t("adminx.routes.colShop")}</th>
@@ -49,10 +49,10 @@ export default function AdminWorkshopsPage() {
                     <th className="p-3 text-right">{t("common.actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {items.map((w) => (
                     <tr key={w.id}>
-                      <td className="p-3 font-bold text-[#111111]">{w.title}</td>
+                      <td className="p-3 font-bold text-ls-navy">{w.title}</td>
                       <td className="p-3 text-[#555555]">{w.businessName}</td>
                       <td className="p-3">{f.dateTime(w.startTime)}</td>
                       <td className="p-3">{w.bookedCount} / {w.capacity}</td>

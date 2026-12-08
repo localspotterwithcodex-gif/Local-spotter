@@ -189,14 +189,14 @@ function ProductForm({ business, product }: FormProps) {
   return (
     <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#EAEAEA] shadow-md space-y-6">
       <div className="border-b border-[#EAEAEA] pb-4">
-        <h1 className="text-xl font-bold font-rubik text-[#111111]">
+        <h1 className="text-xl font-bold font-rubik text-ls-navy">
           {isEdit ? t("manage.product.titleEdit") : t("ownerx.product.title")}
         </h1>
         <p className="text-xs text-ls-muted">{isEdit ? t("manage.product.subtitleEdit") : t("ownerx.product.subtitle")}</p>
       </div>
 
       {error && (
-        <div role="alert" className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+        <div role="alert" className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           {error}
         </div>
@@ -205,7 +205,7 @@ function ProductForm({ business, product }: FormProps) {
       <form onSubmit={handleSubmit} className="space-y-5">
         <ServerImageUploader label={t("ownerx.product.imagesLabel")} value={images} onChange={setImages} max={3} onBusyChange={setUploading} target={{ purpose: "PRODUCT_IMAGE", businessId: business.id, productId: product?.id }} />
 
-        <p className="text-xs text-[#790166] bg-[#FAE2F0] rounded-xl px-3 py-2">{t("manage.product.translateHint")}</p>
+        <p className="text-xs text-ls-pink-text bg-ls-pink-light rounded-xl px-3 py-2">{t("manage.product.translateHint")}</p>
 
         <Input
           label={t("ownerx.product.nameLabel")}
@@ -239,10 +239,10 @@ function ProductForm({ business, product }: FormProps) {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-sm font-bold text-[#111111]">{t("ownerx.product.descLabel")}</label>
+          <label className="text-sm font-bold text-ls-navy">{t("ownerx.product.descLabel")}</label>
           <textarea
             rows={4}
-            className="w-full bg-[#EAEAEA] text-[#111111] text-base p-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white border border-transparent"
+            className="w-full bg-[#EAEAEA] text-ls-navy text-base p-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white border border-transparent"
             placeholder={t("ownerx.product.descPlaceholder")}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -260,7 +260,7 @@ function ProductForm({ business, product }: FormProps) {
             required
           />
           <div className="space-y-1.5">
-            <label htmlFor="product-category" className="text-sm font-bold text-[#111111]">
+            <label htmlFor="product-category" className="text-sm font-bold text-ls-navy">
               {t("ownerx.product.categoryLabel")}
             </label>
             <select
@@ -269,7 +269,7 @@ function ProductForm({ business, product }: FormProps) {
               onChange={(e) => setCategoryId(e.target.value)}
               disabled={categories.loading || !!categories.error}
               required
-              className="w-full h-12 bg-[#EAEAEA] text-[#111111] text-base px-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white border border-transparent disabled:opacity-60"
+              className="w-full h-12 bg-[#EAEAEA] text-ls-navy text-base px-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white border border-transparent disabled:opacity-60"
             >
               <option value="">{categories.loading ? t("ownerx.product.categoriesLoading") : t("ownerx.product.categoryChoose")}</option>
               {(categories.data ?? []).map((c) => (
@@ -292,12 +292,12 @@ function ProductForm({ business, product }: FormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input label={t("ownerx.product.brandLabel")} value={brand} maxLength={120} onChange={(e) => setBrand(e.target.value)} />
           <div className="space-y-1.5">
-            <label htmlFor="product-vat" className="text-sm font-bold text-[#111111]">{t("ownerx.product.vatLabel")}</label>
+            <label htmlFor="product-vat" className="text-sm font-bold text-ls-navy">{t("ownerx.product.vatLabel")}</label>
             <select
               id="product-vat"
               value={vatRate}
               onChange={(e) => setVatRate(e.target.value)}
-              className="w-full h-12 bg-[#EAEAEA] text-[#111111] text-base px-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white border border-transparent"
+              className="w-full h-12 bg-[#EAEAEA] text-ls-navy text-base px-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white border border-transparent"
             >
               <option value="21">21%</option>
               <option value="9">9%</option>
@@ -314,7 +314,7 @@ function ProductForm({ business, product }: FormProps) {
         </div>
 
         <div className="space-y-2">
-          <span className="text-sm font-bold text-[#111111] block">{t("ownerx.product.sizesLabel")}</span>
+          <span className="text-sm font-bold text-ls-navy block">{t("ownerx.product.sizesLabel")}</span>
           <div className="flex flex-wrap gap-2">
             {PRODUCT_SIZES.map((sz) => {
               const on = sizes.includes(sz);
@@ -325,7 +325,7 @@ function ProductForm({ business, product }: FormProps) {
                   aria-pressed={on}
                   onClick={() => toggleSize(sz)}
                   className={`min-w-10 h-10 px-2 rounded-xl text-xs font-bold transition-all ${
-                    on ? "bg-[#FA1EFF] text-white shadow-xs" : "bg-[#EAEAEA] text-[#111111] hover:bg-[#FAE2F0]"
+                    on ? "bg-ls-pink text-ls-navy shadow-xs" : "bg-[#EAEAEA] text-ls-navy hover:bg-ls-pink-light"
                   }`}
                 >
                   {sz}
@@ -336,7 +336,7 @@ function ProductForm({ business, product }: FormProps) {
         </div>
 
         <div className="space-y-2">
-          <span className="text-sm font-bold text-[#111111] block">{t("manage.product.colorsLabel")}</span>
+          <span className="text-sm font-bold text-ls-navy block">{t("manage.product.colorsLabel")}</span>
           <div className="flex flex-wrap items-center gap-2">
             {Array.from(new Set([...PALETTE, ...colors])).map((c) => {
               const on = colors.includes(c);
@@ -348,7 +348,7 @@ function ProductForm({ business, product }: FormProps) {
                   aria-pressed={on}
                   aria-label={c}
                   onClick={() => toggleColor(c)}
-                  className={`w-8 h-8 rounded-full border-2 transition-transform ${on ? "border-[#FA1EFF] scale-110" : "border-transparent"}`}
+                  className={`w-8 h-8 rounded-full border-2 transition-transform ${on ? "border-ls-pink scale-110" : "border-transparent"}`}
                   style={{ backgroundColor: c }}
                 />
               ) : (
@@ -357,7 +357,7 @@ function ProductForm({ business, product }: FormProps) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleColor(c)}
-                  className={`h-8 px-3 rounded-full text-xs font-bold ${on ? "bg-[#FA1EFF] text-white" : "bg-[#EAEAEA] text-[#111111]"}`}
+                  className={`h-8 px-3 rounded-full text-xs font-bold ${on ? "bg-ls-pink text-ls-navy" : "bg-[#EAEAEA] text-ls-navy"}`}
                 >
                   {c}
                   <X className="inline w-3 h-3 ml-1" aria-label={t("manage.product.colorRemove", { color: c })} />
@@ -393,8 +393,8 @@ function ProductForm({ business, product }: FormProps) {
         />
 
         {isEdit && (
-          <label className="flex items-center gap-2 text-sm font-bold text-[#111111] cursor-pointer">
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="w-4 h-4 accent-[#FA1EFF]" />
+          <label className="flex items-center gap-2 text-sm font-bold text-ls-navy cursor-pointer">
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="w-4 h-4 accent-ls-navy" />
             {t("manage.product.activeLabel")}
           </label>
         )}
@@ -423,7 +423,7 @@ export function ProductFormPage({ productId }: { productId?: string }) {
   const shell = (content: React.ReactNode) => (
     <OwnerLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("ownerx.backToDashboard")}
         </Link>

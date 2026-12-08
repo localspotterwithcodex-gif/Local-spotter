@@ -53,37 +53,37 @@ export function PlanEditModal({ plan, descriptionText, onClose, onSaved }: Props
     }
   };
 
-  const field = "h-10 w-full rounded-xl border border-transparent bg-[#EAEAEA] px-3 text-sm text-[#111111] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]";
+  const field = "h-10 w-full rounded-xl border border-transparent bg-[#EAEAEA] px-3 text-sm text-ls-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-ls-pink";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="plan-edit-title">
       <div className="max-h-[90vh] w-full overflow-y-auto no-scrollbar rounded-t-3xl bg-white p-6 shadow-xl sm:max-w-md sm:rounded-3xl">
         <div className="flex items-center justify-between border-b border-[#EAEAEA] pb-4">
-          <h2 id="plan-edit-title" className="font-rubik text-lg font-bold text-[#111111]">{t("adminx.subs.editTitle", { name: plan.name })}</h2>
-          <button type="button" onClick={onClose} disabled={busy} aria-label={t("common.close")} className="rounded-full p-1.5 text-[#6B6B6B] hover:bg-[#F9F9F9]">
+          <h2 id="plan-edit-title" className="font-rubik text-lg font-bold text-ls-navy">{t("adminx.subs.editTitle", { name: plan.name })}</h2>
+          <button type="button" onClick={onClose} disabled={busy} aria-label={t("common.close")} className="rounded-full p-1.5 text-[#6B6B6B] hover:bg-ls-bg">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         <div className="space-y-4 pt-4">
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-[#111111]">{t("adminx.subs.fieldName")}</span>
+            <span className="mb-1 block text-xs font-bold text-ls-navy">{t("adminx.subs.fieldName")}</span>
             <input ref={firstField} className={field} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-[#111111]">{t("adminx.subs.fieldPrice")}</span>
+            <span className="mb-1 block text-xs font-bold text-ls-navy">{t("adminx.subs.fieldPrice")}</span>
             <input className={field} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} aria-invalid={!priceValid} />
             {!priceValid && <span className="mt-1 block text-[11px] text-[#ED4C5C]">{t("adminx.subs.priceInvalid", { max: MAX_PRICE })}</span>}
           </label>
           <label className="block">
-            <span className="mb-1 block text-xs font-bold text-[#111111]">{t("adminx.subs.fieldDescription")}</span>
+            <span className="mb-1 block text-xs font-bold text-ls-navy">{t("adminx.subs.fieldDescription")}</span>
             <textarea className={`${field} h-24 py-2`} value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} />
           </label>
-          <label className="flex items-center gap-2 text-xs font-bold text-[#111111]">
-            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-4 w-4 accent-[#FA1EFF]" />
+          <label className="flex items-center gap-2 text-xs font-bold text-ls-navy">
+            <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} className="h-4 w-4 accent-ls-navy" />
             {t("adminx.subs.fieldActive")}
           </label>
-          <p className="rounded-xl bg-[#FAE2F0] p-3 text-[11px] text-[#790166]">{t("adminx.subs.priceNote")}</p>
+          <p className="rounded-xl bg-ls-pink-light p-3 text-[11px] text-ls-pink-text">{t("adminx.subs.priceNote")}</p>
           {error && <p role="alert" className="text-xs font-bold text-[#ED4C5C]">{error}</p>}
         </div>
 

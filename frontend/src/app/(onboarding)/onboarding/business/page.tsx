@@ -121,10 +121,10 @@ export default function BusinessOnboardingPage() {
     <ConsumerLayout>
       <div className="max-w-xl mx-auto my-6 bg-white p-6 sm:p-8 rounded-3xl border border-[#EAEAEA] shadow-md space-y-6">
         <div className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-full bg-[#121F3E] text-white flex items-center justify-center font-bold text-xl font-rubik mx-auto mb-2">
+          <div className="w-12 h-12 rounded-full bg-ls-navy text-white flex items-center justify-center font-bold text-xl font-rubik mx-auto mb-2">
             <Store className="w-6 h-6" />
           </div>
-          <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111]">
+          <h1 className="text-xl md:text-2xl font-bold font-rubik text-ls-navy">
             {t("onb.business.title")}
           </h1>
           <p className="text-xs text-ls-muted">
@@ -133,10 +133,10 @@ export default function BusinessOnboardingPage() {
         </div>
 
         {error && (
-          <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl text-center">{error}</div>
+          <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl text-center">{error}</div>
         )}
         {businessError && (
-          <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl text-center">
+          <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl text-center">
             {businessError}{" "}
             <button type="button" onClick={reloadBusiness} className="underline">
               {t("common.retry")}
@@ -182,7 +182,7 @@ export default function BusinessOnboardingPage() {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-sm font-bold text-[#111111]">{t("onb.business.location")}</label>
+              <label className="text-sm font-bold text-ls-navy">{t("onb.business.location")}</label>
               <button
                 type="button"
                 onClick={handleUseGps}
@@ -222,10 +222,10 @@ export default function BusinessOnboardingPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-[#111111]">{t("onb.business.description")}</label>
+            <label className="text-sm font-bold text-ls-navy">{t("onb.business.description")}</label>
             <textarea
               rows={3}
-              className="w-full bg-[#EAEAEA] text-[#111111] text-base p-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white border border-transparent"
+              className="w-full bg-[#EAEAEA] text-ls-navy text-base p-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white border border-transparent"
               placeholder={t("onb.business.descriptionPh")}
               value={shopDescription}
               onChange={(e) => setShopDescription(e.target.value)}
@@ -234,13 +234,13 @@ export default function BusinessOnboardingPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-bold text-[#111111]">{t("onb.business.category")}</label>
+            <label className="text-sm font-bold text-ls-navy">{t("onb.business.category")}</label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               disabled={categories.loading || !!categories.error}
               required
-              className="w-full h-12 bg-[#EAEAEA] text-[#111111] text-base px-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white border border-transparent disabled:opacity-60"
+              className="w-full h-12 bg-[#EAEAEA] text-ls-navy text-base px-4 rounded-xl font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white border border-transparent disabled:opacity-60"
             >
               <option value="">{categories.loading ? t("onb.business.categoriesLoading") : t("onb.business.chooseCategory")}</option>
               {(categories.data ?? []).map((c) => (

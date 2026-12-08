@@ -73,14 +73,14 @@ export function OrderTracker({ status, method, businessName, defaultOpen = false
   const headline = failed ? label("status", status) : stepLabel(steps[index]);
 
   return (
-    <div className="rounded-2xl border border-[#EAEAEA] bg-[#F9F9F9]">
+    <div className="rounded-2xl border border-[#EAEAEA] bg-ls-bg">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
       >
-        <span className="flex items-center gap-2 text-xs font-bold text-[#111111]">
+        <span className="flex items-center gap-2 text-xs font-bold text-ls-navy">
           <Package className="h-4 w-4 text-ls-accent-text" aria-hidden="true" />
           {t("orders.tracker.title")}
           <span className="font-medium text-[#6B6B6B]">· {headline}</span>
@@ -104,18 +104,18 @@ export function OrderTracker({ status, method, businessName, defaultOpen = false
                     <li key={s.status} className="relative flex-1 text-center" aria-current={here ? "step" : undefined}>
                       {i > 0 && (
                         <span aria-hidden="true" className="absolute left-[-50%] right-[50%] top-3 h-0.5 bg-[#EAEAEA]">
-                          <span className="block h-full bg-[#FA1EFF] transition-all duration-700" style={{ width: i <= index ? "100%" : "0%" }} />
+                          <span className="block h-full bg-ls-pink transition-all duration-700" style={{ width: i <= index ? "100%" : "0%" }} />
                         </span>
                       )}
                       <span
                         className={`relative mx-auto flex h-6 w-6 items-center justify-center rounded-full border-2 text-[10px] font-bold transition-colors duration-500 ${
-                          done ? "border-[#FA1EFF] bg-[#FA1EFF] text-white" : here ? "border-[#FA1EFF] bg-white text-ls-accent-text" : "border-[#EAEAEA] bg-white text-ls-muted"
+                          done ? "border-ls-pink bg-ls-pink text-ls-navy" : here ? "border-ls-pink bg-white text-ls-accent-text" : "border-[#EAEAEA] bg-white text-ls-muted"
                         }`}
                       >
-                        {here && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-[#FA1EFF]/30 motion-reduce:hidden" />}
+                        {here && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-ls-pink/30 motion-reduce:hidden" />}
                         {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : i + 1}
                       </span>
-                      <span className={`mt-1.5 block px-0.5 text-[10px] leading-tight ${here || done ? "font-bold text-[#111111]" : "text-[#6B6B6B]"}`}>{stepLabel(s)}</span>
+                      <span className={`mt-1.5 block px-0.5 text-[10px] leading-tight ${here || done ? "font-bold text-ls-navy" : "text-[#6B6B6B]"}`}>{stepLabel(s)}</span>
                     </li>
                   );
                 })}
@@ -138,19 +138,19 @@ export function OrderTracker({ status, method, businessName, defaultOpen = false
                       <rect x="258" y="30" width="54" height="54" rx="6" />
                     </g>
                     <path d={ROUTE} fill="none" stroke="#B7B7B7" strokeWidth="3" strokeDasharray="2 6" strokeLinecap="round" />
-                    <path d={ROUTE} fill="none" stroke="#FA1EFF" strokeWidth="4" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - progress} />
+                    <path d={ROUTE} fill="none" stroke="#EA89B1" strokeWidth="4" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - progress} />
                     <path ref={pathRef} d={ROUTE} fill="none" stroke="none" />
                     {/* Shop and home pins */}
-                    <circle cx="34" cy="82" r="11" fill="#111111" />
-                    <circle cx="288" cy="30" r="11" fill={status === "DELIVERED" ? "#3B9B52" : "#790166"} />
+                    <circle cx="34" cy="82" r="11" fill="#0A182E" />
+                    <circle cx="288" cy="30" r="11" fill={status === "DELIVERED" ? "#1F6633" : "#A8386A"} />
                     {/* Parcel marker */}
                     <g transform={`translate(${marker.x} ${marker.y})`}>
-                      {status === "OUT_FOR_DELIVERY" && <circle r="12" fill="#FA1EFF" opacity="0.25" className="animate-ping motion-reduce:hidden" />}
-                      <circle r="7" fill="#FFFFFF" stroke="#FA1EFF" strokeWidth="3" />
+                      {status === "OUT_FOR_DELIVERY" && <circle r="12" fill="#EA89B1" opacity="0.25" className="animate-ping motion-reduce:hidden" />}
+                      <circle r="7" fill="#FFFFFF" stroke="#EA89B1" strokeWidth="3" />
                     </g>
                   </svg>
                   {/* Pins as HTML so the icons use the lucide set. */}
-                  <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-[#111111]">
+                  <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-ls-navy">
                     <span className="flex items-center gap-1.5">
                       <Store className="h-3.5 w-3.5" aria-hidden="true" /> {businessName}
                     </span>

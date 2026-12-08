@@ -28,12 +28,12 @@ export default function ConsumerReviewsPage() {
             <Link
               href="/account"
               aria-label={t("account.back")}
-              className="w-10 h-10 rounded-full bg-[#F9F9F9] border border-[#EAEAEA] flex items-center justify-center text-[#111111] hover:bg-[#FAE2F0] hover:text-ls-accent-text transition-colors"
+              className="w-10 h-10 rounded-full bg-ls-bg border border-[#EAEAEA] flex items-center justify-center text-ls-navy hover:bg-ls-pink-light hover:text-ls-accent-text transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold font-rubik text-[#111111]">
+              <h1 className="text-xl sm:text-2xl font-bold font-rubik text-ls-navy">
                 {t("account.myReviews")}
               </h1>
               <p className="text-xs text-ls-muted">
@@ -42,7 +42,7 @@ export default function ConsumerReviewsPage() {
             </div>
           </div>
 
-          <div className="px-4 py-2 bg-[#FAE2F0] text-ls-accent-text rounded-2xl text-xs font-bold font-manrope">
+          <div className="px-4 py-2 bg-ls-pink-light text-ls-accent-text rounded-2xl text-xs font-bold font-manrope">
             {t("account.reviewsCount", { n: reviews.length })}
           </div>
         </div>
@@ -54,11 +54,11 @@ export default function ConsumerReviewsPage() {
           <ErrorState title={t("account.reviewsUnavailable")} message={error} onRetry={reload} />
         ) : reviews.length === 0 ? (
           <div className="bg-white p-8 rounded-3xl border border-[#EAEAEA] text-center space-y-4 shadow-xs">
-            <div className="w-14 h-14 rounded-full bg-[#F9F9F9] text-ls-muted flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-full bg-ls-bg text-ls-muted flex items-center justify-center mx-auto">
               <MessageSquare className="w-7 h-7" />
             </div>
             <div className="space-y-1">
-              <h2 className="text-base font-bold text-[#111111]">{t("account.reviewsEmptyTitle")}</h2>
+              <h2 className="text-base font-bold text-ls-navy">{t("account.reviewsEmptyTitle")}</h2>
               <p className="text-xs text-ls-muted max-w-sm mx-auto">
                 {t("account.reviewsEmptyDesc")}
               </p>
@@ -77,13 +77,13 @@ export default function ConsumerReviewsPage() {
               return (
                 <div
                   key={review.id}
-                  className="bg-white p-5 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-xs space-y-3 transition-all hover:border-[#FAE2F0]"
+                  className="bg-white p-5 sm:p-6 rounded-3xl border border-[#EAEAEA] shadow-xs space-y-3 transition-all hover:border-ls-pink-light"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <Store className="w-4 h-4 text-ls-accent-text" />
-                        <span className="text-xs font-bold text-[#111111]">{businessName}</span>
+                        <span className="text-xs font-bold text-ls-navy">{businessName}</span>
                       </div>
 
                       {/* Rating Stars */}
@@ -93,12 +93,12 @@ export default function ConsumerReviewsPage() {
                             key={star}
                             className={`w-4 h-4 ${
                               star <= review.rating
-                                ? "text-[#D4B011] fill-[#D4B011]"
+                                ? "text-ls-yellow fill-ls-yellow"
                                 : "text-[#DADADA]"
                             }`}
                           />
                         ))}
-                        <span className="text-xs font-bold text-[#111111] ml-1">
+                        <span className="text-xs font-bold text-ls-navy ml-1">
                           {review.rating}.0
                         </span>
                       </div>
@@ -112,10 +112,10 @@ export default function ConsumerReviewsPage() {
                   </div>
 
                   {review.title && (
-                    <h3 className="text-sm font-bold text-[#111111]">{review.title}</h3>
+                    <h3 className="text-sm font-bold text-ls-navy">{review.title}</h3>
                   )}
 
-                  <p className="text-xs text-[#111111] leading-relaxed bg-[#F9F9F9] p-3 rounded-2xl border border-[#EAEAEA]">
+                  <p className="text-xs text-ls-navy leading-relaxed bg-ls-bg p-3 rounded-2xl border border-[#EAEAEA]">
                     &quot;{review.comment}&quot;
                   </p>
 

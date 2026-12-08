@@ -68,7 +68,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
     const preview = staged[0]?.previewUrl || existingUrls[0];
     return (
       <div className="flex flex-col items-center gap-2">
-        {label && <span className="text-sm font-bold text-[#111111] self-start">{label}</span>}
+        {label && <span className="text-sm font-bold text-ls-navy self-start">{label}</span>}
         <div className="relative w-20 h-20">
           <div className="w-20 h-20 rounded-full bg-[#EAEAEA] border-2 border-dashed border-[#B7B7B7] flex items-center justify-center overflow-hidden">
             {preview ? (
@@ -81,7 +81,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#FA1EFF] text-white flex items-center justify-center shadow-md hover:bg-[#E000EC]"
+            className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-ls-pink text-ls-navy flex items-center justify-center shadow-md hover:bg-ls-pink-hover"
             aria-label={t("imgup.uploadLogo")}
           >
             +
@@ -101,7 +101,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        {label && <span className="text-sm font-bold text-[#111111]">{label}</span>}
+        {label && <span className="text-sm font-bold text-ls-navy">{label}</span>}
         <span className="text-xs text-ls-muted">
           {t("imgup.photosCount", { count: totalCount, max: maxImages })}
         </span>
@@ -134,7 +134,7 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="w-24 h-24 rounded-xl border-2 border-dashed border-[#B7B7B7] flex flex-col items-center justify-center gap-1 text-ls-muted hover:border-[#FA1EFF] hover:text-ls-accent-text transition-colors"
+            className="w-24 h-24 rounded-xl border-2 border-dashed border-[#B7B7B7] flex flex-col items-center justify-center gap-1 text-ls-muted hover:border-ls-pink hover:text-ls-accent-text transition-colors"
           >
             <Upload className="w-5 h-5" />
             <span className="text-[10px] font-bold">{t("imgup.uploadPhotos")}</span>

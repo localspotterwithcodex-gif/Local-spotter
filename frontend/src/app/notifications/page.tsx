@@ -42,7 +42,7 @@ export default function NotificationsPage() {
     <RoleLayout>
       <div className="max-w-[428px] md:max-w-3xl mx-auto space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("manage.notifications.title")}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("manage.notifications.title")}</h1>
           {unread > 0 && (
             <button type="button" onClick={markAll} className="flex items-center gap-1.5 text-xs font-bold text-ls-accent-text hover:underline">
               <CheckCheck className="w-4 h-4" /> {t("manage.notifications.markAll")}
@@ -59,7 +59,7 @@ export default function NotificationsPage() {
         )}
 
         {!inbox.loading && inbox.error && !inbox.data && (
-          <div role="alert" className="bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl p-4 text-center space-y-2">
+          <div role="alert" className="bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl p-4 text-center space-y-2">
             <p>{t("manage.notifications.loadFailed")}</p>
             <button type="button" onClick={() => void inbox.reload()} className="underline">
               {t("manage.chat.retry")}
@@ -70,7 +70,7 @@ export default function NotificationsPage() {
         {inbox.data && items.length === 0 && (
           <div className="bg-white rounded-xl shadow-sm p-8 text-center space-y-2">
             <Bell className="w-8 h-8 mx-auto text-ls-muted" />
-            <p className="text-sm font-bold text-[#121F3E]">{t("manage.notifications.empty")}</p>
+            <p className="text-sm font-bold text-ls-navy">{t("manage.notifications.empty")}</p>
             <p className="text-xs text-ls-muted">{t("manage.notifications.emptyHint")}</p>
           </div>
         )}
@@ -79,15 +79,15 @@ export default function NotificationsPage() {
           {items.map((n) => {
             const body = (
               <>
-                <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-transparent" : "bg-[#FA1EFF]"}`} aria-hidden="true" />
+                <span className={`mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${n.read ? "bg-transparent" : "bg-ls-pink"}`} aria-hidden="true" />
                 <span className="flex-1 min-w-0">
-                  <span className="block text-xs font-bold text-[#121F3E]">{n.title}</span>
+                  <span className="block text-xs font-bold text-ls-navy">{n.title}</span>
                   <span className="block text-xs text-[#555555] mt-0.5 break-words">{n.message}</span>
                   <span className="block text-[10px] text-ls-muted mt-1">{fmt.dateTime(n.createdAt)}</span>
                 </span>
               </>
             );
-            const cls = `flex items-start gap-3 rounded-xl shadow-sm px-4 py-3 ${n.read ? "bg-white" : "bg-[#FAE2F0]/50"}`;
+            const cls = `flex items-start gap-3 rounded-xl shadow-sm px-4 py-3 ${n.read ? "bg-white" : "bg-ls-pink-light/50"}`;
             return (
               <li key={n.id}>
                 {n.linkUrl ? (

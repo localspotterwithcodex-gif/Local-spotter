@@ -27,8 +27,8 @@ const DEFAULTS: BusinessFulfilment = {
 
 function Toggle({ id, checked, onChange, label }: { id: string; checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
-    <label htmlFor={id} className="flex items-center gap-3 text-sm font-bold text-[#111111] cursor-pointer">
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-[#FA1EFF]" />
+    <label htmlFor={id} className="flex items-center gap-3 text-sm font-bold text-ls-navy cursor-pointer">
+      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-ls-navy" />
       {label}
     </label>
   );
@@ -131,7 +131,7 @@ function FulfilmentForm({ business, onSaved }: { business: Business; onSaved: ()
       </div>
 
       {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
-      {saved && <p role="status" className="text-xs text-[#3B9B52]">{t("fulfilmentSettings.saved")}</p>}
+      {saved && <p role="status" className="text-xs text-[#1F6633]">{t("fulfilmentSettings.saved")}</p>}
       <Button type="submit" variant="primary" isLoading={busy}>{t("fulfilmentSettings.save")}</Button>
     </form>
   );
@@ -148,10 +148,10 @@ export default function FulfilmentSettingsPage() {
   return (
     <OwnerLayout>
       <div className="max-w-[640px] mx-auto space-y-4">
-        <Link href="/owner/settings" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/owner/settings" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" /> {t("manage.nav.settings")}
         </Link>
-        <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("fulfilmentSettings.title")}</h1>
+        <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("fulfilmentSettings.title")}</h1>
         <p className="text-xs text-[#555555]">{t("fulfilmentSettings.intro")}</p>
         <FulfilmentForm business={business} onSaved={reload} />
       </div>

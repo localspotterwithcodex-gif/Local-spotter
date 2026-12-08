@@ -672,6 +672,8 @@ model CustomerOrder {
   consumerProfileId String        @map("consumer_profile_id") @db.Uuid
   paymentStatus     PaymentStatus @default(PENDING) @map("payment_status")
   totalAmount       Decimal       @map("total_amount") @db.Decimal(10, 2)
+  /// LocalSpotter service fee, once per checkout; included in totalAmount and paid as its own Payment row without a business.
+  serviceFee        Decimal       @default(0) @map("service_fee") @db.Decimal(10, 2)
   currency          String        @default("EUR")
   paidAt            DateTime?     @map("paid_at")
   cancelledAt       DateTime?     @map("cancelled_at")

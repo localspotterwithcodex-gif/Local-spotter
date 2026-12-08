@@ -26,12 +26,12 @@ export function SocialLinksEditor({ value, onChange }: Props) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-[#111111]">{t("manage.social.title")}</span>
+        <span className="text-xs font-bold text-ls-navy">{t("manage.social.title")}</span>
         <button
           type="button"
           disabled={!nextFree}
           onClick={() => nextFree && onChange([...value, { platform: nextFree, url: "" }])}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#FAE2F0] px-3 py-1.5 text-xs font-bold text-ls-accent-text hover:bg-[#F7CDE8] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full bg-ls-pink-light px-3 py-1.5 text-xs font-bold text-ls-accent-text hover:bg-[#F7CDE8] disabled:cursor-not-allowed disabled:opacity-40"
           aria-label={t("manage.social.add")}
         >
           <Plus className="h-4 w-4" aria-hidden="true" /> {t("manage.social.add")}
@@ -46,7 +46,7 @@ export function SocialLinksEditor({ value, onChange }: Props) {
             value={row.platform}
             onChange={(e) => update(index, { platform: e.target.value as SocialPlatform })}
             aria-label={t("manage.social.platform")}
-            className="h-12 w-40 shrink-0 rounded-lg border border-transparent bg-[#EAEAEA] px-3 text-sm font-bold text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="h-12 w-40 shrink-0 rounded-lg border border-transparent bg-[#EAEAEA] px-3 text-sm font-bold text-ls-navy focus:outline-none focus:ring-2 focus:ring-ls-pink"
           >
             {SOCIAL_PLATFORMS.filter((p) => p === row.platform || !used.has(p)).map((p) => (
               <option key={p} value={p}>
@@ -60,7 +60,7 @@ export function SocialLinksEditor({ value, onChange }: Props) {
             onChange={(e) => update(index, { url: e.target.value })}
             placeholder={SOCIAL_PLACEHOLDER[row.platform]}
             aria-label={`${SOCIAL_LABEL[row.platform]} URL`}
-            className="h-12 min-w-0 flex-1 rounded-lg border border-transparent bg-[#EAEAEA] px-4 text-[15px] text-[#111111] placeholder:text-[#B7B7B7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="h-12 min-w-0 flex-1 rounded-lg border border-transparent bg-[#EAEAEA] px-4 text-[15px] text-ls-navy placeholder:text-[#B7B7B7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-ls-pink"
           />
           <button
             type="button"

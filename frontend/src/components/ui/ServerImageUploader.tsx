@@ -124,7 +124,7 @@ export const ServerImageUploader: React.FC<Props> = ({ value, onChange, max = 3,
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        {label && <span className="text-sm font-bold text-[#111111]">{label}</span>}
+        {label && <span className="text-sm font-bold text-ls-navy">{label}</span>}
         <span className="text-xs text-ls-muted">{t("manage.upload.count", { count: uploadedCount, max })}</span>
       </div>
 
@@ -158,7 +158,7 @@ export const ServerImageUploader: React.FC<Props> = ({ value, onChange, max = 3,
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="w-24 h-24 rounded-xl border-2 border-dashed border-[#B7B7B7] flex flex-col items-center justify-center gap-1 text-ls-muted hover:border-[#FA1EFF] hover:text-ls-accent-text transition-colors"
+            className="w-24 h-24 rounded-xl border-2 border-dashed border-[#B7B7B7] flex flex-col items-center justify-center gap-1 text-ls-muted hover:border-ls-pink hover:text-ls-accent-text transition-colors"
           >
             <Upload className="w-5 h-5" />
             <span className="text-[10px] font-bold">{t("manage.upload.add")}</span>
@@ -168,7 +168,7 @@ export const ServerImageUploader: React.FC<Props> = ({ value, onChange, max = 3,
           <button
             type="button"
             onClick={() => setCameraOpen(true)}
-            className="w-24 h-24 rounded-xl border-2 border-dashed border-[#B7B7B7] flex flex-col items-center justify-center gap-1 text-ls-muted hover:border-[#FA1EFF] hover:text-ls-accent-text transition-colors"
+            className="w-24 h-24 rounded-xl border-2 border-dashed border-[#B7B7B7] flex flex-col items-center justify-center gap-1 text-ls-muted hover:border-ls-pink hover:text-ls-accent-text transition-colors"
           >
             <Camera className="w-5 h-5" />
             <span className="text-[10px] font-bold">{t("manage.upload.camera")}</span>
@@ -186,7 +186,7 @@ export const ServerImageUploader: React.FC<Props> = ({ value, onChange, max = 3,
       />
       <p className="text-xs text-ls-muted">{t("manage.upload.hint")}</p>
       {errorKey && (
-        <p role="alert" className="text-xs font-bold text-[#E54666]">
+        <p role="alert" className="text-xs font-bold text-[#A3243F]">
           {t(errorKey)}
         </p>
       )}
@@ -289,13 +289,13 @@ const CameraCapture: React.FC<CameraProps> = ({ onClose, onCapture, onFallback }
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label={t("manage.upload.cameraTitle")}>
       <div className="w-full max-w-md rounded-3xl bg-white p-4 shadow-xl space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold font-rubik text-[#111111]">{t("manage.upload.cameraTitle")}</h2>
-          <button type="button" onClick={onClose} aria-label={t("manage.upload.cameraClose")} className="w-8 h-8 rounded-full bg-[#F9F9F9] flex items-center justify-center">
+          <h2 className="text-sm font-bold font-rubik text-ls-navy">{t("manage.upload.cameraTitle")}</h2>
+          <button type="button" onClick={onClose} aria-label={t("manage.upload.cameraClose")} className="w-8 h-8 rounded-full bg-ls-bg flex items-center justify-center">
             <X className="w-4 h-4" />
           </button>
         </div>
         {errorKey ? (
-          <p role="alert" className="text-xs font-bold text-[#E54666]">
+          <p role="alert" className="text-xs font-bold text-[#A3243F]">
             {t(errorKey)}
           </p>
         ) : (
@@ -309,7 +309,7 @@ const CameraCapture: React.FC<CameraProps> = ({ onClose, onCapture, onFallback }
               setFacing((f) => (f === "environment" ? "user" : "environment"));
             }}
             aria-label={t("manage.upload.cameraFlip")}
-            className="w-10 h-10 rounded-full border border-[#EAEAEA] flex items-center justify-center text-[#121F3E]"
+            className="w-10 h-10 rounded-full border border-[#EAEAEA] flex items-center justify-center text-ls-navy"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -317,7 +317,7 @@ const CameraCapture: React.FC<CameraProps> = ({ onClose, onCapture, onFallback }
             type="button"
             onClick={capture}
             disabled={!ready || !!errorKey}
-            className="px-6 h-11 rounded-full bg-[#FA1EFF] text-white text-sm font-bold flex items-center gap-2 disabled:opacity-50"
+            className="px-6 h-11 rounded-full bg-ls-pink text-ls-navy text-sm font-bold flex items-center gap-2 disabled:opacity-50"
           >
             <Camera className="w-4 h-4" />
             {t("manage.upload.capture")}

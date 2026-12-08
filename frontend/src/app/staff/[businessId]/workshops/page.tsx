@@ -19,10 +19,10 @@ export default function StaffWorkshopsPage({ params }: { params: Promise<{ busin
   return (
     <RoleLayout>
       <div className="max-w-[640px] mx-auto space-y-4">
-        <Link href="/staff" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/staff" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" /> {t("staff.title")}
         </Link>
-        <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("staff.workshops")}</h1>
+        <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("staff.workshops")}</h1>
         {list.loading ? (
           <LoadingState />
         ) : list.error ? (
@@ -34,7 +34,7 @@ export default function StaffWorkshopsPage({ params }: { params: Promise<{ busin
             {(list.data ?? []).map((w) => (
               <li key={w.id} className="bg-white rounded-2xl border border-[#EAEAEA] p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#121F3E] truncate">{w.title}</p>
+                  <p className="text-sm font-bold text-ls-navy truncate">{w.title}</p>
                   <p className="text-[11px] text-[#555555]">
                     {w.date} · {w.startTime}–{w.finishTime} · {w.bookedCount}/{w.capacity}
                   </p>

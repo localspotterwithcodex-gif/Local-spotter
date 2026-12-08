@@ -19,8 +19,8 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 }) => {
   return (
     <div className="flex flex-col items-center justify-center text-center p-8 bg-white rounded-2xl border border-dashed border-[#DADADA] my-6">
-      <div className="p-4 bg-[#FAE2F0]/50 rounded-full mb-3">{icon}</div>
-      <h3 className="text-lg font-bold text-[#111111] mb-1 font-rubik">{title}</h3>
+      <div className="p-4 bg-ls-pink-light/50 rounded-full mb-3">{icon}</div>
+      <h3 className="text-lg font-bold text-ls-navy mb-1 font-rubik">{title}</h3>
       {description && <p className="text-sm text-ls-muted max-w-sm mb-4">{description}</p>}
       {actionLabel && onAction && (
         <Button variant="secondary" size="sm" onClick={onAction}>

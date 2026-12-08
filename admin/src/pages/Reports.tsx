@@ -4,7 +4,7 @@ import { api, qs } from '../api';
 import { currentAmsterdamMonth, formatCents } from '../money';
 
 interface Totals { grossSalesCents: number; refundsCents: number; commissionCents: number; netOwedCents: number }
-interface Monthly extends Totals { month: string; orders: number; workshopBookings: number; subscriptionPayments: number; subscriptionRevenueCents: number; netPlatformRevenueCents: number; payoutsCreated: { count: number; cents: number }; payoutsPaid: { count: number; cents: number } }
+interface Monthly extends Totals { month: string; orders: number; workshopBookings: number; subscriptionPayments: number; subscriptionRevenueCents: number; serviceFeeRevenueCents: number; netPlatformRevenueCents: number; payoutsCreated: { count: number; cents: number }; payoutsPaid: { count: number; cents: number } }
 interface ShopRow extends Totals { businessId: string; name: string; plan: string | null; commissionRateBps: number; orders: number; payoutStatus: string | null; payoutCents: number }
 
 /** Monthly platform totals and per-shop figures (integer cents, EUR, Amsterdam month boundaries). CSV has no IBAN or card data. */
@@ -47,6 +47,7 @@ export function Reports() {
           {tile('Commission', monthly.commissionCents)}
           {tile('Net owed to shops', monthly.netOwedCents)}
           {tile('Subscription revenue', monthly.subscriptionRevenueCents)}
+          {tile('Service fees', monthly.serviceFeeRevenueCents)}
           {tile('Net platform revenue', monthly.netPlatformRevenueCents)}
           {tile('Payouts created', monthly.payoutsCreated.cents)}
           {tile('Payouts paid', monthly.payoutsPaid.cents)}

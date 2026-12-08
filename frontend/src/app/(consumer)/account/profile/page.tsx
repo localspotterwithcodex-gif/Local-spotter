@@ -65,14 +65,14 @@ export default function ProfileEditPage() {
   return (
     <ConsumerLayout>
       <div className="max-w-md mx-auto space-y-6">
-        <Link href="/account" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/account" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("account.back")}
         </Link>
 
         <div className="bg-white p-6 rounded-3xl border border-[#EAEAEA] shadow-md space-y-6">
           <div className="text-center space-y-1">
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("account.info")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("account.info")}</h1>
             <p className="text-xs text-ls-muted">{t("account.profileSubtitle")}</p>
           </div>
 
@@ -126,15 +126,15 @@ export default function ProfileEditPage() {
           </form>
           )}
           {prefs.data && (
-            <label className="mt-6 flex items-start gap-3 p-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] cursor-pointer">
+            <label className="mt-6 flex items-start gap-3 p-4 bg-ls-bg rounded-2xl border border-[#EAEAEA] cursor-pointer">
               <input
                 type="checkbox"
                 checked={smsOrders}
                 onChange={(e) => toggleSms(e.target.checked)}
-                className="mt-1 rounded text-ls-accent-text focus:ring-[#FA1EFF]"
+                className="mt-1 rounded text-ls-accent-text focus:ring-ls-pink"
               />
               <div>
-                <span className="block text-xs font-bold text-[#111111]">{t("account.smsOrdersTitle")}</span>
+                <span className="block text-xs font-bold text-ls-navy">{t("account.smsOrdersTitle")}</span>
                 <span className="block text-[11px] text-ls-muted">{t("account.smsOrdersText")}</span>
               </div>
             </label>

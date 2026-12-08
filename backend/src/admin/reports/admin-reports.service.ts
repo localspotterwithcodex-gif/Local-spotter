@@ -42,9 +42,15 @@ export class AdminReportsService {
     const { start, end } = range(month);
     const rows = await this.ledgerRows({ createdAt: { gte: start, lt: end } });
     const sales = rows.filter((r) => r.type === LEDGER.SALE);
-    const [subs, created, paid] = await Promise.all([
+    const [subs, fees, created, paid] = await Promise.all([
       this.prisma.payment.aggregate({
         where: { purpose: PaymentPurpose.BUSINESS_SUBSCRIPTION, status: PaymentStatus.PAID, paidAt: { gte: start, lt: end } },
+        _sum: { amount: true },
+        _count: true,
+      }),
+      // Checkout service fees: the product-order payment rows without a shop (refunded fees drop out, like subscriptions).
+      this.prisma.payment.aggregate({
+        where: { purpose: PaymentPurpose.PRODUCT_ORDER, businessId: null, customerOrderId: { not: null }, status: PaymentStatus.PAID, paidAt: { gte: start, lt: end } },
         _sum: { amount: true },
         _count: true,
       }),
@@ -53,6 +59,7 @@ export class AdminReportsService {
     ]);
     const totals = ledgerTotals(rows);
     const subscriptionRevenueCents = toCents(subs._sum.amount);
+    const serviceFeeRevenueCents = toCents(fees._sum.amount);
     return {
       month,
       currency: 'EUR',
@@ -61,9 +68,11 @@ export class AdminReportsService {
       ...totals,
       subscriptionPayments: subs._count,
       subscriptionRevenueCents,
+      serviceFees: fees._count,
+      serviceFeeRevenueCents,
       payoutsCreated: { count: created._count, cents: toCents(created._sum.amount) },
       payoutsPaid: { count: paid._count, cents: toCents(paid._sum.amount) },
-      netPlatformRevenueCents: totals.commissionCents + subscriptionRevenueCents,
+      netPlatformRevenueCents: totals.commissionCents + subscriptionRevenueCents + serviceFeeRevenueCents,
     };
   }
 
@@ -159,8 +168,8 @@ export class AdminReportsService {
   async toCsv(kind: 'monthly' | 'businesses' | 'business', data: Record<string, any>, adminId: string): Promise<string> {
     const lines: (string | number)[][] = [];
     if (kind === 'monthly') {
-      lines.push(['month', 'orders', 'workshop_bookings', 'gross_sales_cents', 'refunds_cents', 'commission_cents', 'subscription_revenue_cents', 'payouts_created_cents', 'payouts_paid_cents', 'net_platform_revenue_cents']);
-      lines.push([data.month, data.orders, data.workshopBookings, data.grossSalesCents, data.refundsCents, data.commissionCents, data.subscriptionRevenueCents, data.payoutsCreated.cents, data.payoutsPaid.cents, data.netPlatformRevenueCents]);
+      lines.push(['month', 'orders', 'workshop_bookings', 'gross_sales_cents', 'refunds_cents', 'commission_cents', 'subscription_revenue_cents', 'service_fee_revenue_cents', 'payouts_created_cents', 'payouts_paid_cents', 'net_platform_revenue_cents']);
+      lines.push([data.month, data.orders, data.workshopBookings, data.grossSalesCents, data.refundsCents, data.commissionCents, data.subscriptionRevenueCents, data.serviceFeeRevenueCents, data.payoutsCreated.cents, data.payoutsPaid.cents, data.netPlatformRevenueCents]);
     } else if (kind === 'businesses') {
       lines.push(['month', 'business_id', 'name', 'plan', 'orders', 'gross_sales_cents', 'refunds_cents', 'commission_rate_bps', 'commission_cents', 'net_owed_cents', 'subscription_status', 'payout_status']);
       for (const i of data.items) lines.push([data.month, i.businessId, i.name, i.plan ?? '', i.orders, i.grossSalesCents, i.refundsCents, i.commissionRateBps, i.commissionCents, i.netOwedCents, i.subscriptionStatus ?? '', i.payoutStatus ?? '']);

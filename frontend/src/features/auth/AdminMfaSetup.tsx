@@ -47,18 +47,18 @@ export const AdminMfaSetup: React.FC = () => {
   return (
     <div className="max-w-md mx-auto my-10 bg-white rounded-2xl border border-[#EAEAEA] p-6 space-y-4">
       <div className="flex items-center gap-2">
-        <ShieldCheck className="w-5 h-5 text-[#790166]" aria-hidden="true" />
-        <h1 className="text-base font-bold font-rubik text-[#111111]">
+        <ShieldCheck className="w-5 h-5 text-ls-pink-text" aria-hidden="true" />
+        <h1 className="text-base font-bold font-rubik text-ls-navy">
           {recoveryCodes ? t("manage.mfa.recoveryTitle") : t("manage.mfa.setupTitle")}
         </h1>
       </div>
 
-      {error && <p role="alert" className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl">{error}</p>}
+      {error && <p role="alert" className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl">{error}</p>}
 
       {recoveryCodes ? (
         <>
           <p className="text-xs text-[#555555]">{t("manage.mfa.recoveryIntro")}</p>
-          <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-[#111111] bg-[#F9F9F9] rounded-xl p-3">
+          <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-ls-navy bg-ls-bg rounded-xl p-3">
             {recoveryCodes.map((c) => (
               <li key={c}>{c}</li>
             ))}
@@ -71,8 +71,8 @@ export const AdminMfaSetup: React.FC = () => {
         <form onSubmit={enable} className="space-y-4">
           <p className="text-xs text-[#555555]">{t("manage.mfa.setupIntro")}</p>
           <div>
-            <span className="block text-xs font-bold text-[#111111] mb-1">{t("manage.mfa.secret")}</span>
-            <code className="block break-all bg-[#F9F9F9] rounded-xl p-3 text-sm text-[#111111] select-all">{setup.secret}</code>
+            <span className="block text-xs font-bold text-ls-navy mb-1">{t("manage.mfa.secret")}</span>
+            <code className="block break-all bg-ls-bg rounded-xl p-3 text-sm text-ls-navy select-all">{setup.secret}</code>
             <a href={setup.otpauthUrl} className="inline-block mt-2 text-xs font-bold text-ls-accent-text hover:underline">
               {t("manage.mfa.openApp")}
             </a>

@@ -31,10 +31,10 @@ export default function SubscriptionSelectionPage() {
     <ConsumerLayout>
       <div className="max-w-4xl mx-auto my-6 space-y-8">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-full bg-[#FAE2F0] text-ls-accent-text flex items-center justify-center font-bold text-xl font-rubik mx-auto mb-2">
+          <div className="w-12 h-12 rounded-full bg-ls-pink-light text-ls-accent-text flex items-center justify-center font-bold text-xl font-rubik mx-auto mb-2">
             <Crown className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold font-rubik text-[#111111]">
+          <h1 className="text-2xl md:text-3xl font-bold font-rubik text-ls-navy">
             {t("onb.sub.title")}
           </h1>
           <p className="text-sm text-ls-muted max-w-md mx-auto">
@@ -60,23 +60,23 @@ export default function SubscriptionSelectionPage() {
                 onClick={() => setSelectedPlan(plan.slug)}
                 className={`relative bg-white rounded-3xl p-6 border-2 transition-all cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? "border-[#FA1EFF] shadow-lg ring-2 ring-[#FAE2F0]"
-                    : "border-[#EAEAEA] hover:border-[#FAE2F0]"
+                    ? "border-ls-pink shadow-lg ring-2 ring-ls-pink-light"
+                    : "border-[#EAEAEA] hover:border-ls-pink-light"
                 }`}
               >
                 {isPopular && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#FA1EFF] text-white px-3 py-1 rounded-full text-[11px] font-bold shadow-xs">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-ls-pink text-ls-navy px-3 py-1 rounded-full text-[11px] font-bold shadow-xs">
                     {t("onb.sub.popular")}
                   </div>
                 )}
 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold font-rubik text-[#111111]">{plan.name}</h3>
+                    <h3 className="text-lg font-bold font-rubik text-ls-navy">{plan.name}</h3>
                     <div
                       className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
                         isSelected
-                          ? "bg-[#FA1EFF] border-[#FA1EFF] text-white"
+                          ? "bg-ls-pink border-ls-pink text-ls-navy"
                           : "border-[#B7B7B7]"
                       }`}
                     >
@@ -85,7 +85,7 @@ export default function SubscriptionSelectionPage() {
                   </div>
 
                   <div>
-                    <span className="text-3xl font-extrabold text-[#111111] font-manrope">
+                    <span className="text-3xl font-extrabold text-ls-navy font-manrope">
                       {f.currency(plan.monthlyPrice)}
                     </span>
                     <span className="text-xs text-ls-muted">{t("onb.sub.perMonthExVat")}</span>
@@ -93,9 +93,9 @@ export default function SubscriptionSelectionPage() {
 
                   <p className="text-xs text-[#555555] leading-relaxed">{planDescriptionText(plan.slug, plan.description, t)}</p>
 
-                  <ul className="space-y-2 pt-2 border-t border-[#F9F9F9]">
+                  <ul className="space-y-2 pt-2 border-t border-ls-line">
                     {(PLAN_FEATURE_KEYS[plan.slug]?.map((k) => t(k)) ?? plan.features).map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-xs font-medium text-[#111111]">
+                      <li key={idx} className="flex items-start gap-2 text-xs font-medium text-ls-navy">
                         <Check className="w-4 h-4 text-ls-accent-text shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>

@@ -10,7 +10,7 @@ import { AddCartItemDto } from './dto/add-cart-item.dto';
 import { UpdateCartItemDto } from './dto/update-cart-item.dto';
 import { BusinessStatus } from '@prisma/client';
 
-import { getFlatShippingFee } from '../common/config/shipping';
+import { getFlatShippingFee, SERVICE_FEE_EUR } from '../common/config/shipping';
 import { fulfilmentOptions } from '../orders/fulfilment';
 
 @Injectable()
@@ -55,7 +55,7 @@ export class CartService {
     });
 
     if (!cart || cart.items.length === 0) {
-      return { id: cart?.id ?? null, items: [], groups: [], subtotal: 0, deliveryFee: getFlatShippingFee(), business: null };
+      return { id: cart?.id ?? null, items: [], groups: [], subtotal: 0, deliveryFee: getFlatShippingFee(), serviceFee: SERVICE_FEE_EUR, business: null };
     }
 
     const items = cart.items.map((item) => {
@@ -101,6 +101,7 @@ export class CartService {
       items: groups.flatMap((g) => g.items),
       subtotal,
       deliveryFee: getFlatShippingFee(),
+      serviceFee: SERVICE_FEE_EUR,
       createdAt: cart.createdAt,
       updatedAt: cart.updatedAt,
     };

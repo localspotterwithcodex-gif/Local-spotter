@@ -41,10 +41,10 @@ export function GuestContactStep({ onStarted }: { onStarted: (contact: { name: s
   return (
     <div className="max-w-xl mx-auto space-y-6">
       <div className="text-center space-y-1">
-        <div className="w-12 h-12 rounded-full bg-[#FAE2F0] text-ls-accent-text flex items-center justify-center mx-auto mb-2">
+        <div className="w-12 h-12 rounded-full bg-ls-pink-light text-ls-accent-text flex items-center justify-center mx-auto mb-2">
           <UserRound className="w-6 h-6" />
         </div>
-        <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111]">{t("guest.title")}</h1>
+        <h1 className="text-xl md:text-2xl font-bold font-rubik text-ls-navy">{t("guest.title")}</h1>
         <p className="text-xs text-ls-muted">{t("guest.subtitle")}</p>
       </div>
 
@@ -54,7 +54,7 @@ export function GuestContactStep({ onStarted }: { onStarted: (contact: { name: s
         <Input label={t("guest.phone")} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" maxLength={30} />
 
         <label className="flex items-start gap-2 text-xs text-[#555555] cursor-pointer">
-          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#FA1EFF]" />
+          <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 w-4 h-4 accent-ls-navy" />
           <span>
             {t("authx.signup.acceptPrefix")}{" "}
             <Link href="/terms" target="_blank" className="font-bold text-ls-accent-text underline">{t("authx.signup.terms")}</Link>{" "}

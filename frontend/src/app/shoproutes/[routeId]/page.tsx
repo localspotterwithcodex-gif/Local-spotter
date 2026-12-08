@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, use } from "react";
+import React, { useMemo, useState, use } from "react";
 import Link from "next/link";
-import { MapPin, Navigation, Store, ArrowLeft, Compass, Eye } from "lucide-react";
+import { MapPin, Navigation, Store, ArrowLeft, LocateFixed, Eye } from "lucide-react";
+import { RouteMap } from "@/components/maps/RouteMap";
 import { ConsumerLayout } from "@/layouts/ConsumerLayout";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/feedback/LoadingState";
@@ -22,43 +23,47 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
   const { data: route, error, loading: isLoading, reload } = useApiResource(`shoproute:${routeId}`, () =>
     api.getShoprouteById(routeId)
   );
+  // A missing line is not an error for the visitor: the map then joins the stops with straight lines.
+  const { data: path } = useApiResource(route ? `shoproute-path:${routeId}` : null, () => api.getShoproutePath(routeId));
   const liveViews = usePageView("route", route?.id);
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
   const [isNavigating, setIsNavigating] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
 
   const selectedStop = route ? route.stops.find((st) => st.id === selectedStopId) ?? route.stops[0] ?? null : null;
 
-  const geoStops = (route?.stops ?? []).filter((st) => st.lat !== 0 || st.lng !== 0);
-  let mapSrc: string | null = null;
-  if (geoStops.length > 0) {
-    const lats = geoStops.map((st) => st.lat);
-    const lngs = geoStops.map((st) => st.lng);
-    const pad = 0.004;
-    const bbox = [Math.min(...lngs) - pad, Math.min(...lats) - pad, Math.max(...lngs) + pad, Math.max(...lats) + pad].join("%2C");
-    const focus = selectedStop && (selectedStop.lat !== 0 || selectedStop.lng !== 0) ? selectedStop : geoStops[0];
-    mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${focus.lat}%2C${focus.lng}`;
-  }
+  const geoStops = useMemo(() => (route?.stops ?? []).filter((st) => st.lat !== 0 || st.lng !== 0), [route]);
+  const mapStops = useMemo(() => geoStops.map((st) => ({ id: st.id, lat: st.lat, lng: st.lng, label: String(st.sequenceOrder), name: st.businessName })), [geoStops]);
+  const walking = path?.source === "openrouteservice";
 
   const routeLink = googleRouteUrl(geoStops.map((st) => ({ lat: st.lat, lng: st.lng })), userLocation);
 
+  /** One position read, only when the visitor asks; never tracked or stored. */
+  const locate = () => {
+    setLocationError(null);
+    if (!("geolocation" in navigator)) {
+      setLocationError(t("routes.detail.locationUnsupported"));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocating(false);
+        setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
+      },
+      () => {
+        setLocating(false);
+        setLocationError(t("routes.detail.locationDenied"));
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+    );
+  };
+
   const handleStartRoute = () => {
     setIsNavigating(true);
-    setLocationError(null);
-    if ("geolocation" in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
-        },
-        () => setLocationError(t("routes.detail.locationDenied"))
-      );
-    } else {
-      setLocationError(t("routes.detail.locationUnsupported"));
-    }
+    locate();
   };
 
   if (isLoading) {
@@ -88,7 +93,7 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
   return (
     <ConsumerLayout>
       <div className="space-y-6 max-w-5xl mx-auto">
-        <Link href="/shoproutes" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/shoproutes" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("routes.detail.back")}
         </Link>
@@ -100,7 +105,7 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
               <MapPin className="w-3.5 h-3.5" />
               {route.cityName}
             </div>
-            <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111]">{route.title}</h1>
+            <h1 className="text-xl md:text-2xl font-bold font-rubik text-ls-navy">{route.title}</h1>
             {liveViews !== null && (
               <p className="inline-flex items-center gap-1 text-[11px] text-ls-muted mt-1">
                 <Eye className="w-3.5 h-3.5" /> {t("shops.detail.viewsN", { n: liveViews })}
@@ -116,13 +121,13 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleStartRoute}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#54D1CA] px-5 text-sm font-bold text-white hover:bg-[#43B8B1]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#54D1CA] px-5 text-sm font-bold text-ls-navy hover:bg-[#43B8B1]"
               >
                 <Navigation className="w-5 h-5" />
                 {isNavigating ? t("routes.detail.active") : t("routes.detail.start")}
               </a>
             ) : (
-              <Button variant="primary" size="lg" disabled className="gap-2 bg-[#54D1CA] text-white">
+              <Button variant="primary" size="lg" disabled className="gap-2 bg-[#54D1CA] text-ls-navy">
                 <Navigation className="w-5 h-5" />
                 {t("routes.detail.noCoords")}
               </Button>
@@ -134,13 +139,13 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
         {(route.theme || route.distanceKm != null || (route.durationMinutes ?? 0) > 0) && (
           <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-2xl border border-[#EAEAEA] bg-white px-5 py-3 text-xs">
             {route.theme && (
-              <div><dt className="text-ls-muted">{t("routes.theme")}</dt><dd className="font-bold text-[#111111]">{route.theme}</dd></div>
+              <div><dt className="text-ls-muted">{t("routes.theme")}</dt><dd className="font-bold text-ls-navy">{route.theme}</dd></div>
             )}
-            {route.distanceKm != null && (
-              <div><dt className="text-ls-muted">{t("routes.distance")}</dt><dd className="font-bold text-[#111111]">{f.number(route.distanceKm, { maximumFractionDigits: 1 })} km</dd></div>
+            {(path?.distanceKm ?? route.distanceKm) != null && (
+              <div><dt className="text-ls-muted">{t("routes.distance")}</dt><dd className="font-bold text-ls-navy">{f.number((path?.distanceKm ?? route.distanceKm)!, { maximumFractionDigits: 1 })} km</dd></div>
             )}
             {(route.durationMinutes ?? 0) > 0 && (
-              <div><dt className="text-ls-muted">{t("routes.duration")}</dt><dd className="font-bold text-[#111111]">{formatDuration(route.durationMinutes!)}</dd></div>
+              <div><dt className="text-ls-muted">{t("routes.duration")}</dt><dd className="font-bold text-ls-navy">{formatDuration(route.durationMinutes!)}</dd></div>
             )}
           </dl>
         )}
@@ -151,70 +156,50 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* MAP CANVAS PANEL (2 cols on desktop) */}
           <div className="md:col-span-2 bg-white rounded-3xl p-4 border border-[#EAEAEA] flex flex-col justify-between min-h-[400px] relative overflow-hidden">
-            {mapSrc && (
-              <iframe
-                title={route.title}
-                src={mapSrc}
-                loading="lazy"
-                className="w-full h-72 rounded-2xl border border-[#54D1CA]/30 mb-3"
-              />
-            )}
-            <div className={`w-full ${mapSrc ? "" : "h-full"} bg-[#54D1CA]/10 rounded-2xl relative flex items-center justify-center p-6 border border-[#54D1CA]/20`}>
-              {/* User Location Indicator from Figma ("You are here") */}
-              {isNavigating && userLocation && (
-                <div className="absolute top-8 left-12 bg-[#121F3E] text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg flex items-center gap-1.5 animate-pulse z-20">
-                  <Compass className="w-4 h-4 text-[#54D1CA]" />
-                  {t("routes.detail.youAreHere")}
-                </div>
-              )}
-
-              {/* Map Stops Markers */}
-              <div className="w-full flex justify-around items-center z-10">
-                {route.stops.map((stop) => {
-                  const isSelected = selectedStop?.id === stop.id;
-                  return (
-                    <button
-                      key={stop.id}
-                      onClick={() => setSelectedStopId(stop.id)}
-                      className={`flex flex-col items-center gap-1 transition-all ${
-                        isSelected ? "scale-125 z-30" : "opacity-85 hover:opacity-100"
-                      }`}
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-md transition-all ${
-                          isSelected
-                            ? "bg-[#FA1EFF] text-white ring-4 ring-[#FAE2F0]"
-                            : "bg-[#54D1CA] text-white"
-                        }`}
-                      >
-                        {stop.sequenceOrder}
-                      </div>
-                      <span className="text-[11px] font-bold text-[#111111] bg-white/90 px-2 py-0.5 rounded-md shadow-xs max-w-[100px] truncate">
-                        {stop.businessName}
-                      </span>
-                    </button>
-                  );
-                })}
+            {mapStops.length > 0 ? (
+              <div className="relative isolate">
+                <RouteMap
+                  stops={mapStops}
+                  path={path?.points}
+                  pathIsWalking={walking}
+                  selectedId={selectedStop?.id}
+                  onSelect={setSelectedStopId}
+                  userLocation={userLocation}
+                  youAreHereLabel={t("routes.detail.youAreHere")}
+                  ariaLabel={t("routes.detail.mapLabel")}
+                  className="h-[340px] sm:h-[420px] w-full rounded-2xl border border-[#54D1CA]/30 overflow-hidden"
+                />
+                <button
+                  type="button"
+                  onClick={locate}
+                  disabled={locating}
+                  className="absolute bottom-3 left-3 z-[500] inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ls-navy px-4 text-xs font-bold text-white shadow-lg hover:opacity-90 disabled:opacity-70"
+                >
+                  <LocateFixed className="h-4 w-4 text-[#54D1CA]" aria-hidden="true" />
+                  {locating ? t("routes.detail.locating") : userLocation ? t("routes.detail.youAreHere") : t("routes.detail.showMe")}
+                </button>
               </div>
-
-              {/* Map background grid effect */}
-              <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#54D1CA_1px,transparent_1px)] [background-size:16px_16px]" />
-            </div>
+            ) : (
+              <div className="flex h-72 items-center justify-center rounded-2xl border border-[#54D1CA]/20 bg-[#54D1CA]/10 p-6 text-center text-xs text-ls-muted">
+                {t("routes.detail.noCoords")}
+              </div>
+            )}
+            {mapStops.length > 1 && path && !walking && <p className="mt-2 text-[11px] text-ls-muted">{t("routes.detail.straightNote")}</p>}
 
             {/* Selected Stop Card Overlay */}
             {selectedStop && (
-              <div className="mt-4 p-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] flex items-center justify-between">
+              <div className="mt-4 p-4 bg-ls-bg rounded-2xl border border-[#EAEAEA] flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold text-[#54D1CA] uppercase">
                     {t("routes.detail.stop", { n: selectedStop.sequenceOrder })}
                   </span>
-                  <h4 className="text-sm font-bold text-[#111111]">{selectedStop.businessName}</h4>
+                  <h4 className="text-sm font-bold text-ls-navy">{selectedStop.businessName}</h4>
                   <p className="text-xs text-ls-muted">{selectedStop.address}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1.5">
                   <Link
                     href={`/businesses/${selectedStop.businessId}`}
-                    className="px-3 py-1.5 rounded-xl bg-[#FA1EFF] text-white text-xs font-bold hover:bg-[#E000EC] transition-colors"
+                    className="inline-flex min-h-10 items-center px-3.5 rounded-xl bg-ls-pink text-ls-navy text-xs font-bold hover:bg-ls-pink-hover transition-colors"
                   >
                     {t("routes.detail.viewShop")}
                   </Link>
@@ -237,7 +222,7 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
 
           {/* ROUTE STOPS LIST PANEL */}
           <div className="bg-white rounded-3xl p-5 border border-[#EAEAEA] space-y-4">
-            <h3 className="text-base font-bold font-rubik text-[#111111] flex items-center gap-2">
+            <h3 className="text-base font-bold font-rubik text-ls-navy flex items-center gap-2">
               <Store className="w-4 h-4 text-ls-accent-text" />
               {t("routes.detail.participating", { n: route.stops.length })}
             </h3>
@@ -251,15 +236,15 @@ export default function ShoprouteDetailPage({ params }: { params: Promise<{ rout
                     onClick={() => setSelectedStopId(stop.id)}
                     className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
                       isSelected
-                        ? "bg-[#FAE2F0]/40 border-[#FA1EFF] shadow-xs"
-                        : "bg-[#F9F9F9] border-[#EAEAEA] hover:border-[#54D1CA]"
+                        ? "bg-ls-pink-light/40 border-ls-pink shadow-xs"
+                        : "bg-ls-bg border-[#EAEAEA] hover:border-[#54D1CA]"
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-[#54D1CA] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#54D1CA] text-ls-navy font-bold text-xs flex items-center justify-center shrink-0">
                       {stop.sequenceOrder}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-xs font-bold text-[#111111] truncate">{stop.businessName}</h4>
+                      <h4 className="text-xs font-bold text-ls-navy truncate">{stop.businessName}</h4>
                       <p className="text-[11px] text-ls-muted truncate">{stop.address}</p>
                     </div>
                   </div>

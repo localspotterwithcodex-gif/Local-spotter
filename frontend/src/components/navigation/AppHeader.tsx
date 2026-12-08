@@ -3,9 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag, LogOut, X, Store, MapPin, Calendar, Home } from "lucide-react";
+import { Menu, ShoppingBag, LogOut, X, Store, MapPin, Calendar, Home, MessageCircle, Bell, Heart, UserRound } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
-import { useCart } from "@/features/cart/CartContext";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n/LocaleContext";
 import { BrandLogo } from "@/components/brand/BrandLogo";
@@ -26,7 +25,6 @@ interface AppHeaderProps {
  */
 export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
   const { user, isAuthenticated, role, logout } = useAuth();
-  const { itemCount } = useCart();
   const { t } = useLocale();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -52,8 +50,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
     { label: t("nav.shopRoutes"), href: "/shoproutes", icon: MapPin },
     { label: t("nav.workshops"), href: "/workshops", icon: Calendar },
   ];
+  // Consumers have no chat tab in the bottom nav (design): messages, notifications and favourites live here.
+  const consumerLinks =
+    isAuthenticated && user?.isGuest !== true
+      ? [
+          { label: t("manage.nav.chat"), href: "/chat", icon: MessageCircle },
+          { label: t("site.notifications"), href: "/notifications", icon: Bell },
+          { label: t("site.favorites"), href: "/account/favorites", icon: Heart },
+        ]
+      : [];
   const roleLinks =
-    role === "BUSINESS_OWNER" ? ownerSidebarLinks(t) : role === "SUPER_ADMIN" ? adminNavLinks(t) : [];
+    role === "BUSINESS_OWNER" ? ownerSidebarLinks(t) : role === "SUPER_ADMIN" ? adminNavLinks(t) : consumerLinks;
 
   const initial = user?.name?.charAt(0).toUpperCase() || "U";
   const home = role === "BUSINESS_OWNER" ? "/owner" : role === "SUPER_ADMIN" ? "/admin" : "/account";
@@ -65,7 +72,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
       <Link
         key={link.href}
         href={link.href}
-        className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold ${active ? "bg-[#FAE2F0] text-ls-accent-text" : "text-[#121F3E] hover:bg-[#F9F9F9]"}`}
+        className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold ${active ? "bg-ls-pink-light text-ls-accent-text" : "text-ls-navy hover:bg-ls-bg"}`}
       >
         <Icon className={`w-5 h-5 ${active ? "text-ls-accent-text" : "text-ls-muted"}`} />
         {link.label}
@@ -75,39 +82,33 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
 
   return (
     <>
-      <header className="w-full bg-[#FAE2F0] pt-4 pb-4 px-4 rounded-b-[20px] relative z-30">
-        <div className="flex items-center justify-between max-w-[428px] mx-auto">
-          <div className="flex items-center gap-2">
+      <header className="w-full bg-ls-pink-light pt-4 pb-4 px-4 rounded-b-[20px] relative z-30">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 max-w-[428px] mx-auto">
+          <div className="flex items-center">
             <button
               type="button"
               onClick={() => {
                 setOpen(true);
                 onMenuClick?.();
               }}
-              className="p-2 -ml-2 rounded-full hover:bg-black/5 transition-colors focus:outline-none"
+              className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-[0_2px_8px_rgba(10,24,46,0.08)]"
               aria-label={t("nav2.openMenu")}
               aria-expanded={open}
             >
-              <Menu className="w-6 h-6 text-[#121F3E]" />
+              <Menu className="w-5 h-5 text-ls-navy" />
             </button>
-            <Link href="/" className="flex items-center shrink-0 hover:opacity-90 transition-opacity">
-              <BrandLogo className="h-9 w-auto" />
-            </Link>
           </div>
+          <Link href="/" className="flex items-center shrink-0 hover:opacity-90 transition-opacity" aria-label="LocalSpotter">
+            <BrandLogo className="h-8 w-auto" />
+          </Link>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center justify-end gap-1.5">
             <LanguageSwitcher />
-            {role !== "BUSINESS_OWNER" && role !== "SUPER_ADMIN" && (
-              <Link href="/cart" className="p-2 rounded-full hover:bg-black/5 relative" aria-label={t("nav2.cart")}>
-                <ShoppingBag className="w-5 h-5 text-[#121F3E]" />
-                {itemCount > 0 && <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-[#FA1EFF] rounded-full" />}
-              </Link>
-            )}
             {isAuthenticated ? (
               <Link
                 href={home}
                 aria-label={user?.name ?? t("nav.account")}
-                className="w-9 h-9 shrink-0 rounded-full bg-[#121F3E] text-white flex items-center justify-center text-sm font-bold overflow-hidden"
+                className="w-9 h-9 shrink-0 rounded-full bg-ls-yellow text-ls-navy flex items-center justify-center text-sm font-bold overflow-hidden"
               >
                 {user?.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -117,8 +118,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
                 )}
               </Link>
             ) : (
-              <Link href="/login" className="text-xs font-bold text-white bg-[#FA1EFF] px-4 py-2 rounded-full">
-                {t("nav.login")}
+              <Link href="/login" aria-label={t("nav.login")} className="w-9 h-9 shrink-0 rounded-full bg-white text-ls-navy flex items-center justify-center shadow-[0_2px_8px_rgba(10,24,46,0.08)]">
+                <UserRound className="w-5 h-5" aria-hidden="true" />
               </Link>
             )}
           </div>
@@ -127,7 +128,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
 
       {title && (
         <div className="max-w-[428px] mx-auto w-full px-4 pt-4">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{title}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{title}</h1>
         </div>
       )}
 
@@ -135,10 +136,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label={t("manage.nav.menu")}>
           <button type="button" className="absolute inset-0 bg-black/40" aria-label={t("manage.nav.close")} onClick={() => setOpen(false)} />
           <aside className="absolute left-0 top-0 bottom-0 w-72 max-w-[85vw] bg-white rounded-r-3xl shadow-xl flex flex-col">
-            <div className="flex items-center justify-between bg-[#FAE2F0] rounded-tr-3xl px-4 py-4">
+            <div className="flex items-center justify-between bg-ls-pink-light rounded-tr-3xl px-4 py-4">
               <BrandLogo className="h-8 w-auto" />
               <button type="button" onClick={() => setOpen(false)} className="p-2 rounded-full hover:bg-black/5" aria-label={t("manage.nav.close")}>
-                <X className="w-5 h-5 text-[#121F3E]" />
+                <X className="w-5 h-5 text-ls-navy" />
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto p-3 space-y-1">
@@ -152,7 +153,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
                   <LogOut className="w-5 h-5" /> {t("account.logout")}
                 </button>
               ) : (
-                <Link href="/login" className="block text-center px-4 py-3 rounded-xl text-sm font-bold text-white bg-[#FA1EFF]">
+                <Link href="/login" className="block text-center px-4 py-3 rounded-xl text-sm font-bold text-ls-navy bg-ls-pink">
                   {t("nav.login")}
                 </Link>
               )}

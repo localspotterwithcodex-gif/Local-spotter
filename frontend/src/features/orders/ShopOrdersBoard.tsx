@@ -120,7 +120,7 @@ export function ShopOrdersBoard({ businessId }: { businessId: string }) {
             key={st}
             onClick={() => setActiveFilter(st)}
             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all ${
-              activeFilter === st ? "bg-[#FA1EFF] text-white" : "bg-white text-[#111111] border border-[#EAEAEA] hover:bg-[#F9F9F9]"
+              activeFilter === st ? "bg-ls-pink text-ls-navy" : "bg-white text-ls-navy border border-[#EAEAEA] hover:bg-ls-bg"
             }`}
           >
             {st === "ALL" ? t("ownerx.orders.filterAll") : label("status", st)}
@@ -129,7 +129,7 @@ export function ShopOrdersBoard({ businessId }: { businessId: string }) {
       </div>
 
       {actionError && (
-        <div role="alert" className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+        <div role="alert" className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           {actionError}
         </div>
@@ -148,9 +148,9 @@ export function ShopOrdersBoard({ businessId }: { businessId: string }) {
             const a = order.deliveryAddress;
             return (
               <div key={order.id} className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#F9F9F9]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-ls-line">
                   <div>
-                    <span className="text-sm font-bold text-[#111111]">{order.orderNumber}</span>
+                    <span className="text-sm font-bold text-ls-navy">{order.orderNumber}</span>
                     <span className="text-xs text-ls-muted block">
                       {f.date(order.createdAt)} • {t("ownerx.orders.customer", { name: order.consumerName })}
                     </span>
@@ -161,7 +161,7 @@ export function ShopOrdersBoard({ businessId }: { businessId: string }) {
                 <div className="space-y-2">
                   {order.items.map((item) => (
                     <div key={item.id} className="flex justify-between items-center text-xs">
-                      <span className="font-medium text-[#111111]">
+                      <span className="font-medium text-ls-navy">
                         {item.quantity}x {item.productName} {item.variantSize || item.variantColor ? `(${item.variantSize ?? item.variantColor})` : ""}
                       </span>
                       <span className="font-bold">{f.currency(item.totalPrice)}</span>
@@ -169,8 +169,8 @@ export function ShopOrdersBoard({ businessId }: { businessId: string }) {
                   ))}
                 </div>
 
-                <div className="p-3 bg-[#F9F9F9] rounded-2xl text-xs text-[#555555]">
-                  <span className="font-bold text-[#111111] block mb-0.5">
+                <div className="p-3 bg-ls-bg rounded-2xl text-xs text-[#555555]">
+                  <span className="font-bold text-ls-navy block mb-0.5">
                     {t(`checkout.fulfilment.${order.fulfilmentMethod}` as never)}
                   </span>
                   {pickup ? (
@@ -182,8 +182,8 @@ export function ShopOrdersBoard({ businessId }: { businessId: string }) {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#F9F9F9]">
-                  <span className="text-sm font-extrabold text-[#111111]">{t("ownerx.orders.total", { amount: f.currency(order.total) })}</span>
+                <div className="flex items-center justify-between pt-2 border-t border-ls-line">
+                  <span className="text-sm font-extrabold text-ls-navy">{t("ownerx.orders.total", { amount: f.currency(order.total) })}</span>
                   <div className="flex flex-wrap gap-2 justify-end">
                     {actionsFor(order).map((action) => (
                       <Button

@@ -34,7 +34,7 @@ export function AdminFilters({ search, selects = [], onReset }: Props) {
             value={search.value}
             onChange={(e) => search.onChange(e.target.value)}
             placeholder={search.placeholder}
-            className="h-10 w-full rounded-xl border border-transparent bg-[#EAEAEA] pl-9 pr-3 text-xs font-medium text-[#111111] placeholder:text-[#B7B7B7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="h-10 w-full rounded-xl border border-transparent bg-[#EAEAEA] pl-9 pr-3 text-xs font-medium text-ls-navy placeholder:text-[#B7B7B7] focus:bg-white focus:outline-none focus:ring-2 focus:ring-ls-pink"
           />
         </label>
       )}
@@ -44,7 +44,7 @@ export function AdminFilters({ search, selects = [], onReset }: Props) {
           <select
             value={s.value}
             onChange={(e) => s.onChange(e.target.value)}
-            className="h-10 min-w-36 rounded-xl border border-transparent bg-[#EAEAEA] px-3 text-xs font-bold text-[#111111] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="h-10 min-w-36 rounded-xl border border-transparent bg-[#EAEAEA] px-3 text-xs font-bold text-ls-navy focus:bg-white focus:outline-none focus:ring-2 focus:ring-ls-pink"
           >
             <option value="">{t("common.all")}</option>
             {s.options.map((o) => (
@@ -56,7 +56,7 @@ export function AdminFilters({ search, selects = [], onReset }: Props) {
         </label>
       ))}
       {active && (
-        <button type="button" onClick={onReset} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-[#790166] hover:bg-[#FAE2F0]">
+        <button type="button" onClick={onReset} className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-bold text-ls-pink-text hover:bg-ls-pink-light">
           <X className="h-4 w-4" aria-hidden="true" /> {t("adminx.filters.clear")}
         </button>
       )}

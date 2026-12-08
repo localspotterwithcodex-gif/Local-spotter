@@ -4,17 +4,21 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Heart, Eye, Star, ImageOff } from "lucide-react";
+import { Heart, Star, ShoppingBag } from "lucide-react";
 import { Product } from "@/types/product";
 import { useFormat } from "@/i18n/useFormat";
 import { useLocale } from "@/i18n/LocaleContext";
 import { useFavorites } from "@/features/favorites/FavoritesContext";
+import { pastelFor } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
+  /** Hide the shop line (used on the shop's own page). */
+  hideShop?: boolean;
 }
 
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+/** Product tile: 4:5 photo with a favourite button, shop, title, price and rating. */
+export const ProductCard: React.FC<ProductCardProps> = ({ product, hideShop = false }) => {
   const f = useFormat();
   const { t } = useLocale();
   const router = useRouter();
@@ -37,82 +41,69 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   // No stock photo fallback: a product without photos shows a neutral placeholder.
   const imageSrc = product.images && product.images.length > 0 ? product.images[0] : null;
+  const onSale = product.compareAtPrice != null && product.compareAtPrice > product.price;
 
   return (
-    <Link
-      href={`/products/${product.id}`}
-      className="group block bg-white rounded-2xl p-2.5 border border-[#EAEAEA] shadow-2xs hover:shadow-md hover:border-[#FAE2F0] transition-all"
-    >
-      {/* Product Image Container (190x190 8px radius) */}
-      <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F9F9F9]">
+    <Link href={`/products/${product.id}`} className="group flex flex-col gap-2.5 min-w-0 rounded-2xl focus-visible:outline-offset-4">
+      <div className={`relative aspect-[4/5] w-full rounded-[14px] overflow-hidden ${pastelFor(product.id)}`}>
         {imageSrc ? (
           <Image
             src={imageSrc}
             alt={product.name}
             fill
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
-            sizes="(max-width: 768px) 50vw, 25vw"
+            className="object-cover group-hover:scale-[1.03] transition-transform duration-300"
+            sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 220px"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#FAE2F0]/40 text-ls-muted" aria-hidden="true">
-            <ImageOff className="w-8 h-8" />
+          <div className="absolute inset-0 flex items-center justify-center text-ls-navy/35" aria-hidden="true">
+            <ShoppingBag className="w-9 h-9" strokeWidth={1.5} />
           </div>
         )}
 
-        {/* Translucent pale pink overlay from Figma spec */}
-        <div className="absolute inset-x-0 bottom-0 bg-[#FAE2F0]/70 backdrop-blur-xs p-1.5 flex items-center justify-between">
-          {/* Like / Heart Counter */}
-          <button
-            onClick={toggleLike}
-            aria-pressed={isLiked}
-            aria-label={isLiked ? t("favorites.remove") : t("favorites.add")}
-            className="flex items-center gap-1 text-[11px] font-bold text-[#111111] hover:scale-110 transition-transform"
-          >
-            <Heart
-              className={`w-3.5 h-3.5 ${
-                isLiked ? "fill-[#ED4C5C] text-[#ED4C5C]" : "text-[#ED4C5C]"
-              }`}
-            />
-            <span>{likeCount}</span>
-          </button>
+        {onSale && (
+          <span className="absolute left-2.5 top-2.5 px-2.5 py-1 rounded-full bg-ls-yellow text-ls-navy text-[11px] font-extrabold">{t("cards.sale")}</span>
+        )}
 
-          {/* Views Counter */}
-          <div className="flex items-center gap-1 text-[11px] font-medium text-[#111111]">
-            <Eye className="w-3.5 h-3.5 text-[#121F3E]" />
-            <span>{product.viewCount}</span>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={toggleLike}
+          aria-pressed={isLiked}
+          aria-label={isLiked ? t("favorites.remove") : t("favorites.add")}
+          className="absolute right-2.5 bottom-2.5 h-8 min-w-8 px-2.5 rounded-full bg-white/95 text-ls-navy text-xs font-bold flex items-center justify-center gap-1 shadow-ls-float hover:scale-105 transition-transform"
+        >
+          <Heart className={`w-4 h-4 text-ls-like ${isLiked ? "fill-ls-like" : ""}`} aria-hidden="true" />
+          {likeCount > 0 && <span>{likeCount}</span>}
+        </button>
       </div>
 
-      {/* Product Details */}
-      <div className="mt-2.5 px-0.5 space-y-1">
-        {/* Rating Row */}
-        <div className="flex items-center gap-1">
-          <Star className="w-3.5 h-3.5 fill-[#D4B011] text-[#D4B011]" />
-          <span className="text-xs font-bold text-[#111111]">{product.rating}</span>
-          <span className="text-[11px] text-ls-muted">({product.reviewCount})</span>
-        </div>
-
-        {/* Title */}
-        <h3 className="text-xs font-bold text-[#111111] line-clamp-2 leading-[1.3] group-hover:text-ls-accent-text transition-colors">
-          {product.name}
-        </h3>
-
-        {/* Business Name */}
-        <p className="text-[11px] text-ls-muted truncate">{product.businessName}</p>
-
-        {/* Price Row */}
-        <div className="flex items-baseline gap-2 pt-0.5">
-          <span className="text-sm font-extrabold text-[#111111]">
-            {f.currency(product.price)}
-          </span>
-          {product.compareAtPrice && product.compareAtPrice > product.price && (
-            <span className="text-xs text-ls-muted line-through font-medium">
-              {f.currency(product.compareAtPrice)}
+      {!hideShop && (
+        <div className="flex items-center gap-1.5 min-w-0">
+          {product.businessLogoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={product.businessLogoUrl} alt="" aria-hidden="true" className="w-5 h-5 shrink-0 rounded-full object-cover border border-ls-line" />
+          ) : (
+            <span aria-hidden="true" className="w-5 h-5 shrink-0 rounded-full bg-ls-pink-light text-ls-navy text-[10px] font-extrabold flex items-center justify-center">
+              {product.businessName.charAt(0).toUpperCase()}
             </span>
           )}
+          <span className="text-xs font-bold text-ls-muted truncate">{product.businessName}</span>
         </div>
+      )}
+
+      <h3 className="text-sm font-bold text-ls-navy line-clamp-2 leading-[1.35]">{product.name}</h3>
+
+      <div className="flex items-baseline gap-2 flex-wrap">
+        <span className="text-base font-extrabold text-ls-navy">{f.currency(product.price)}</span>
+        {onSale && <span className="text-[13px] text-ls-muted line-through">{f.currency(product.compareAtPrice as number)}</span>}
       </div>
+
+      {product.reviewCount > 0 && (
+        <div className="flex items-center gap-1 text-xs">
+          <Star className="w-3.5 h-3.5 fill-ls-yellow text-ls-yellow" aria-hidden="true" />
+          <span className="font-bold text-ls-navy">{f.number(product.rating, { maximumFractionDigits: 1 })}</span>
+          <span className="text-ls-muted">({product.reviewCount})</span>
+        </div>
+      )}
     </Link>
   );
 };

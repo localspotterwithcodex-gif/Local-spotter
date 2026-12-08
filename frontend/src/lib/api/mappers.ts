@@ -44,7 +44,7 @@ export interface RawProduct {
   category?: { id: string; name: string } | null;
   images?: { id?: string; mediaAssetId?: string; mediaAsset?: { url: string } | null }[];
   variants?: { id: string; productId: string; sku?: string | null; size?: string | null; color?: string | null; price?: Dec; stock: number }[];
-  business?: { id: string; name: string } | null;
+  business?: { id: string; name: string; logoAsset?: { url: string } | null } | null;
   averageRating?: number;
   ratingCount?: number;
 }
@@ -118,6 +118,7 @@ export function toProduct(r: RawProduct): Product {
     id: r.id,
     businessId: r.businessId,
     businessName: r.business?.name ?? "",
+    businessLogoUrl: r.business?.logoAsset?.url ?? undefined,
     name: r.name,
     price: num(r.price),
     compareAtPrice: r.compareAtPrice === null || r.compareAtPrice === undefined ? undefined : num(r.compareAtPrice),
@@ -147,6 +148,13 @@ export function toProduct(r: RawProduct): Product {
     createdAt: r.createdAt,
     isActive: r.active,
   };
+}
+
+/** The free-text `address` already holds street and number (and often the city); older rows only have the parts. */
+export function addressLine(address: string | null | undefined, street: string | null | undefined, houseNumber: string | null | undefined, city: string | null | undefined): string {
+  const base = address?.trim() || [street, houseNumber].filter(Boolean).join(" ");
+  if (!city || base.toLowerCase().includes(city.toLowerCase())) return base;
+  return base ? `${base}, ${city}` : city;
 }
 
 export function toBusiness(r: RawBusiness): Business {
@@ -198,6 +206,7 @@ export function toBusiness(r: RawBusiness): Business {
       province: r.state,
       postalCode: r.postalCode ?? undefined,
       country: r.countryCode,
+      addressLine: addressLine(r.address, r.street, r.houseNumber, r.city),
     },
     hours: r.hours?.map((h) => ({
       day: DAYS[h.dayOfWeek] ?? "Maandag",
@@ -386,7 +395,7 @@ export interface RawOrder {
   totalAmount: Dec;
   fulfilmentMethod?: string | null;
   paymentStatus?: string | null;
-  customerOrder?: { id: string; orderNumber: string; paymentStatus: string } | null;
+  customerOrder?: { id: string; orderNumber: string; paymentStatus: string; serviceFee?: Dec } | null;
   deliveryStreet?: string | null;
   deliveryHouseNumber?: string | null;
   deliveryCity?: string | null;
@@ -444,7 +453,7 @@ export function toOrder(r: RawOrder): Order {
     fulfilmentMethod: (r.fulfilmentMethod as FulfilmentMethod) ?? "SHIPPING",
     paymentStatus: (r.paymentStatus as PaymentState) ?? "PENDING",
     customerOrder: r.customerOrder
-      ? { id: r.customerOrder.id, orderNumber: r.customerOrder.orderNumber, paymentStatus: r.customerOrder.paymentStatus as PaymentState }
+      ? { id: r.customerOrder.id, orderNumber: r.customerOrder.orderNumber, paymentStatus: r.customerOrder.paymentStatus as PaymentState, serviceFee: num(r.customerOrder.serviceFee ?? 0) }
       : undefined,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,

@@ -49,7 +49,7 @@ export const ShopJoinWidget: React.FC = () => {
               setIsOpen(true);
               setShowHint(false);
             }}
-            className="max-w-[220px] rounded-2xl rounded-br-sm bg-white px-4 py-3 text-left text-sm font-medium text-[#111111] shadow-lg ring-1 ring-black/5 duration-300 animate-in fade-in slide-in-from-bottom-2"
+            className="max-w-[220px] rounded-2xl rounded-br-sm bg-white px-4 py-3 text-left text-sm font-medium text-ls-navy shadow-lg ring-1 ring-black/5 duration-300 animate-in fade-in slide-in-from-bottom-2"
           >
             {t("joinw.hint")}{" "}
             <span className="font-bold text-ls-accent-text">{t("joinw.hintCta")}</span>
@@ -69,7 +69,7 @@ export const ShopJoinWidget: React.FC = () => {
             sizes="72px"
             className="rounded-full object-cover"
           />
-          <span className="absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full bg-[#FA1EFF] text-[10px] font-bold text-white ring-2 ring-white">
+          <span className="absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full bg-ls-pink text-[10px] font-bold text-ls-navy ring-2 ring-white">
             !
           </span>
         </button>

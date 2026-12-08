@@ -11,7 +11,7 @@ import { useApiResource } from "@/lib/hooks/useApiResource";
 import { adminApi, reportCsvUrl } from "@/lib/api/admin";
 
 const PLANS = ["WEBSHOP", "SHOPROUTES", "WORKSHOP"] as const;
-const FIELD = "h-10 inline-flex items-center bg-white border border-[#EAEAEA] rounded-xl text-xs font-bold px-3 text-[#111111] disabled:opacity-50";
+const FIELD = "h-10 inline-flex items-center bg-white border border-[#EAEAEA] rounded-xl text-xs font-bold px-3 text-ls-navy disabled:opacity-50";
 
 /** Current month in Amsterdam time, as YYYY-MM. */
 const thisMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit" }).format(new Date());
@@ -37,6 +37,7 @@ export default function AdminReportsPage() {
         [t("adminx.reports.refunds"), eur(m.refundsCents)],
         [t("adminx.reports.commission"), eur(m.commissionCents)],
         [t("adminx.reports.subscriptions"), eur(m.subscriptionRevenueCents)],
+        [t("adminx.reports.serviceFees"), `${eur(m.serviceFeeRevenueCents)} (${m.serviceFees})`],
         [t("adminx.reports.payoutsCreated"), `${eur(m.payoutsCreated.cents)} (${m.payoutsCreated.count})`],
         [t("adminx.reports.payoutsPaid"), `${eur(m.payoutsPaid.cents)} (${m.payoutsPaid.count})`],
       ]
@@ -48,7 +49,7 @@ export default function AdminReportsPage() {
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA] flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("adminx.reports.title")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("adminx.reports.title")}</h1>
             <p className="text-xs text-ls-muted">{t("adminx.reports.subtitle")}</p>
           </div>
           <div className="flex flex-wrap items-end gap-2">
@@ -67,7 +68,7 @@ export default function AdminReportsPage() {
                 className={FIELD}
               />
             </label>
-            <a href={reportCsvUrl("monthly", { month })} className={`${FIELD} hover:bg-[#F9F9F9]`} download>
+            <a href={reportCsvUrl("monthly", { month })} className={`${FIELD} hover:bg-ls-bg`} download>
               {t("adminx.reports.csv")}
             </a>
           </div>
@@ -83,11 +84,11 @@ export default function AdminReportsPage() {
               {tiles.map(([label, value]) => (
                 <div key={label} className="bg-white rounded-2xl border border-[#EAEAEA] p-4">
                   <p className="text-xs text-ls-muted">{label}</p>
-                  <p className="text-lg font-extrabold text-[#111111]">{value}</p>
+                  <p className="text-lg font-extrabold text-ls-navy">{value}</p>
                 </div>
               ))}
             </div>
-            <div className="bg-[#111111] text-white rounded-2xl p-4 flex items-center justify-between">
+            <div className="bg-ls-navy text-white rounded-2xl p-4 flex items-center justify-between">
               <p className="text-xs font-bold">{t("adminx.reports.net")}</p>
               <p className="text-xl font-extrabold">{eur(m.netPlatformRevenueCents)}</p>
             </div>
@@ -95,7 +96,7 @@ export default function AdminReportsPage() {
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold font-rubik text-[#111111]">{t("adminx.reports.shops")}</h2>
+          <h2 className="text-sm font-bold font-rubik text-ls-navy">{t("adminx.reports.shops")}</h2>
           <div className="flex gap-2">
             <select
               aria-label={t("adminx.reports.colPlan")}
@@ -113,7 +114,7 @@ export default function AdminReportsPage() {
                 </option>
               ))}
             </select>
-            <a href={reportCsvUrl("businesses", { month, plan: plan || undefined, page })} className={`${FIELD} hover:bg-[#F9F9F9]`} download>
+            <a href={reportCsvUrl("businesses", { month, plan: plan || undefined, page })} className={`${FIELD} hover:bg-ls-bg`} download>
               {t("adminx.reports.csv")}
             </a>
           </div>
@@ -129,7 +130,7 @@ export default function AdminReportsPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">{t("adminx.reports.colShop")}</th>
                     <th className="p-3">{t("adminx.reports.colPlan")}</th>
@@ -142,10 +143,10 @@ export default function AdminReportsPage() {
                     <th className="p-3">{t("adminx.reports.colPayout")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {shops.data.items.map((s) => (
-                    <tr key={s.businessId} className="hover:bg-[#F9F9F9]/50 transition-colors">
-                      <td className="p-3 font-bold text-[#111111]">{s.name}</td>
+                    <tr key={s.businessId} className="hover:bg-ls-bg/50 transition-colors">
+                      <td className="p-3 font-bold text-ls-navy">{s.name}</td>
                       <td className="p-3">{s.plan ?? "—"}</td>
                       <td className="p-3">{s.orders}</td>
                       <td className="p-3">{eur(s.grossSalesCents)}</td>

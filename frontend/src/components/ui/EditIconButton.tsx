@@ -72,7 +72,7 @@ export function EditIconButton({ title, fields, onSave, className }: Props) {
         onClick={start}
         title={t("common.edit")}
         aria-label={`${t("common.edit")}: ${title}`}
-        className={className ?? "p-1.5 text-ls-accent-text hover:bg-[#FAE2F0] rounded-lg transition-colors"}
+        className={className ?? "p-1.5 text-ls-accent-text hover:bg-ls-pink-light rounded-lg transition-colors"}
       >
         <Pencil className="w-4 h-4" />
       </button>
@@ -80,20 +80,20 @@ export function EditIconButton({ title, fields, onSave, className }: Props) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-label={title}>
           <form onSubmit={save} className="w-full max-w-md max-h-[90dvh] overflow-y-auto overflow-x-hidden no-scrollbar rounded-3xl bg-white p-6 shadow-xl space-y-4 text-left">
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-base font-bold font-rubik text-[#111111] truncate">{title}</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="text-ls-muted hover:text-[#111111]">
+              <h2 className="text-base font-bold font-rubik text-ls-navy truncate">{title}</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="text-ls-muted hover:text-ls-navy">
                 <X className="w-5 h-5" />
               </button>
             </div>
             {fields.map((f) =>
               f.type === "textarea" ? (
                 <div key={f.key} className="block space-y-1.5">
-                  <label className="block text-sm font-bold text-[#111111]">{f.label}</label>
+                  <label className="block text-sm font-bold text-ls-navy">{f.label}</label>
                   <textarea
                     rows={4}
                     value={values[f.key] ?? ""}
                     onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-                    className="block w-full max-w-full resize-none bg-[#EAEAEA] text-[#111111] text-sm p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FA1EFF] focus:bg-white"
+                    className="block w-full max-w-full resize-none bg-[#EAEAEA] text-ls-navy text-sm p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-ls-pink focus:bg-white"
                   />
                 </div>
               ) : (
@@ -107,7 +107,7 @@ export function EditIconButton({ title, fields, onSave, className }: Props) {
                 />
               ),
             )}
-            {error && <p role="alert" className="text-xs font-bold text-[#E54666]">{error}</p>}
+            {error && <p role="alert" className="text-xs font-bold text-[#A3243F]">{error}</p>}
             <div className="flex gap-2 pt-1">
               <Button variant="ghost" fullWidth disabled={busy} onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
               <Button variant="primary" fullWidth type="submit" isLoading={busy}>{t("common.save")}</Button>

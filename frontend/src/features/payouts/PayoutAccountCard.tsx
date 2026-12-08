@@ -77,8 +77,8 @@ export function PayoutAccountCard({ businessId }: { businessId: string }) {
   return (
     <section className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Landmark className="w-4 h-4 text-[#790166]" />
-        <h2 className="text-sm font-bold font-rubik text-[#111111]">{t("payoutsx.account.title")}</h2>
+        <Landmark className="w-4 h-4 text-ls-pink-text" />
+        <h2 className="text-sm font-bold font-rubik text-ls-navy">{t("payoutsx.account.title")}</h2>
       </div>
       <p className="text-[11px] text-ls-muted">{t("payoutsx.account.help")}</p>
 
@@ -91,7 +91,7 @@ export function PayoutAccountCard({ businessId }: { businessId: string }) {
           {a?.configured && !showForm && (
             <div className="flex items-center justify-between gap-3 text-xs">
               <div>
-                <p className="font-bold text-[#111111]">{a.accountHolderName}</p>
+                <p className="font-bold text-ls-navy">{a.accountHolderName}</p>
                 <p className="text-[#555555]">{t("payoutsx.account.current", { iban: a.ibanMasked ?? "" })}</p>
               </div>
               <Button variant="outline" size="sm" onClick={startEdit}>
@@ -101,11 +101,11 @@ export function PayoutAccountCard({ businessId }: { businessId: string }) {
           )}
           <div className="border-t border-[#EAEAEA] pt-3 space-y-2">
             <div className="flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-[#790166]" />
-              <h3 className="text-xs font-bold text-[#111111]">{t("payoutsx.stripe.title")}</h3>
+              <CreditCard className="w-4 h-4 text-ls-pink-text" />
+              <h3 className="text-xs font-bold text-ls-navy">{t("payoutsx.stripe.title")}</h3>
             </div>
             {a?.stripeStatus === "ACTIVE" ? (
-              <p role="status" className="text-xs text-[#3B9B52]">{t("payoutsx.stripe.active")}</p>
+              <p role="status" className="text-xs text-[#1F6633]">{t("payoutsx.stripe.active")}</p>
             ) : (
               <>
                 <p className="text-[11px] text-ls-muted">
@@ -117,10 +117,10 @@ export function PayoutAccountCard({ businessId }: { businessId: string }) {
               </>
             )}
           </div>
-          {saved && <p role="status" className="text-xs text-[#3B9B52]">{t("payoutsx.account.saved")}</p>}
+          {saved && <p role="status" className="text-xs text-[#1F6633]">{t("payoutsx.account.saved")}</p>}
           {showForm && (
             <form onSubmit={submit} className="space-y-3">
-              {!a?.configured && <p className="text-xs text-[#E54666] font-bold">{t("payoutsx.account.missing")}</p>}
+              {!a?.configured && <p className="text-xs text-[#A3243F] font-bold">{t("payoutsx.account.missing")}</p>}
               <Input label={t("payoutsx.account.holder")} value={holder} onChange={(e) => setHolder(e.target.value)} maxLength={100} required />
               <Input
                 label={intl ? t("payoutsx.account.number") : t("payoutsx.account.iban")}

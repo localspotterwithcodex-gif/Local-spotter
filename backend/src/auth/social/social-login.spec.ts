@@ -108,8 +108,8 @@ describe('SocialTokenVerifier', () => {
     await expect(v.verify('google', 'x'.repeat(20))).rejects.toBeInstanceOf(UnauthorizedException);
   });
 
-  it('rejects any provider other than Google', async () => {
+  it('rejects providers other than Google and Facebook', async () => {
     const v = new SocialTokenVerifier(cfg({ GOOGLE_CLIENT_ID: 'cid' }));
-    await expect(v.verify('facebook' as never, 'x'.repeat(20))).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(v.verify('twitter' as never, 'x'.repeat(20))).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

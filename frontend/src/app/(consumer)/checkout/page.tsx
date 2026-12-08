@@ -41,7 +41,7 @@ export default function CheckoutPage() {
   const { t, locale } = useLocale();
   const f = useFormat();
   const errMsg = useErrorMessage();
-  const { items, groups, subtotal, isLoading: cartLoading, error: cartError, reload: reloadCart, isAnonymous, mergeFailed } = useCart();
+  const { items, groups, subtotal, serviceFee, isLoading: cartLoading, error: cartError, reload: reloadCart, isAnonymous, mergeFailed } = useCart();
   const { user } = useAuth();
   // Guests have no saved profile or addresses; only signed-in members load them.
   const isMember = !isAnonymous && user?.isGuest !== true;
@@ -81,7 +81,7 @@ export default function CheckoutPage() {
     return m ? feeOf(g.fulfilmentOptions, m) : 0;
   });
   const deliveryTotal = fees.reduce((a, b) => a + b, 0);
-  const total = subtotal + deliveryTotal;
+  const total = subtotal + deliveryTotal + serviceFee;
   const needsAddress = groups.some((g) => {
     const m = methodFor(g);
     return m !== undefined && m !== "PICKUP";
@@ -185,12 +185,12 @@ export default function CheckoutPage() {
 
   return (
     <ConsumerLayout>
-      <div className="max-w-xl mx-auto space-y-6">
-        <div className="text-center space-y-1">
-          <div className="w-12 h-12 rounded-full bg-[#FAE2F0] text-ls-accent-text flex items-center justify-center font-bold text-xl font-rubik mx-auto mb-2">
+      <div className="max-w-xl md:max-w-none mx-auto space-y-6">
+        <div className="text-center md:text-left space-y-1">
+          <div className="w-12 h-12 rounded-full bg-ls-pink-light text-ls-accent-text flex items-center justify-center font-bold text-xl font-rubik mx-auto md:mx-0 mb-2">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111]">{t("checkout.title")}</h1>
+          <h1 className="text-2xl md:text-[34px] md:leading-tight font-medium font-rubik text-ls-navy">{t("checkout.title")}</h1>
           <p className="text-xs text-ls-muted">{t("checkout.subtitle")}</p>
         </div>
 
@@ -200,14 +200,15 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        <form onSubmit={handleOrderSubmit} className="space-y-6">
+        <form onSubmit={handleOrderSubmit} className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
+          <div className="space-y-6 min-w-0">
           {/* Fulfilment per store */}
           {groups.map((g) => {
             const available = enabledMethods(g.fulfilmentOptions);
             const current = methodFor(g);
             return (
               <div key={g.business.id} className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
-                <h3 className="text-sm font-bold font-rubik text-[#111111] flex items-center gap-2">
+                <h3 className="text-sm font-bold font-rubik text-ls-navy flex items-center gap-2">
                   <Store className="w-4 h-4 text-ls-accent-text" /> {g.business.name}
                   <span className="ml-auto text-xs font-bold text-[#555555]">{f.currency(g.subtotal)}</span>
                 </h3>
@@ -235,17 +236,17 @@ export default function CheckoutPage() {
                           disabled={isProcessing || !!checkoutId}
                           onClick={() => setPicked((prev) => ({ ...prev, [g.business.id]: m }))}
                           className={`w-full text-left p-3.5 rounded-2xl border-2 transition-all flex items-center justify-between gap-3 ${
-                            current === m ? "border-[#FA1EFF] bg-[#FAE2F0]/30" : "border-[#EAEAEA]"
+                            current === m ? "border-ls-pink bg-ls-pink-light/30" : "border-[#EAEAEA]"
                           }`}
                         >
                           <span className="flex items-center gap-2 min-w-0">
                             {m === "PICKUP" ? <PackageCheck className="w-4 h-4 text-[#54D1CA]" /> : <Truck className="w-4 h-4 text-[#54D1CA]" />}
                             <span className="min-w-0">
-                              <span className="text-xs font-bold text-[#111111] block">{t(`checkout.fulfilment.${m}` as never)}</span>
+                              <span className="text-xs font-bold text-ls-navy block">{t(`checkout.fulfilment.${m}` as never)}</span>
                               {hint && <span className="text-[11px] text-ls-muted block">{hint}</span>}
                             </span>
                           </span>
-                          <span className="text-xs font-bold text-[#111111] shrink-0">
+                          <span className="text-xs font-bold text-ls-navy shrink-0">
                             {fee === 0 ? t("checkout.fulfilment.free") : f.currency(fee)}
                           </span>
                         </button>
@@ -260,7 +261,7 @@ export default function CheckoutPage() {
           {/* Bezorgadres Form */}
           {needsAddress && (
           <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-4">
-            <h3 className="text-sm font-bold font-rubik text-[#111111] flex items-center gap-2">
+            <h3 className="text-sm font-bold font-rubik text-ls-navy flex items-center gap-2">
               <MapPin className="w-4 h-4 text-[#54D1CA]" /> {t("checkout.deliveryAddress")}
             </h3>
 
@@ -307,29 +308,36 @@ export default function CheckoutPage() {
 
           {/* Betaling */}
           <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-2">
-            <h3 className="text-sm font-bold font-rubik text-[#111111]">{t("checkout.paymentMethod")}</h3>
+            <h3 className="text-sm font-bold font-rubik text-ls-navy">{t("checkout.paymentMethod")}</h3>
             <p className="text-[11px] text-ls-muted">{t("checkout.payNotice")}</p>
           </div>
 
-          {/* Totaal & Submit */}
-          <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
+          </div>
+
+          {/* Totaal & Submit: sticky summary on desktop */}
+          <div className="md:sticky md:top-32 bg-white p-5 md:p-6 rounded-[20px] border border-ls-line space-y-3">
+            <h2 className="font-rubik font-medium text-xl text-ls-navy">{t("site.cart.summary")}</h2>
             {groups.length > 0 && (
               <p className="text-xs text-[#555555]">
                 {t("checkout.orderFrom")}{" "}
-                <span className="font-bold text-[#111111]">{groups.map((g) => g.business.name).join(", ")}</span>
+                <span className="font-bold text-ls-navy">{groups.map((g) => g.business.name).join(", ")}</span>
               </p>
             )}
             <div className="flex justify-between text-xs text-[#555555]">
               <span>{t("cart.subtotal")}</span>
-              <span className="font-bold text-[#111111]">{f.currency(subtotal)}</span>
+              <span className="font-bold text-ls-navy">{f.currency(subtotal)}</span>
             </div>
             <div className="flex justify-between text-xs text-[#555555]">
               <span>{t("cart.delivery")}</span>
-              <span className="font-bold text-[#111111]">{f.currency(deliveryTotal)}</span>
+              <span className="font-bold text-ls-navy">{f.currency(deliveryTotal)}</span>
             </div>
-            <div className="flex justify-between text-base font-extrabold text-[#111111]">
+            <div className="flex justify-between text-xs text-[#555555]">
+              <span title={t("cart.serviceFeeNote")}>{t("cart.serviceFee")}</span>
+              <span className="font-bold text-ls-navy">{f.currency(serviceFee)}</span>
+            </div>
+            <div className="flex justify-between text-base font-extrabold text-ls-navy">
               <span>{t("checkout.totalDue")}</span>
-              <span className="text-ls-accent-text">{f.currency(total)}</span>
+              <span>{f.currency(total)}</span>
             </div>
 
             {submitError && (

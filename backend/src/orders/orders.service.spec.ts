@@ -148,7 +148,7 @@ describe('OrdersService', () => {
       const [first, second] = prisma.order.create.mock.calls.map((c: any) => c[0].data);
       expect(first).toMatchObject({ businessId: 's1', customerOrderId: 'co-1', subtotalAmount: 155, deliveryFee: 4.95, totalAmount: 159.95, fulfilmentMethod: 'SHIPPING', deliveryCity: 'Amsterdam' });
       expect(second).toMatchObject({ businessId: 's2', subtotalAmount: 10, deliveryFee: 0, totalAmount: 10, fulfilmentMethod: 'PICKUP', deliveryStreet: null, deliveryCity: null });
-      expect(prisma.customerOrder.update).toHaveBeenCalledWith({ where: { id: 'co-1' }, data: { totalAmount: 169.95 } });
+      expect(prisma.customerOrder.update).toHaveBeenCalledWith({ where: { id: 'co-1' }, data: { serviceFee: 1, totalAmount: 170.95 } }); // shops 169.95 + the €1 service fee, charged once
       expect(prisma.cartItem.deleteMany).toHaveBeenCalledWith({ where: { cartId: 'cart-1' } });
       // Stock is reserved per item; notifications to the stores wait for the payment.
       expect(prisma.$executeRaw).toHaveBeenCalledTimes(3);

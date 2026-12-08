@@ -32,7 +32,7 @@ function AcceptInvite() {
   return (
     <RoleLayout>
       <div className="max-w-[420px] mx-auto bg-white rounded-3xl border border-[#EAEAEA] p-6 space-y-4 text-center">
-        <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("staff.acceptTitle")}</h1>
+        <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("staff.acceptTitle")}</h1>
         <p className="text-xs text-[#555555]">{t("staff.acceptDesc")}</p>
         {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
         <Button variant="primary" size="lg" fullWidth onClick={accept} isLoading={busy} disabled={!token}>

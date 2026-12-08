@@ -85,14 +85,14 @@ export default function AddressesPage() {
   return (
     <ConsumerLayout>
       <div className="max-w-md mx-auto space-y-6">
-        <Link href="/account" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/account" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("account.back")}
         </Link>
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("account.deliveryAddress")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("account.deliveryAddress")}</h1>
             {!form && data && (
               <Button size="sm" variant="primary" className="gap-1.5" onClick={() => setForm({ ...EMPTY_FORM, isDefault: data.length === 0 })}>
                 <Plus className="w-4 h-4" /> {t("account.addr.add")}
@@ -108,7 +108,7 @@ export default function AddressesPage() {
 
           {form && (
             <form onSubmit={handleSubmit} className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-md space-y-4">
-              <h2 className="text-base font-bold font-rubik text-[#111111]">{form.id ? t("account.addr.edit") : t("account.addr.new")}</h2>
+              <h2 className="text-base font-bold font-rubik text-ls-navy">{form.id ? t("account.addr.edit") : t("account.addr.new")}</h2>
               <Input label={t("account.addr.label")} placeholder={t("account.addr.labelPh")} value={form.label} onChange={(e) => set({ label: e.target.value })} required maxLength={40} />
               <Input label={t("account.fullName")} value={form.fullName} onChange={(e) => set({ fullName: e.target.value })} required minLength={2} maxLength={100} />
               <Input label={t("checkout.phone")} value={form.phone} onChange={(e) => set({ phone: e.target.value })} inputMode="tel" />
@@ -117,8 +117,8 @@ export default function AddressesPage() {
                 <Input label={t("checkout.postalCode")} value={form.postalCode} onChange={(e) => set({ postalCode: e.target.value })} maxLength={12} />
                 <Input label={t("checkout.city")} value={form.city} onChange={(e) => set({ city: e.target.value })} required />
               </div>
-              <label className="flex items-center gap-2 text-sm font-medium text-[#111111]">
-                <input type="checkbox" checked={form.isDefault} onChange={(e) => set({ isDefault: e.target.checked })} className="accent-[#FA1EFF]" />
+              <label className="flex items-center gap-2 text-sm font-medium text-ls-navy">
+                <input type="checkbox" checked={form.isDefault} onChange={(e) => set({ isDefault: e.target.checked })} className="accent-ls-navy" />
                 {t("account.addr.makeDefault")}
               </label>
               <div className="flex gap-3">
@@ -143,11 +143,11 @@ export default function AddressesPage() {
               {data.map((a) => (
                 <li key={a.id} className="bg-white p-4 rounded-2xl border border-[#EAEAEA] shadow-2xs flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-ls-accent-text mt-0.5 shrink-0" />
-                  <div className="flex-1 min-w-0 text-sm text-[#111111]">
+                  <div className="flex-1 min-w-0 text-sm text-ls-navy">
                     <div className="flex items-center gap-2">
                       <span className="font-bold">{a.label}</span>
                       {a.isDefault && (
-                        <span className="text-[10px] font-bold bg-[#FAE2F0] text-ls-accent-text rounded-full px-2 py-0.5">{t("account.addr.default")}</span>
+                        <span className="text-[10px] font-bold bg-ls-pink-light text-ls-accent-text rounded-full px-2 py-0.5">{t("account.addr.default")}</span>
                       )}
                     </div>
                     <p>{a.fullName}</p>
@@ -161,7 +161,7 @@ export default function AddressesPage() {
                     )}
                   </div>
                   <div className="flex gap-1">
-                    <button type="button" aria-label={t("account.addr.editAria", { label: a.label })} className="p-2 text-ls-muted hover:text-[#111111]" onClick={() => openEdit(a)}>
+                    <button type="button" aria-label={t("account.addr.editAria", { label: a.label })} className="p-2 text-ls-muted hover:text-ls-navy" onClick={() => openEdit(a)}>
                       <Pencil className="w-4 h-4" />
                     </button>
                     <button

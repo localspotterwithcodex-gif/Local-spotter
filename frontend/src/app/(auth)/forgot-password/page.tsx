@@ -56,21 +56,21 @@ export default function ForgotPasswordPage() {
   return (
     <AuthShell>
       <div className="space-y-6">
-        <Link href="/login" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/login" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("authx.forgot.backToLogin")}
         </Link>
 
         <div className="text-center space-y-1">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("authx.forgot.title")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("authx.forgot.title")}</h1>
           <p className="text-xs text-ls-muted">{t("authx.forgot.subtitle")}</p>
         </div>
 
-        {error && <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl text-center">{error}</div>}
+        {error && <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl text-center">{error}</div>}
 
         {submitted ? (
           <div className="space-y-4">
-            <div className="p-4 bg-[#CBF5D5] text-[#3B9B52] rounded-2xl text-center space-y-2">
+            <div className="p-4 bg-[#CBF5D5] text-[#1F6633] rounded-2xl text-center space-y-2">
               <CheckCircle className="w-8 h-8 mx-auto" />
               <h3 className="text-sm font-bold">{t("authx.reset.codeTitle")}</h3>
               <p className="text-xs">{t("authx.reset.codePrompt")}</p>

@@ -137,7 +137,7 @@ export function SmartSearchInput({ value, onChange, placeholder, onImageKeywords
               aria-pressed={listening}
               aria-label={listening ? t("manage.vsearch.micStop") : t("manage.vsearch.micStart")}
               title={listening ? t("manage.vsearch.listening") : t("manage.vsearch.micStart")}
-              className={`${iconBtn} ${listening ? "bg-[#FA1EFF] !text-white animate-pulse" : ""}`}
+              className={`${iconBtn} ${listening ? "bg-ls-pink !text-ls-navy animate-pulse" : ""}`}
             >
               <Mic className="w-4 h-4" />
             </button>
@@ -160,7 +160,7 @@ export function SmartSearchInput({ value, onChange, placeholder, onImageKeywords
         </div>
       </div>
       {listening && <p role="status" className={`${floating} text-ls-accent-text`}>{t("manage.vsearch.listening")}</p>}
-      {message && <p role="alert" className={`${floating} text-[#E54666]`}>{message}</p>}
+      {message && <p role="alert" className={`${floating} text-[#A3243F]`}>{message}</p>}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { OwnerSidebar } from "@/components/navigation/OwnerSidebar";
 
 export const OwnerLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F9F9F9]">
+    <div className="min-h-screen flex flex-col bg-ls-bg">
       <div className="md:hidden">
         <AppHeader />
       </div>

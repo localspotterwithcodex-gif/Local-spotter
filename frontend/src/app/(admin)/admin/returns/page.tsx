@@ -20,7 +20,7 @@ export default function AdminReturnsPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.returnsOverview")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.returnsOverview")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.returns.subtitle")}</p>
         </div>
         {error ? (
@@ -32,7 +32,7 @@ export default function AdminReturnsPage() {
         ) : (
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+              <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                 <tr>
                   <th className="p-3">{t("adminx.returns.colReturn")}</th>
                   <th className="p-3">{t("adminx.payouts.colShop")}</th>
@@ -42,10 +42,10 @@ export default function AdminReturnsPage() {
                   <th className="p-3">{t("common.date")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F9F9F9]">
+              <tbody className="divide-y divide-ls-line">
                 {data.map((r) => (
                   <tr key={r.id}>
-                    <td className="p-3 font-bold text-[#111111]">
+                    <td className="p-3 font-bold text-ls-navy">
                       {r.returnNumber}
                       <span className="block text-[11px] font-normal text-ls-muted">{r.orderNumber}</span>
                     </td>
@@ -54,7 +54,7 @@ export default function AdminReturnsPage() {
                     <td className="p-3"><ReturnStatusBadge status={r.status} /></td>
                     <td className="p-3">
                       {r.refundAmountCents !== null ? f.currency(r.refundAmountCents / 100) : "-"}
-                      {r.refundStatus === "FAILED" && <span className="block text-[11px] text-[#E54666] font-bold">{t("adminx.returns.refundFailed")}</span>}
+                      {r.refundStatus === "FAILED" && <span className="block text-[11px] text-[#A3243F] font-bold">{t("adminx.returns.refundFailed")}</span>}
                     </td>
                     <td className="p-3 text-ls-muted">{f.date(r.requestedAt)}</td>
                   </tr>

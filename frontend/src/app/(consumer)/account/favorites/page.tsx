@@ -23,13 +23,13 @@ export default function FavoritesPage() {
   return (
     <ConsumerLayout>
       <div className="max-w-3xl mx-auto space-y-6">
-        <Link href="/account" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/account" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("account.back")}
         </Link>
 
         <div>
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("favorites.title")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("favorites.title")}</h1>
           <p className="text-xs text-ls-muted">{t("favorites.subtitle")}</p>
         </div>
 
@@ -43,7 +43,7 @@ export default function FavoritesPage() {
           <div className="space-y-8">
             {products.length > 0 && (
               <section aria-labelledby="fav-products" className="space-y-3">
-                <h2 id="fav-products" className="text-sm font-bold text-[#111111]">{t("favorites.products")}</h2>
+                <h2 id="fav-products" className="text-sm font-bold text-ls-navy">{t("favorites.products")}</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {products.map((p) => (
                     <div key={p.id} className="space-y-2">
@@ -63,7 +63,7 @@ export default function FavoritesPage() {
             )}
             {businesses.length > 0 && (
               <section aria-labelledby="fav-shops" className="space-y-3">
-                <h2 id="fav-shops" className="text-sm font-bold text-[#111111]">{t("favorites.stores")}</h2>
+                <h2 id="fav-shops" className="text-sm font-bold text-ls-navy">{t("favorites.stores")}</h2>
                 <div className="grid grid-cols-1 gap-4">
                   {businesses.map((b) => (
                     <div key={b.id} className="space-y-2">

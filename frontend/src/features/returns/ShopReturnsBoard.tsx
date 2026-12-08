@@ -48,16 +48,16 @@ export function ShopReturnsBoard({ businessId }: { businessId: string }) {
   return (
     <div className="space-y-4">
       {error && (
-        <div role="alert" className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+        <div role="alert" className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           {error}
         </div>
       )}
       {rows.map((r) => (
         <div key={r.id} className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
-          <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#F9F9F9]">
+          <div className="flex items-start justify-between gap-3 pb-3 border-b border-ls-line">
             <div>
-              <p className="text-sm font-bold text-[#111111]">{r.returnNumber}</p>
+              <p className="text-sm font-bold text-ls-navy">{r.returnNumber}</p>
               <p className="text-xs text-ls-muted">
                 {f.date(r.requestedAt)} · {t("returns.shop.order", { number: r.orderNumber })} · {r.customerName}
               </p>
@@ -68,21 +68,21 @@ export function ShopReturnsBoard({ businessId }: { businessId: string }) {
           <ul className="space-y-1 text-xs">
             {r.items.map((i) => (
               <li key={i.orderItemId} className="flex justify-between">
-                <span className="text-[#111111]">
+                <span className="text-ls-navy">
                   {i.quantity}x {i.name} {i.variant ? `(${i.variant})` : ""}
                 </span>
                 <span className="font-bold">{f.currency((i.unitPriceCents * i.quantity) / 100)}</span>
               </li>
             ))}
           </ul>
-          <p className="p-3 bg-[#F9F9F9] rounded-2xl text-xs text-[#555555]">
-            <span className="font-bold text-[#111111]">{t("returns.shop.reason")} </span>
+          <p className="p-3 bg-ls-bg rounded-2xl text-xs text-[#555555]">
+            <span className="font-bold text-ls-navy">{t("returns.shop.reason")} </span>
             {r.reason}
           </p>
           {r.merchantNote && <p className="text-xs text-[#555555]">{r.merchantNote}</p>}
 
           {r.status === "REFUNDED" && r.refundAmountCents !== null && (
-            <p className="text-xs font-bold text-[#3B9B52]">{t("returns.refundedAmount", { amount: f.currency(r.refundAmountCents / 100) })}</p>
+            <p className="text-xs font-bold text-[#1F6633]">{t("returns.refundedAmount", { amount: f.currency(r.refundAmountCents / 100) })}</p>
           )}
 
           {r.status === "REQUESTED" &&
@@ -97,7 +97,7 @@ export function ShopReturnsBoard({ businessId }: { businessId: string }) {
                   onChange={(e) => setNote(e.target.value)}
                   rows={2}
                   maxLength={500}
-                  className="w-full rounded-lg bg-[#EAEAEA] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+                  className="w-full rounded-lg bg-[#EAEAEA] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-ls-pink"
                 />
                 <div className="flex justify-end gap-2">
                   <Button variant="outline" size="sm" disabled={busyId !== null} onClick={() => setRejecting(null)}>
@@ -127,12 +127,12 @@ export function ShopReturnsBoard({ businessId }: { businessId: string }) {
 
           {r.status === "APPROVED" && (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-xs font-bold text-[#111111] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs font-bold text-ls-navy cursor-pointer">
                 <input
                   type="checkbox"
                   checked={restock[r.id] ?? true}
                   onChange={(e) => setRestock((s) => ({ ...s, [r.id]: e.target.checked }))}
-                  className="w-4 h-4 accent-[#FA1EFF]"
+                  className="w-4 h-4 accent-ls-navy"
                 />
                 {t("returns.shop.restock")}
               </label>

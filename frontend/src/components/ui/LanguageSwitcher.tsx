@@ -16,7 +16,7 @@ export const LanguageSwitcher: React.FC<{ className?: string }> = ({ className }
       <button
         type="button"
         onClick={() => setLocale("en")}
-        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+        className={`relative px-2.5 py-1 rounded-full text-[11px] font-bold transition-all after:absolute after:inset-x-0 after:-inset-y-2 ${
           locale === "en" ? "bg-[#0A182E] text-white" : "text-[#0A182E]/70 hover:text-[#0A182E]"
         }`}
         aria-pressed={locale === "en"}
@@ -26,7 +26,7 @@ export const LanguageSwitcher: React.FC<{ className?: string }> = ({ className }
       <button
         type="button"
         onClick={() => setLocale("nl")}
-        className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
+        className={`relative px-2.5 py-1 rounded-full text-[11px] font-bold transition-all after:absolute after:inset-x-0 after:-inset-y-2 ${
           locale === "nl" ? "bg-[#0A182E] text-white" : "text-[#0A182E]/70 hover:text-[#0A182E]"
         }`}
         aria-pressed={locale === "nl"}

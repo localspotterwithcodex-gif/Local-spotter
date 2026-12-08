@@ -27,12 +27,12 @@ export default function OwnerPayoutsPage() {
 
   const header = (
     <>
-      <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+      <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
         <ArrowLeft className="w-4 h-4" />
         {t("ownerx.backToDashboard")}
       </Link>
       <div>
-        <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("ownerx.payouts.title")}</h1>
+        <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("ownerx.payouts.title")}</h1>
         <p className="text-xs text-ls-muted">{t("ownerx.payouts.subtitle")}</p>
       </div>
     </>
@@ -66,10 +66,10 @@ export default function OwnerPayoutsPage() {
 
   return wrap(
     <>
-      <div className="bg-[#FAE2F0] rounded-3xl p-6">
-        <p className="text-xs font-bold text-[#790166]">{t("manage.payouts.available")}</p>
-        <p className="text-3xl font-extrabold font-rubik text-[#111111]">{eur(b.availableCents)}</p>
-        {b.nextReleaseAt && <p className="text-[11px] text-[#790166] mt-1">{t("payoutsx.nextRelease", { date: f.date(b.nextReleaseAt) })}</p>}
+      <div className="bg-ls-pink-light rounded-3xl p-6">
+        <p className="text-xs font-bold text-ls-pink-text">{t("manage.payouts.available")}</p>
+        <p className="text-3xl font-extrabold font-rubik text-ls-navy">{eur(b.availableCents)}</p>
+        {b.nextReleaseAt && <p className="text-[11px] text-ls-pink-text mt-1">{t("payoutsx.nextRelease", { date: f.date(b.nextReleaseAt) })}</p>}
       </div>
 
       {businessId && <PayoutAccountCard businessId={businessId} />}
@@ -78,14 +78,14 @@ export default function OwnerPayoutsPage() {
         {stats.map(([label, cents]) => (
           <div key={label} className="bg-white rounded-2xl border border-[#EAEAEA] p-4">
             <p className="text-[11px] text-ls-muted font-bold">{label}</p>
-            <p className="text-base font-bold text-[#111111]">{eur(cents)}</p>
+            <p className="text-base font-bold text-ls-navy">{eur(cents)}</p>
           </div>
         ))}
       </div>
       <p className="text-[11px] text-ls-muted">{t("manage.payouts.note")}</p>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-bold font-rubik text-[#111111]">{t("manage.payouts.entriesTitle")}</h2>
+        <h2 className="text-sm font-bold font-rubik text-ls-navy">{t("manage.payouts.entriesTitle")}</h2>
         {b.recentEntries.length === 0 ? (
           <p className="text-xs text-ls-muted">{t("manage.payouts.entriesEmpty")}</p>
         ) : (
@@ -93,13 +93,13 @@ export default function OwnerPayoutsPage() {
             {b.recentEntries.map((e) => (
               <li key={e.id} className="flex items-center justify-between gap-3 p-3 text-xs">
                 <div className="min-w-0">
-                  <p className="font-bold text-[#111111] truncate">
+                  <p className="font-bold text-ls-navy truncate">
                     {t(ENTRY_TYPES.includes(e.type) ? (`payoutsx.type.${e.type}` as "payoutsx.type.SALE") : "manage.payouts.type.other")}
                     {e.orderNumber ? ` · ${e.orderNumber}` : e.workshopTitle ? ` · ${e.workshopTitle}` : ""}
                   </p>
                   <p className="text-ls-muted">{f.dateTime(e.createdAt)}</p>
                 </div>
-                <span className={`font-bold shrink-0 ${e.amountCents < 0 ? "text-[#E54666]" : "text-[#3B9B52]"}`}>{eur(e.amountCents)}</span>
+                <span className={`font-bold shrink-0 ${e.amountCents < 0 ? "text-[#A3243F]" : "text-[#1F6633]"}`}>{eur(e.amountCents)}</span>
               </li>
             ))}
           </ul>
@@ -107,7 +107,7 @@ export default function OwnerPayoutsPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-sm font-bold font-rubik text-[#111111]">{t("manage.payouts.historyTitle")}</h2>
+        <h2 className="text-sm font-bold font-rubik text-ls-navy">{t("manage.payouts.historyTitle")}</h2>
         {b.payouts.length === 0 ? (
           <p className="text-xs text-ls-muted">{t("manage.payouts.historyEmpty")}</p>
         ) : (
@@ -115,10 +115,10 @@ export default function OwnerPayoutsPage() {
             {b.payouts.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 p-3 text-xs">
                 <div>
-                  <p className="font-bold text-[#111111]">{eur(p.amountCents)}</p>
+                  <p className="font-bold text-ls-navy">{eur(p.amountCents)}</p>
                   <p className="text-ls-muted">{f.date(p.paidAt ?? p.requestedAt)}</p>
                 </div>
-                <span className="font-bold text-[#790166]">
+                <span className="font-bold text-ls-pink-text">
                   {p.periodKey ? `${p.periodKey} · ` : ""}
                   {PAYOUT_STATUSES.includes(p.status) ? t(`manage.payouts.status.${p.status}` as "manage.payouts.status.PAID") : p.status}
                 </span>

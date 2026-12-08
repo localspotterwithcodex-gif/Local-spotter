@@ -16,6 +16,7 @@ import { useFormat } from "@/i18n/useFormat";
 import { usePageView } from "@/lib/hooks/usePageView";
 import { useApiResource } from "@/lib/hooks/useApiResource";
 import { useAuth } from "@/features/auth/AuthContext";
+import { pastelFor } from "@/lib/utils";
 
 export default function WorkshopDetailPage({ params }: { params: Promise<{ workshopId: string }> }) {
   const { workshopId } = use(params);
@@ -111,26 +112,27 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
 
   return (
     <ConsumerLayout>
-      <div className="space-y-6 max-w-4xl mx-auto">
-        <Link href="/workshops" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+      <div className="space-y-5">
+        <Link href="/workshops" className="flex w-fit ml-auto items-center py-2 gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("workshops.detail.back")}
         </Link>
 
-        <div className="bg-white rounded-3xl overflow-hidden border border-[#EAEAEA] shadow-2xs">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_380px] gap-6 md:gap-8 items-start">
+        <div className="bg-white rounded-[20px] overflow-hidden border border-ls-line">
           {/* Workshop Image */}
-          <div className="relative h-64 md:h-80 w-full bg-[#790166]/10">
+          <div className={`relative h-64 md:h-96 w-full ${pastelFor(workshop.id)}`}>
             {workshop.imageUrl ? (
               <Image src={workshop.imageUrl} alt={workshop.title} fill className="object-cover" />
             ) : null}
-            <div className="absolute top-4 left-4 bg-[#790166] text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-md">
+            <div className="absolute top-4 left-4 bg-ls-navy text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-md">
               {workshop.businessName}
             </div>
           </div>
 
           <div className="p-6 md:p-8 space-y-6">
             <div>
-              <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111]">{workshop.title}</h1>
+              <h1 className="text-xl md:text-2xl font-bold font-rubik text-ls-navy">{workshop.title}</h1>
               {liveViews !== null && (
                 <p className="inline-flex items-center gap-1 text-[11px] text-ls-muted mt-1">
                   <Eye className="w-3.5 h-3.5" /> {t("shops.detail.viewsN", { n: liveViews })}
@@ -142,46 +144,46 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
             </div>
 
             {/* Info Badges */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA]">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4 bg-ls-bg rounded-2xl border border-[#EAEAEA]">
               <div>
                 <span className="text-[11px] text-ls-muted block">{t("workshops.detail.date")}</span>
-                <span className="text-xs font-bold text-[#111111] flex items-center gap-1 mt-0.5">
+                <span className="text-xs font-bold text-ls-navy flex items-center gap-1 mt-0.5">
                   <CalendarIcon className="w-3.5 h-3.5 text-ls-accent-text" />
                   {f.date(shown?.date ?? workshop.date)}
                 </span>
               </div>
               <div>
                 <span className="text-[11px] text-ls-muted block">{t("workshops.detail.time")}</span>
-                <span className="text-xs font-bold text-[#111111] flex items-center gap-1 mt-0.5">
-                  <Clock className="w-3.5 h-3.5 text-[#121F3E]" />
+                <span className="text-xs font-bold text-ls-navy flex items-center gap-1 mt-0.5">
+                  <Clock className="w-3.5 h-3.5 text-ls-navy" />
                   {shown?.startTime ?? workshop.startTime} - {shown?.finishTime ?? workshop.finishTime}
                 </span>
               </div>
               <div>
                 <span className="text-[11px] text-ls-muted block">{t("workshops.detail.location")}</span>
-                <span className="text-xs font-bold text-[#111111] flex items-center gap-1 mt-0.5 truncate">
+                <span className="text-xs font-bold text-ls-navy flex items-center gap-1 mt-0.5 truncate">
                   <MapPin className="w-3.5 h-3.5 text-[#54D1CA]" />
                   {workshop.location}
                 </span>
               </div>
               <div>
                 <span className="text-[11px] text-ls-muted block">{t("workshops.detail.spots")}</span>
-                <span className="text-xs font-bold text-[#111111] flex items-center gap-1 mt-0.5">
-                  <Users className="w-3.5 h-3.5 text-[#790166]" />
+                <span className="text-xs font-bold text-ls-navy flex items-center gap-1 mt-0.5">
+                  <Users className="w-3.5 h-3.5 text-ls-pink-text" />
                   {t("workshops.detail.spotsLeft", { n: spotsLeft })}
                 </span>
               </div>
             </div>
 
             {/* Description */}
-            <div className="space-y-2 border-t border-[#F9F9F9] pt-4">
-              <h3 className="text-sm font-bold text-[#111111]">{t("workshops.detail.about")}</h3>
+            <div className="space-y-2 border-t border-ls-line pt-4">
+              <h3 className="text-sm font-bold text-ls-navy">{t("workshops.detail.about")}</h3>
               <p className="text-xs text-[#555555] leading-relaxed">{workshop.description}</p>
             </div>
 
             {sessions.length > 1 && (
-              <fieldset className="space-y-2 border-t border-[#F9F9F9] pt-4">
-                <legend className="text-sm font-bold text-[#111111] mb-2">{t("workshops.detail.session")}</legend>
+              <fieldset className="space-y-2 border-t border-ls-line pt-4">
+                <legend className="text-sm font-bold text-ls-navy mb-2">{t("workshops.detail.session")}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {sessions.map((s) => {
                     const full = s.remaining <= 0;
@@ -189,13 +191,13 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
                       <label
                         key={s.id}
                         className={`flex items-center gap-3 rounded-2xl border p-3 text-xs cursor-pointer ${
-                          selected?.id === s.id ? "border-[#FA1EFF] bg-[#FAE2F0]/40" : "border-[#EAEAEA] bg-white"
+                          selected?.id === s.id ? "border-ls-pink bg-ls-pink-light/40" : "border-[#EAEAEA] bg-white"
                         } ${full ? "opacity-50 cursor-not-allowed" : ""}`}
                       >
                         <input
                           type="radio"
                           name="session"
-                          className="accent-[#FA1EFF]"
+                          className="accent-ls-navy"
                           disabled={full}
                           checked={selected?.id === s.id}
                           onChange={() => {
@@ -203,7 +205,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
                             setTicketQuantity(1);
                           }}
                         />
-                        <span className="font-bold text-[#111111]">
+                        <span className="font-bold text-ls-navy">
                           {f.date(s.date)} · {s.startTime}–{s.finishTime}
                         </span>
                         <span className="ml-auto text-[#555555]">
@@ -216,8 +218,8 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
               </fieldset>
             )}
 
-            <p className="flex items-start gap-2 text-[11px] text-[#555555] bg-[#F9F9F9] rounded-xl p-3">
-              <Info className="w-4 h-4 shrink-0 text-[#790166]" />
+            <p className="flex items-start gap-2 text-[11px] text-[#555555] bg-ls-bg rounded-xl p-3">
+              <Info className="w-4 h-4 shrink-0 text-ls-pink-text" />
               <span>
                 {workshop.refundPercentage > 0
                   ? t("workshops.detail.policy", { h: workshop.cancellationDeadlineHours, p: workshop.refundPercentage })
@@ -226,23 +228,26 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
               </span>
             </p>
 
-            {/* Ticket Booking Box */}
-            <div className="bg-[#FAE2F0]/40 p-5 rounded-2xl border border-[#FAE2F0] space-y-4">
+          </div>
+        </div>
+
+            {/* Ticket booking box: sticky on the right, like a booking card. */}
+            <aside className="md:sticky md:top-32 bg-white p-5 md:p-6 rounded-[20px] border border-ls-line space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-xs text-ls-muted block">{t("workshops.detail.pricePerTicket")}</span>
-                  <span className="text-xl font-extrabold text-[#111111] font-manrope">
+                  <span className="text-xl font-extrabold text-ls-navy font-manrope">
                     {workshop.price > 0 ? f.currency(workshop.price) : t("cards.free")}
                   </span>
                 </div>
 
                 {!isSoldOut && (
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#111111]">{t("workshops.detail.quantity")}</span>
+                    <span className="text-xs font-bold text-ls-navy">{t("workshops.detail.quantity")}</span>
                     <select
                       value={ticketQuantity}
                       onChange={(e) => setTicketQuantity(Number(e.target.value))}
-                      className="h-10 bg-white border border-[#EAEAEA] rounded-xl text-xs font-bold px-3 focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+                      className="h-10 bg-white border border-[#EAEAEA] rounded-xl text-xs font-bold px-3 focus:outline-none focus:ring-2 focus:ring-ls-pink"
                     >
                       {Array.from({ length: Math.min(5, spotsLeft) }).map((_, i) => (
                         <option key={i + 1} value={i + 1}>
@@ -255,8 +260,8 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
               </div>
 
               {workshop.minAge ? (
-                <label className="flex items-start gap-2 text-xs text-[#111111]">
-                  <input type="checkbox" className="mt-0.5 accent-[#FA1EFF]" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} />
+                <label className="flex items-start gap-2 text-xs text-ls-navy">
+                  <input type="checkbox" className="mt-0.5 accent-ls-navy" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} />
                   {t("workshops.detail.confirmMinAge", { n: workshop.minAge })}
                 </label>
               ) : null}
@@ -285,8 +290,7 @@ export default function WorkshopDetailPage({ params }: { params: Promise<{ works
                   t("workshops.detail.reserve")
                 )}
               </Button>
-            </div>
-          </div>
+            </aside>
         </div>
       </div>
     </ConsumerLayout>

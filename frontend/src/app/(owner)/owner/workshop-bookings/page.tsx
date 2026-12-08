@@ -16,9 +16,9 @@ import { useFormat } from "@/i18n/useFormat";
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const STATUS_BADGE = {
-  CONFIRMED: { className: "bg-[#CBF5D5] text-[#3B9B52]", Icon: CheckCircle2 },
-  PENDING: { className: "bg-[#FAE2F0] text-[#790166]", Icon: Clock },
-  CANCELLED: { className: "bg-[#F2D9DE] text-[#E54666]", Icon: XCircle },
+  CONFIRMED: { className: "bg-[#CBF5D5] text-[#1F6633]", Icon: CheckCircle2 },
+  PENDING: { className: "bg-ls-pink-light text-ls-pink-text", Icon: Clock },
+  CANCELLED: { className: "bg-[#F2D9DE] text-[#A3243F]", Icon: XCircle },
 } as const;
 
 export default function OwnerWorkshopBookingsPage() {
@@ -48,27 +48,27 @@ export default function OwnerWorkshopBookingsPage() {
   return (
     <OwnerLayout>
       <div className="space-y-6 max-w-5xl mx-auto">
-        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("ownerx.backToDashboard")}
         </Link>
 
         <div>
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("ownerx.bookings.title")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("ownerx.bookings.title")}</h1>
           <p className="text-xs text-ls-muted">{t("ownerx.bookings.subtitle")}</p>
         </div>
 
         {/* Ticket Metrics Cards matching Figma 459:915 */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-2xl bg-[#CBF5D5] text-[#3B9B52] space-y-1">
+          <div className="p-4 rounded-2xl bg-[#CBF5D5] text-[#1F6633] space-y-1">
             <span className="text-xs font-bold block">{t("ownerx.bookings.purchased")}</span>
             <span className="text-3xl font-extrabold font-rubik">{isLoading ? "–" : purchased}</span>
           </div>
-          <div className="p-4 rounded-2xl bg-[#D9DFF2] text-[#344DB1] space-y-1">
+          <div className="p-4 rounded-2xl bg-[#D9DFF2] text-[#2E449E] space-y-1">
             <span className="text-xs font-bold block">{t("ownerx.bookings.cancelled")}</span>
             <span className="text-3xl font-extrabold font-rubik">{isLoading ? "–" : cancelled}</span>
           </div>
-          <div className="p-4 rounded-2xl bg-[#E8D1ED] text-[#C04BDA] space-y-1">
+          <div className="p-4 rounded-2xl bg-[#E8D1ED] text-[#7E2A92] space-y-1">
             <span className="text-xs font-bold block">{t("ownerx.bookings.newTickets")}</span>
             <span className="text-3xl font-extrabold font-rubik">{isLoading ? "–" : recent}</span>
           </div>
@@ -76,8 +76,8 @@ export default function OwnerWorkshopBookingsPage() {
 
         {/* Bookings Table/List */}
         <div className="bg-white rounded-3xl p-5 border border-[#EAEAEA] shadow-2xs space-y-4">
-          <h3 className="text-base font-bold font-rubik text-[#111111] flex items-center gap-2">
-            <Ticket className="w-4 h-4 text-[#790166]" /> {t("ownerx.bookings.recent")}
+          <h3 className="text-base font-bold font-rubik text-ls-navy flex items-center gap-2">
+            <Ticket className="w-4 h-4 text-ls-pink-text" /> {t("ownerx.bookings.recent")}
           </h3>
 
           {isLoading ? (
@@ -93,15 +93,15 @@ export default function OwnerWorkshopBookingsPage() {
               {bookings.map((bk) => {
                 const badge = STATUS_BADGE[bk.status];
                 return (
-                  <div key={bk.id} className="p-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div key={bk.id} className="p-4 bg-ls-bg rounded-2xl border border-[#EAEAEA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                      <span className="text-xs font-bold text-[#790166]">{bk.workshopTitle}</span>
-                      <p className="text-xs font-bold text-[#111111] mt-0.5">{t("ownerx.bookings.customerTickets", { name: bk.consumerName || t("ownerx.bookings.customerFallback"), n: bk.ticketQuantity })}</p>
+                      <span className="text-xs font-bold text-ls-pink-text">{bk.workshopTitle}</span>
+                      <p className="text-xs font-bold text-ls-navy mt-0.5">{t("ownerx.bookings.customerTickets", { name: bk.consumerName || t("ownerx.bookings.customerFallback"), n: bk.ticketQuantity })}</p>
                       <span className="text-[11px] text-ls-muted">{f.date(bk.createdAt)}</span>
                     </div>
 
                     <div className="flex items-center gap-4 justify-between sm:justify-end">
-                      <span className="text-sm font-extrabold text-[#111111]">{f.currency(bk.totalAmount)}</span>
+                      <span className="text-sm font-extrabold text-ls-navy">{f.currency(bk.totalAmount)}</span>
                       <span className={`px-3 py-1 ${badge.className} text-xs font-bold rounded-full flex items-center gap-1`}>
                         <badge.Icon className="w-3.5 h-3.5" /> {label("status", bk.status)}
                       </span>

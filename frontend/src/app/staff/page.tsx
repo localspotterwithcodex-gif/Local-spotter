@@ -19,7 +19,7 @@ export default function StaffHomePage() {
   return (
     <RoleLayout>
       <div className="max-w-[640px] mx-auto space-y-4">
-        <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("staff.title")}</h1>
+        <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("staff.title")}</h1>
         {shops.loading ? (
           <LoadingState />
         ) : shops.error ? (
@@ -31,7 +31,7 @@ export default function StaffHomePage() {
             {(shops.data ?? []).map((s) => (
               <li key={s.businessId} className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3">
                 <div>
-                  <p className="text-sm font-bold text-[#121F3E]">{s.businessName}</p>
+                  <p className="text-sm font-bold text-ls-navy">{s.businessName}</p>
                   <p className="text-[11px] text-ls-muted">
                     {s.city ?? ""} · {s.role === "MANAGER" ? t("staff.roleManager") : t("staff.roleStaff")}
                   </p>

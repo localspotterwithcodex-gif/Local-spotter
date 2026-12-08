@@ -25,7 +25,7 @@ export default function WorkshopListingPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#EAEAEA]">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("workshops.title")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("workshops.title")}</h1>
             <p className="text-xs text-ls-muted">{t("workshops.subtitle")}</p>
           </div>
 
@@ -50,7 +50,7 @@ export default function WorkshopListingPage() {
             onAction={() => setSearchQuery("")}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {workshops.map((workshop) => (
               <WorkshopCard key={workshop.id} workshop={workshop} />
             ))}

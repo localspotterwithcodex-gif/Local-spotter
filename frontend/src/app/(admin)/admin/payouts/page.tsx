@@ -93,7 +93,7 @@ export default function AdminPayoutsPage() {
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA] flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.payoutsApproval")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.payoutsApproval")}</h1>
             <p className="text-xs text-ls-muted">{t("adminx.payouts.subtitle")}</p>
           </div>
           <div className="flex gap-2">
@@ -113,7 +113,7 @@ export default function AdminPayoutsPage() {
         />
 
         <ActionError message={action.error ?? toolError} />
-        {notice && <p role="status" className="text-xs text-[#3B9B52] font-bold">{notice}</p>}
+        {notice && <p role="status" className="text-xs text-[#1F6633] font-bold">{notice}</p>}
 
         {error ? (
           <ErrorState message={error} onRetry={reload} />
@@ -125,7 +125,7 @@ export default function AdminPayoutsPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">ID</th>
                     <th className="p-3">{t("adminx.payouts.colShop")}</th>
@@ -136,20 +136,20 @@ export default function AdminPayoutsPage() {
                     <th className="p-3 text-right">{t("common.actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {payouts.map((p) => {
                     const open = p.status === "PENDING" || p.status === "APPROVED";
                     const busy = action.busyId === p.id;
                     return (
                       <React.Fragment key={p.id}>
-                        <tr className="hover:bg-[#F9F9F9]/50 transition-colors">
+                        <tr className="hover:bg-ls-bg/50 transition-colors">
                           <td className="p-3 font-mono font-bold">{p.id.slice(0, 8)}</td>
-                          <td className="p-3 font-bold text-[#111111]">
+                          <td className="p-3 font-bold text-ls-navy">
                             {p.businessName}
                             <span className="block text-[11px] font-normal text-ls-muted">{p.accountHolder}</span>
                           </td>
                           <td className="p-3 text-[#555555]">{p.periodKey ?? "-"}</td>
-                          <td className="p-3 font-extrabold text-[#111111]">{f.currency(p.amount)}</td>
+                          <td className="p-3 font-extrabold text-ls-navy">{f.currency(p.amount)}</td>
                           <td className="p-3">
                             <Badge variant={p.status === "PAID" || p.status === "APPROVED" ? "completed" : p.status === "PENDING" ? "processing" : "cancelled"}>
                               {label("status", p.status)}
@@ -176,7 +176,7 @@ export default function AdminPayoutsPage() {
                           </td>
                         </tr>
                         {panel?.id === p.id && (
-                          <tr className="bg-[#F9F9F9]">
+                          <tr className="bg-ls-bg">
                             <td colSpan={7} className="p-4">
                               <div className="flex flex-wrap items-end gap-2">
                                 <label className="flex-1 min-w-[220px] text-[11px] font-bold text-[#555555]">
@@ -185,7 +185,7 @@ export default function AdminPayoutsPage() {
                                     value={text}
                                     onChange={(e) => setText(e.target.value)}
                                     maxLength={panel.mode === "paid" ? 100 : 300}
-                                    className="mt-1 w-full h-9 rounded-lg bg-white border border-[#EAEAEA] px-3 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+                                    className="mt-1 w-full h-9 rounded-lg bg-white border border-[#EAEAEA] px-3 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink"
                                   />
                                 </label>
                                 <Button variant="outline" size="sm" onClick={closePanel}>

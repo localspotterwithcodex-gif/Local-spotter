@@ -55,7 +55,7 @@ export default function AdminOrdersPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.ordersOverview")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.ordersOverview")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.orders.subtitle")}</p>
         </div>
 
@@ -77,7 +77,7 @@ export default function AdminOrdersPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">{t("adminx.orders.colNumber")}</th>
                     <th className="p-3">{t("adminx.orders.colCustomer")}</th>
@@ -87,12 +87,12 @@ export default function AdminOrdersPage() {
                     <th className="p-3">{t("common.date")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {orders.map((o) => (
-                    <tr key={o.id} className="hover:bg-[#F9F9F9]/50 transition-colors">
-                      <td className="p-3 font-bold text-[#111111]">{o.orderNumber}</td>
+                    <tr key={o.id} className="hover:bg-ls-bg/50 transition-colors">
+                      <td className="p-3 font-bold text-ls-navy">{o.orderNumber}</td>
                       <td className="p-3 text-[#555555]">{o.consumerName}</td>
-                      <td className="p-3 font-bold text-[#111111]">{o.businessName}</td>
+                      <td className="p-3 font-bold text-ls-navy">{o.businessName}</td>
                       <td className="p-3 font-bold">{f.currency(o.total)}</td>
                       <td className="p-3">
                         <div className="flex items-center gap-2">
@@ -107,7 +107,7 @@ export default function AdminOrdersPage() {
                                 action.run(o.id, () => adminApi.setOrderStatus(o.id, next, ADMIN_REASON));
                               }
                             }}
-                            className="h-7 rounded-lg border border-[#EAEAEA] bg-white px-2 text-[11px] text-[#111111] disabled:opacity-50"
+                            className="h-7 rounded-lg border border-[#EAEAEA] bg-white px-2 text-[11px] text-ls-navy disabled:opacity-50"
                           >
                             {ORDER_STATUSES.map((s) => (
                               <option key={s} value={s}>

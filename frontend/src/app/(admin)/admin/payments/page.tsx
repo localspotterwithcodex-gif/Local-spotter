@@ -45,7 +45,7 @@ export default function AdminPaymentsPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.paymentsLog")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.paymentsLog")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.pay.subtitle")}</p>
           <div className="mt-3 space-y-2">
             <Button variant="outline" size="sm" onClick={runCheck} isLoading={diagBusy}>
@@ -53,7 +53,7 @@ export default function AdminPaymentsPage() {
             </Button>
             {diagErr && <p role="alert" className="text-xs text-red-600">{diagErr}</p>}
             {diag && (
-              <div role="status" className={`rounded-xl border p-3 text-xs space-y-1 ${diag.ok ? "border-[#3B9B52] text-[#3B9B52]" : "border-red-300 text-red-700"}`}>
+              <div role="status" className={`rounded-xl border p-3 text-xs space-y-1 ${diag.ok ? "border-[#3B9B52] text-[#1F6633]" : "border-red-300 text-red-700"}`}>
                 <p className="font-bold">{diag.ok ? t("adminx.pay.checkOk") : t("adminx.pay.checkFail")}</p>
                 <p className="font-mono break-all">
                   key={diag.keyKind} · FRONTEND_URL={diag.frontendUrl || "(empty)"} ({diag.frontendUrlValid ? "ok" : "invalid"})
@@ -78,7 +78,7 @@ export default function AdminPaymentsPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">ID</th>
                     <th className="p-3">{t("adminx.pay.colCustomerShop")}</th>
@@ -89,11 +89,11 @@ export default function AdminPaymentsPage() {
                     <th className="p-3">{t("common.date")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {payments.map((p) => (
-                    <tr key={p.id} className="hover:bg-[#F9F9F9]/50 transition-colors">
+                    <tr key={p.id} className="hover:bg-ls-bg/50 transition-colors">
                       <td className="p-3 font-mono font-bold">{p.id.slice(0, 8)}</td>
-                      <td className="p-3 font-bold text-[#111111]">{p.businessName}</td>
+                      <td className="p-3 font-bold text-ls-navy">{p.businessName}</td>
                       <td className="p-3 text-[#555555]">{label("purpose", p.type)}</td>
                       <td className="p-3">{label("method", p.method)}</td>
                       <td className="p-3 font-extrabold">{f.currency(p.amount)}</td>

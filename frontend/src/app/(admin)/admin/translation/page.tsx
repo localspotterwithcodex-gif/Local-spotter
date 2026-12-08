@@ -18,7 +18,7 @@ export default function AdminTranslationPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-2xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.translationStatus")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.translationStatus")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.tr.subtitle")}</p>
         </div>
         {error ? (
@@ -41,7 +41,7 @@ export default function AdminTranslationPage() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <dt className="font-bold text-[#111111]">{label}</dt>
+      <dt className="font-bold text-ls-navy">{label}</dt>
       <dd className="text-[#555555] text-right break-words">{value}</dd>
     </div>
   );

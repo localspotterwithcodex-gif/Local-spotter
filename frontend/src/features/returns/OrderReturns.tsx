@@ -72,11 +72,11 @@ export function OrderReturns({ order, returns, onChanged }: { order: Order; retu
   };
 
   return (
-    <div className="pt-3 border-t border-[#F9F9F9] space-y-3">
+    <div className="pt-3 border-t border-ls-line space-y-3">
       {returns.map((r) => (
-        <div key={r.id} className="bg-[#F9F9F9] rounded-2xl p-3 space-y-1.5 text-xs">
+        <div key={r.id} className="bg-ls-bg rounded-2xl p-3 space-y-1.5 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-[#111111]">{r.returnNumber}</span>
+            <span className="font-bold text-ls-navy">{r.returnNumber}</span>
             <ReturnStatusBadge status={r.status} />
           </div>
           <p className="text-[#555555]">{r.items.map((i) => `${i.quantity}x ${i.name}`).join(", ")}</p>
@@ -85,9 +85,9 @@ export function OrderReturns({ order, returns, onChanged }: { order: Order; retu
               <span className="font-bold">{t("returns.noteFromShop")}</span> {r.merchantNote}
             </p>
           )}
-          {r.status === "APPROVED" && <p className="text-[#3B9B52]">{t("returns.sendBack")}</p>}
+          {r.status === "APPROVED" && <p className="text-[#1F6633]">{t("returns.sendBack")}</p>}
           {r.status === "REFUNDED" && r.refundAmountCents !== null && (
-            <p className="text-[#3B9B52] font-bold">{t("returns.refundedAmount", { amount: f.currency(r.refundAmountCents / 100) })}</p>
+            <p className="text-[#1F6633] font-bold">{t("returns.refundedAmount", { amount: f.currency(r.refundAmountCents / 100) })}</p>
           )}
           {r.status === "RECEIVED" && <p className="text-[#555555]">{r.refundStatus === "FAILED" ? t("returns.refundManual") : t("returns.refundPending")}</p>}
           {r.status === "REQUESTED" && (
@@ -108,7 +108,7 @@ export function OrderReturns({ order, returns, onChanged }: { order: Order; retu
 
       {open && (
         <form onSubmit={submit} className="space-y-3">
-          <p className="text-xs font-bold text-[#111111]">{t("returns.requestTitle")}</p>
+          <p className="text-xs font-bold text-ls-navy">{t("returns.requestTitle")}</p>
           <ul className="space-y-2">
             {left
               .filter((l) => l.left > 0)
@@ -140,7 +140,7 @@ export function OrderReturns({ order, returns, onChanged }: { order: Order; retu
             maxLength={1000}
             rows={3}
             placeholder={t("returns.reasonPlaceholder")}
-            className="w-full rounded-lg bg-[#EAEAEA] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="w-full rounded-lg bg-[#EAEAEA] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-ls-pink"
           />
           {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
           <div className="flex gap-2 justify-end">

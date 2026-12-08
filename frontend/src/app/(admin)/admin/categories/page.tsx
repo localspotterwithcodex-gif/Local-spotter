@@ -35,7 +35,7 @@ export default function AdminCategoriesPage() {
       <div className="space-y-6 max-w-4xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA] flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.categories")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.categories")}</h1>
             <p className="text-xs text-ls-muted">{t("adminx.cat.subtitle")}</p>
           </div>
           <select
@@ -90,7 +90,7 @@ export default function AdminCategoriesPage() {
                     <button
                       disabled={action.busyId !== null}
                       onClick={() => action.run(c.id, () => adminApi.updateCategory(kind, c.id, { name: draft.trim() }))}
-                      className="font-bold text-[#3B9B52] disabled:opacity-50"
+                      className="font-bold text-[#1F6633] disabled:opacity-50"
                     >
                       {t("adminx.cat.save")}
                     </button>

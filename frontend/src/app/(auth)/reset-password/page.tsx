@@ -63,10 +63,10 @@ function ResetPasswordForm() {
     <div className="space-y-6">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="w-14 h-14 rounded-full bg-[#FAE2F0] text-ls-accent-text flex items-center justify-center mx-auto mb-2">
+        <div className="w-14 h-14 rounded-full bg-ls-pink-light text-ls-accent-text flex items-center justify-center mx-auto mb-2">
           <Lock className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-bold font-rubik text-[#111111]">
+        <h1 className="text-2xl font-bold font-rubik text-ls-navy">
           {t("authx.reset.title")}
         </h1>
         <p className="text-xs text-ls-muted">
@@ -76,11 +76,11 @@ function ResetPasswordForm() {
 
       {isSuccess ? (
         <div className="text-center space-y-4 py-4">
-          <div className="w-16 h-16 rounded-full bg-[#CBF5D5] text-[#3B9B52] flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-full bg-[#CBF5D5] text-[#1F6633] flex items-center justify-center mx-auto">
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-[#111111] font-rubik">
+            <h2 className="text-lg font-bold text-ls-navy font-rubik">
               {t("authx.reset.doneTitle")}
             </h2>
             <p className="text-xs text-ls-muted">
@@ -99,7 +99,7 @@ function ResetPasswordForm() {
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 bg-[#F2D9DE] border border-[#E54666] rounded-xl text-xs text-[#E54666] font-medium">
+            <div className="p-3 bg-[#F2D9DE] border border-[#E54666] rounded-xl text-xs text-[#A3243F] font-medium">
               {error}
             </div>
           )}
@@ -118,7 +118,7 @@ function ResetPasswordForm() {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t("authx.reset.hide") : t("authx.reset.show")}
-              className="absolute right-3 top-[38px] text-ls-muted hover:text-[#111111] transition-colors"
+              className="absolute right-3 top-[38px] text-ls-muted hover:text-ls-navy transition-colors"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -138,31 +138,31 @@ function ResetPasswordForm() {
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               aria-label={showConfirmPassword ? t("authx.reset.hide") : t("authx.reset.show")}
-              className="absolute right-3 top-[38px] text-ls-muted hover:text-[#111111] transition-colors"
+              className="absolute right-3 top-[38px] text-ls-muted hover:text-ls-navy transition-colors"
             >
               {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
 
           {/* Password Requirements Checklist */}
-          <div className="p-3 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] space-y-2 text-xs">
-            <span className="font-bold text-[#111111] block mb-1">{t("authx.reset.requirements")}</span>
+          <div className="p-3 bg-ls-bg rounded-2xl border border-[#EAEAEA] space-y-2 text-xs">
+            <span className="font-bold text-ls-navy block mb-1">{t("authx.reset.requirements")}</span>
             {PASSWORD_RULES.map((rule) => {
               const met = rule.test(password);
               return (
-                <div key={rule.key} className="flex items-center gap-2 text-[#111111]">
-                  <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${met ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#EAEAEA] text-ls-muted"}`}>
+                <div key={rule.key} className="flex items-center gap-2 text-ls-navy">
+                  <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${met ? "bg-[#CBF5D5] text-[#1F6633]" : "bg-[#EAEAEA] text-ls-muted"}`}>
                     ✓
                   </div>
-                  <span className={met ? "text-[#111111]" : "text-ls-muted"}>{t(`authx.pw.rule.${rule.key}`)}</span>
+                  <span className={met ? "text-ls-navy" : "text-ls-muted"}>{t(`authx.pw.rule.${rule.key}`)}</span>
                 </div>
               );
             })}
-            <div className="flex items-center gap-2 text-[#111111]">
-              <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${passwordsMatch ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#EAEAEA] text-ls-muted"}`}>
+            <div className="flex items-center gap-2 text-ls-navy">
+              <div className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${passwordsMatch ? "bg-[#CBF5D5] text-[#1F6633]" : "bg-[#EAEAEA] text-ls-muted"}`}>
                 ✓
               </div>
-              <span className={passwordsMatch ? "text-[#111111]" : "text-ls-muted"}>{t("authx.reset.ruleMatch")}</span>
+              <span className={passwordsMatch ? "text-ls-navy" : "text-ls-muted"}>{t("authx.reset.ruleMatch")}</span>
             </div>
           </div>
 
@@ -196,8 +196,8 @@ export default function ResetPasswordPage() {
     <AuthShell>
       <Suspense fallback={
         <div className="max-w-md mx-auto my-12 p-8 bg-white rounded-3xl text-center space-y-4">
-          <div className="w-8 h-8 border-4 border-[#FA1EFF] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-sm font-medium text-[#111111]">{t("common.loading")}</p>
+          <div className="w-8 h-8 border-4 border-ls-pink border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-sm font-medium text-ls-navy">{t("common.loading")}</p>
         </div>
       }>
         <ResetPasswordForm />

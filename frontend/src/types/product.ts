@@ -16,6 +16,7 @@ export interface Product {
   id: string;
   businessId: string;
   businessName: string;
+  businessLogoUrl?: string;
   name: string;
   price: number;
   compareAtPrice?: number;

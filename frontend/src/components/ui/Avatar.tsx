@@ -22,9 +22,9 @@ export function Avatar({ src, name, size = "md", shape = "round", className = ""
   const radius = shape === "round" ? "rounded-full" : "rounded-lg";
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" loading="lazy" className={`${sizes[size]} ${radius} shrink-0 border border-[#EAEAEA] object-cover bg-[#F9F9F9] ${className}`} />
+    <img src={src} alt="" loading="lazy" className={`${sizes[size]} ${radius} shrink-0 border border-[#EAEAEA] object-cover bg-ls-bg ${className}`} />
   ) : (
-    <span aria-hidden="true" className={`${sizes[size]} ${radius} shrink-0 inline-flex items-center justify-center bg-[#FAE2F0] font-bold text-[#790166] ${className}`}>
+    <span aria-hidden="true" className={`${sizes[size]} ${radius} shrink-0 inline-flex items-center justify-center bg-ls-pink-light font-bold text-ls-pink-text ${className}`}>
       {initials || "?"}
     </span>
   );

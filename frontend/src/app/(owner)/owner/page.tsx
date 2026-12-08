@@ -59,7 +59,7 @@ export default function OwnerDashboardPage() {
 
   const hasBanner = Boolean(business.heroImageUrl);
   const stats: Array<{ icon: React.ReactNode; value: string; label: string }> = [
-    { icon: <Star className="w-5 h-5 fill-[#D4B011] text-[#D4B011]" />, value: `${business.rating} (${business.reviewCount})`, label: t("manage.shop.rating") },
+    { icon: <Star className="w-5 h-5 fill-ls-yellow text-ls-yellow" />, value: `${business.rating} (${business.reviewCount})`, label: t("manage.shop.rating") },
     { icon: <Users className="w-5 h-5 text-ls-accent-text" />, value: String(business.followerCount), label: t("manage.shop.followers") },
     { icon: <Package className="w-5 h-5 text-ls-accent-text" />, value: String(productList.length), label: t("manage.shop.productsStat") },
     { icon: <Eye className="w-5 h-5 text-ls-accent-text" />, value: String(business.viewCount ?? 0), label: t("shops.detail.views") },
@@ -76,14 +76,14 @@ export default function OwnerDashboardPage() {
         {!subRes.loading && !subRes.error && (
           business.status === "ACTIVE" && subRes.data?.status === "ACTIVE" ? (
             <div className="mb-3 rounded-2xl bg-[#E8F8F7] border border-[#54D1CA] p-3 flex items-center justify-between gap-3 text-xs">
-              <span className="text-[#121F3E]">{t("ownerx.visible.live")}</span>
+              <span className="text-ls-navy">{t("ownerx.visible.live")}</span>
               <Link href={`/businesses/${business.id}`} className="font-bold text-ls-accent-text whitespace-nowrap">
                 {t("ownerx.visible.view")}
               </Link>
             </div>
           ) : (
-            <div className="mb-3 rounded-2xl bg-[#FFF6DB] border border-[#D4B011] p-3 flex items-center justify-between gap-3 text-xs">
-              <span className="text-[#121F3E]">
+            <div className="mb-3 rounded-2xl bg-[#FFF6DB] border border-ls-yellow p-3 flex items-center justify-between gap-3 text-xs">
+              <span className="text-ls-navy">
                 {business.status !== "ACTIVE" ? t("ownerx.visible.pendingApproval") : t("ownerx.visible.needsPlan")}
               </span>
               {business.status === "ACTIVE" && (
@@ -95,7 +95,7 @@ export default function OwnerDashboardPage() {
           )
         )}
         {/* Banner with stats (Figma "Retailers" / shop profile) */}
-        <div className="relative h-60 -mx-4 sm:mx-0 bg-[#FAE2F0] sm:rounded-3xl overflow-hidden">
+        <div className="relative h-60 -mx-4 sm:mx-0 bg-ls-pink-light sm:rounded-3xl overflow-hidden">
           {hasBanner ? (
             <Image src={business.heroImageUrl as string} alt={business.name} fill className="object-cover" sizes="640px" />
           ) : (
@@ -110,7 +110,7 @@ export default function OwnerDashboardPage() {
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col items-center gap-0.5">
                 {s.icon}
-                <span className="text-[11px] font-bold text-[#111111]">{s.value}</span>
+                <span className="text-[11px] font-bold text-ls-navy">{s.value}</span>
                 <span className="text-[10px] text-[#555555]">{s.label}</span>
               </div>
             ))}
@@ -120,33 +120,33 @@ export default function OwnerDashboardPage() {
         {/* Info card overlapping the banner */}
         <div className="relative -mt-10 mx-4 sm:mx-6 bg-white rounded-2xl shadow-md p-4">
           <div className="flex items-start gap-3">
-            <div className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden bg-[#FAE2F0] flex items-center justify-center text-ls-accent-text font-bold font-rubik">
+            <div className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden bg-ls-pink-light flex items-center justify-center text-ls-accent-text font-bold font-rubik">
               {business.logoUrl ? (
                 <Image src={business.logoUrl} alt={business.name} fill className="object-cover" sizes="56px" />
               ) : (
                 business.name.charAt(0).toUpperCase()
               )}
-              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#FA1EFF] border-2 border-white" />
+              <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-ls-pink border-2 border-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-sm font-bold text-[#121F3E] truncate">{business.name}</h1>
+              <h1 className="text-sm font-bold text-ls-navy truncate">{business.name}</h1>
               <p className="text-[11px] text-ls-muted">{business.shopType || business.category}</p>
               <p className="text-[11px] text-[#555555] line-clamp-2">{business.description}</p>
             </div>
             <Link
               href="/owner/settings/store"
               aria-label={t("manage.shop.editStore")}
-              className="w-9 h-9 shrink-0 rounded-full border border-[#FA1EFF] text-ls-accent-text flex items-center justify-center hover:bg-[#FAE2F0]"
+              className="w-9 h-9 shrink-0 rounded-full border border-ls-pink text-ls-accent-text flex items-center justify-center hover:bg-ls-pink-light"
             >
               <Pencil className="w-4 h-4" />
             </Link>
           </div>
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[11px]">
-            <dt className="font-bold text-[#121F3E]">{t("manage.shop.address")}</dt>
+            <dt className="font-bold text-ls-navy">{t("manage.shop.address")}</dt>
             <dd className="text-[#555555]">
               {[business.location.street, business.location.city].filter(Boolean).join(", ")}
             </dd>
-            <dt className="font-bold text-[#121F3E]">{t("manage.shop.kvk")}</dt>
+            <dt className="font-bold text-ls-navy">{t("manage.shop.kvk")}</dt>
             <dd className="text-[#555555]">{business.kvkNumber}</dd>
           </dl>
         </div>
@@ -160,7 +160,7 @@ export default function OwnerDashboardPage() {
             <Link
               key={l.href}
               href={l.href}
-              className="px-4 py-2 rounded-full bg-white text-xs font-bold text-[#790166] shadow-md hover:bg-[#FAE2F0]"
+              className="px-4 py-2 rounded-full bg-white text-xs font-bold text-ls-pink-text shadow-md hover:bg-ls-pink-light"
             >
               {l.label}
             </Link>

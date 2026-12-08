@@ -132,10 +132,10 @@ export default function ChatThreadPage() {
     <RoleLayout>
       <div className="max-w-[428px] md:max-w-3xl mx-auto flex flex-col" style={{ minHeight: "calc(100vh - 230px)" }}>
         <div className="flex items-center gap-3 mb-3">
-          <Link href="/chat" aria-label={t("manage.chat.back")} className="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-[#121F3E]">
+          <Link href="/chat" aria-label={t("manage.chat.back")} className="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-ls-navy">
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <h1 className="text-lg font-bold font-rubik text-[#111111] truncate">{title || t("manage.chat.title")}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy truncate">{title || t("manage.chat.title")}</h1>
           {thread.data && (
             <div className="ml-auto flex items-center gap-1">
               <button
@@ -162,18 +162,18 @@ export default function ChatThreadPage() {
         </div>
 
         {blocked && (
-          <p role="status" className="mb-2 bg-[#FFF6DB] border border-[#D4B011] text-[#121F3E] text-xs rounded-xl p-3">
+          <p role="status" className="mb-2 bg-[#FFF6DB] border border-ls-yellow text-ls-navy text-xs rounded-xl p-3">
             {blockedByMe ? t("manage.chat.blockedByMe") : t("manage.chat.blockedByOther")}
           </p>
         )}
         {notice && (
-          <p role="status" className="mb-2 bg-[#FAE2F0] text-[#790166] text-xs font-bold rounded-xl p-3">
+          <p role="status" className="mb-2 bg-ls-pink-light text-ls-pink-text text-xs font-bold rounded-xl p-3">
             {notice}
           </p>
         )}
         {reporting && (
           <div className="mb-3 bg-white border border-[#EAEAEA] rounded-2xl p-4 space-y-3 text-xs">
-            <p className="font-bold text-[#111111]">{t("manage.chat.reportTitle")}</p>
+            <p className="font-bold text-ls-navy">{t("manage.chat.reportTitle")}</p>
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value as ChatReportReason)}
@@ -209,7 +209,7 @@ export default function ChatThreadPage() {
         <div className="flex-1 space-y-2 pb-3" aria-live="polite">
           {thread.loading && <div className="h-10 w-2/3 rounded-2xl bg-white shadow-sm animate-pulse" />}
           {!thread.loading && thread.error && !thread.data && (
-            <div role="alert" className="bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl p-4 text-center space-y-2">
+            <div role="alert" className="bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl p-4 text-center space-y-2">
               <p>{t("manage.chat.loadFailed")}</p>
               <button type="button" onClick={() => void thread.reload()} className="underline">
                 {t("manage.chat.retry")}
@@ -219,13 +219,13 @@ export default function ChatThreadPage() {
           {thread.data && thread.data.messages.length === 0 && <p className="text-xs text-ls-muted text-center py-8">{t("manage.chat.noMessages")}</p>}
           {(thread.data?.messages ?? []).map((m) => (
             <div key={m.id} className={`flex ${m.mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${m.mine ? "bg-[#FA1EFF] text-white rounded-br-md" : "bg-white text-[#121F3E] shadow-sm rounded-bl-md"}`}>
+              <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm ${m.mine ? "bg-ls-pink text-ls-navy rounded-br-md" : "bg-white text-ls-navy shadow-sm rounded-bl-md"}`}>
                 {m.attachmentUrl && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={m.attachmentUrl} alt={t("manage.chat.photo")} loading="lazy" className="max-h-64 rounded-xl mb-1" />
                 )}
                 {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
-                <p className={`mt-1 text-[10px] flex items-center gap-2 ${m.mine ? "text-white/70" : "text-ls-muted"}`}>
+                <p className={`mt-1 text-[10px] flex items-center gap-2 ${m.mine ? "text-ls-navy/70" : "text-ls-muted"}`}>
                   {fmt.time(m.createdAt)}
                   {!m.mine && (
                     <button
@@ -246,11 +246,11 @@ export default function ChatThreadPage() {
         </div>
 
         {sendError && (
-          <p role="alert" className="text-xs font-bold text-[#E54666] mb-2">
+          <p role="alert" className="text-xs font-bold text-[#A3243F] mb-2">
             {t("manage.chat.sendFailed")}
           </p>
         )}
-        <form onSubmit={send} className="sticky bottom-24 md:bottom-4 flex items-end gap-2 bg-[#F9F9F9] pt-2">
+        <form onSubmit={send} className="sticky bottom-24 md:bottom-4 flex items-end gap-2 bg-ls-bg pt-2">
           <input
             ref={fileRef}
             type="file"
@@ -282,13 +282,13 @@ export default function ChatThreadPage() {
             maxLength={MAX_LENGTH}
             placeholder={t("manage.chat.placeholder")}
             aria-label={t("manage.chat.placeholder")}
-            className="flex-1 max-h-28 resize-none bg-[#EAEAEA] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="flex-1 max-h-28 resize-none bg-[#EAEAEA] rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ls-pink"
           />
           <button
             type="submit"
             disabled={sending || blocked || !draft.trim()}
             aria-label={t("manage.chat.send")}
-            className="w-11 h-11 shrink-0 rounded-full bg-[#FA1EFF] text-white flex items-center justify-center disabled:opacity-40"
+            className="w-11 h-11 shrink-0 rounded-full bg-ls-pink text-ls-navy flex items-center justify-center disabled:opacity-40"
           >
             <Send className="w-4 h-4" />
           </button>

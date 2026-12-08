@@ -437,6 +437,9 @@ export interface MonthlyReport extends ReportTotals {
   workshopBookings: number;
   subscriptionPayments: number;
   subscriptionRevenueCents: number;
+  /** €1 checkout service fees kept by LocalSpotter (count and total). */
+  serviceFees: number;
+  serviceFeeRevenueCents: number;
   payoutsCreated: { count: number; cents: number };
   payoutsPaid: { count: number; cents: number };
   netPlatformRevenueCents: number;

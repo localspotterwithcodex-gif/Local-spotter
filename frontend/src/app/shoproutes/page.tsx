@@ -39,14 +39,14 @@ export default function ShoproutesListingPage() {
     <ConsumerLayout>
       <div className="space-y-6">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("routes.title")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("routes.title")}</h1>
           <p className="text-xs text-ls-muted">{t("routes.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-end gap-3 text-xs">
           <label className="flex flex-col gap-1 font-bold text-ls-muted">
             {t("routes.theme")}
-            <select value={theme} onChange={(e) => setTheme(e.target.value)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-[#111111]">
+            <select value={theme} onChange={(e) => setTheme(e.target.value)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-ls-navy">
               <option value="">{t("routes.allThemes")}</option>
               {themes.map((th) => (
                 <option key={th} value={th}>{th}</option>
@@ -55,7 +55,7 @@ export default function ShoproutesListingPage() {
           </label>
           <label className="flex flex-col gap-1 font-bold text-ls-muted">
             {t("routes.maxDistance")}
-            <select value={maxDistance} onChange={(e) => setMaxDistance(e.target.value)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-[#111111]">
+            <select value={maxDistance} onChange={(e) => setMaxDistance(e.target.value)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-ls-navy">
               <option value="">{t("routes.any")}</option>
               {[2, 5, 10, 20].map((km) => (
                 <option key={km} value={km}>≤ {km} km</option>
@@ -64,7 +64,7 @@ export default function ShoproutesListingPage() {
           </label>
           <label className="flex flex-col gap-1 font-bold text-ls-muted">
             {t("routes.maxDuration")}
-            <select value={maxDuration} onChange={(e) => setMaxDuration(e.target.value)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-[#111111]">
+            <select value={maxDuration} onChange={(e) => setMaxDuration(e.target.value)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-ls-navy">
               <option value="">{t("routes.any")}</option>
               {[60, 120, 180, 240].map((m) => (
                 <option key={m} value={m}>≤ {m / 60} h</option>
@@ -78,8 +78,8 @@ export default function ShoproutesListingPage() {
           <span className="text-xs font-bold text-ls-muted">{t("routes.city")}</span>
           <button
             onClick={() => setSelectedCity(null)}
-            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-              selectedCity === null ? "bg-[#54D1CA] text-white" : "bg-[#EAEAEA] text-[#111111]"
+            className={`min-h-9 px-3.5 py-2 rounded-full text-xs font-bold transition-colors ${
+              selectedCity === null ? "bg-[#54D1CA] text-white" : "bg-[#EAEAEA] text-ls-navy"
             }`}
           >
             {t("routes.allCities")}
@@ -88,8 +88,8 @@ export default function ShoproutesListingPage() {
             <button
               key={city}
               onClick={() => setSelectedCity(city)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors flex items-center gap-1 ${
-                selectedCity === city ? "bg-[#54D1CA] text-white" : "bg-[#EAEAEA] text-[#111111]"
+              className={`min-h-9 px-3.5 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-1 ${
+                selectedCity === city ? "bg-[#54D1CA] text-white" : "bg-[#EAEAEA] text-ls-navy"
               }`}
             >
               <MapPin className="w-3 h-3" />
@@ -110,7 +110,7 @@ export default function ShoproutesListingPage() {
             onAction={() => setSelectedCity(null)}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {routes.map((route) => (
               <ShoprouteCard key={route.id} route={route} />
             ))}

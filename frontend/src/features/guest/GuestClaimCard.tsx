@@ -59,7 +59,7 @@ export function GuestClaimCard() {
 
   return (
     <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
-      <h3 className="text-sm font-bold font-rubik text-[#111111] flex items-center gap-2">
+      <h3 className="text-sm font-bold font-rubik text-ls-navy flex items-center gap-2">
         <UserPlus className="w-4 h-4 text-ls-accent-text" /> {t("guest.claim.title")}
       </h3>
       <p className="text-xs text-[#555555]">{t("guest.claim.intro")}</p>

@@ -125,8 +125,8 @@ export default function OwnerShoproutesPage() {
     return (
       <OwnerLayout>
         <div className="max-w-[640px] mx-auto space-y-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("ownerx.routes.title")}</h1>
-          <div className="rounded-2xl bg-[#FFF6DB] border border-[#D4B011] p-4 text-sm text-[#121F3E] space-y-2">
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("ownerx.routes.title")}</h1>
+          <div className="rounded-2xl bg-[#FFF6DB] border border-ls-yellow p-4 text-sm text-ls-navy space-y-2">
             <p>{t("ownerx.routes.locked")}</p>
             <Link href="/owner/subscription" className="font-bold text-ls-accent-text">{t("ownerx.routes.upgrade")}</Link>
           </div>
@@ -139,7 +139,7 @@ export default function OwnerShoproutesPage() {
     <OwnerLayout>
       <div className="max-w-[640px] mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("ownerx.routes.title")}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("ownerx.routes.title")}</h1>
           <Link href="/owner/shoproutes/location" className="text-xs font-bold text-ls-accent-text flex items-center gap-1">
             <MapPin className="w-3.5 h-3.5" /> {t("owner.shoppingRouteLocation")}
           </Link>
@@ -149,7 +149,7 @@ export default function OwnerShoproutesPage() {
         {notice && <p role="status" className="text-xs text-[#1b8a83]">{notice}</p>}
 
         <form onSubmit={submit} className="bg-white rounded-2xl shadow-sm border border-[#EAEAEA] p-4 space-y-3">
-          <h2 className="text-sm font-bold text-[#121F3E]">{t("ownerx.routes.new")}</h2>
+          <h2 className="text-sm font-bold text-ls-navy">{t("ownerx.routes.new")}</h2>
           <Input placeholder={t("ownerx.routes.titleLabel")} value={title} onChange={(e) => setTitle(e.target.value)} required />
           <Input placeholder={`${t("ownerx.routes.city")} (${business.location.city})`} value={city} onChange={(e) => setCity(e.target.value)} />
           <textarea
@@ -170,7 +170,7 @@ export default function OwnerShoproutesPage() {
               <p className="text-xs text-ls-muted">{t("ownerx.routes.noCandidates")}</p>
             ) : (
               candidates.map((s) => (
-                <label key={s.id} className="flex items-center gap-2 text-xs text-[#121F3E]">
+                <label key={s.id} className="flex items-center gap-2 text-xs text-ls-navy">
                   <input type="checkbox" checked={selected.includes(s.id)} disabled={!hasCoords(s)} onChange={() => toggle(s.id)} />
                   <span className="font-bold">{s.name}</span>
                   <span className="text-ls-muted">{s.location.city}</span>
@@ -183,7 +183,7 @@ export default function OwnerShoproutesPage() {
               ))
             )}
           </fieldset>
-          <label className="flex items-center gap-2 text-xs text-[#121F3E]">
+          <label className="flex items-center gap-2 text-xs text-ls-navy">
             <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
             {t("ownerx.routes.publish")}
           </label>
@@ -203,7 +203,7 @@ export default function OwnerShoproutesPage() {
             {(routes.data ?? []).map((r) => (
               <li key={r.id} className="bg-white rounded-2xl border border-[#EAEAEA] p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#121F3E] truncate">{r.title}</p>
+                  <p className="text-sm font-bold text-ls-navy truncate">{r.title}</p>
                   <p className="text-[11px] text-[#555555]">
                     {r.cityName} · {r.shopCount} {t("ownerx.routes.shops")} ·{" "}
                     <span className={r.status === "PUBLISHED" ? "text-[#1b8a83]" : "text-ls-muted"}>

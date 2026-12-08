@@ -53,15 +53,15 @@ export default function OnboardingSuccessPage() {
   return (
     <ConsumerLayout>
       <div className="max-w-md mx-auto my-12 bg-white p-8 rounded-3xl border border-[#EAEAEA] shadow-lg text-center space-y-6">
-        <div className="w-20 h-20 rounded-full bg-[#CBF5D5] text-[#3B9B52] flex items-center justify-center mx-auto shadow-sm animate-bounce">
+        <div className="w-20 h-20 rounded-full bg-[#CBF5D5] text-[#1F6633] flex items-center justify-center mx-auto shadow-sm animate-bounce">
           <CheckCircle2 className="w-12 h-12" />
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAE2F0] text-ls-accent-text rounded-full text-xs font-bold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-ls-pink-light text-ls-accent-text rounded-full text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" /> {t("onb.success.congrats")}
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold font-rubik text-[#111111]">
+          <h1 className="text-2xl md:text-3xl font-bold font-rubik text-ls-navy">
             {t("onb.success.title")}
           </h1>
           <p className="text-xs text-[#555555] max-w-xs mx-auto leading-relaxed">
@@ -70,17 +70,17 @@ export default function OnboardingSuccessPage() {
           </p>
         </div>
 
-        <div className="p-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] text-left text-xs space-y-2">
-          <div className="flex items-center justify-between font-bold text-[#111111]">
+        <div className="p-4 bg-ls-bg rounded-2xl border border-[#EAEAEA] text-left text-xs space-y-2">
+          <div className="flex items-center justify-between font-bold text-ls-navy">
             <span>{t("onb.success.accountStatus")}</span>
-            <span className={`flex items-center gap-1 ${shopLive ? "text-[#3B9B52]" : "text-[#790166]"}`}>
-              <span className={`w-2 h-2 rounded-full ${shopLive ? "bg-[#3B9B52]" : "bg-[#790166]"}`} />{" "}
+            <span className={`flex items-center gap-1 ${shopLive ? "text-[#1F6633]" : "text-ls-pink-text"}`}>
+              <span className={`w-2 h-2 rounded-full ${shopLive ? "bg-[#3B9B52]" : "bg-ls-navy"}`} />{" "}
               {shopLive ? t("onb.success.statusActive") : business.status === "PENDING_APPROVAL" ? t("onb.success.statusPending") : t("onb.success.statusInactive")}
             </span>
           </div>
           <div className="flex items-center justify-between text-ls-muted">
             <span>{t("onb.success.subscription")}</span>
-            <span className="text-[#111111] font-bold">
+            <span className="text-ls-navy font-bold">
               {sub
                 ? `${plan ? t("onb.success.planLine", { plan: plan.name, price: f.currency(plan.monthlyPrice) }) : sub.planSlug}${subActive ? "" : t("onb.success.notActiveSuffix")}`
                 : t("onb.success.noSub")}

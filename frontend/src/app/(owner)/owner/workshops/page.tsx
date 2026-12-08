@@ -45,8 +45,8 @@ export default function OwnerWorkshopsPage() {
     return (
       <OwnerLayout>
         <div className="max-w-[640px] mx-auto space-y-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("ownerx.workshops.title")}</h1>
-          <div className="rounded-2xl bg-[#FFF6DB] border border-[#D4B011] p-4 text-sm text-[#121F3E] space-y-2">
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("ownerx.workshops.title")}</h1>
+          <div className="rounded-2xl bg-[#FFF6DB] border border-ls-yellow p-4 text-sm text-ls-navy space-y-2">
             <p>{t("ownerx.workshops.locked")}</p>
             <Link href="/owner/subscription" className="font-bold text-ls-accent-text">{t("ownerx.routes.upgrade")}</Link>
           </div>
@@ -59,7 +59,7 @@ export default function OwnerWorkshopsPage() {
     <OwnerLayout>
       <div className="max-w-[640px] mx-auto space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("ownerx.workshops.title")}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("ownerx.workshops.title")}</h1>
           <Link href="/owner/workshops/new">
             <Button size="sm"><Plus className="w-4 h-4 mr-1" /> {t("ownerx.dash.workshopBtn")}</Button>
           </Link>
@@ -76,7 +76,7 @@ export default function OwnerWorkshopsPage() {
             {(list.data ?? []).map((w) => (
               <li key={w.id} className="bg-white rounded-2xl border border-[#EAEAEA] p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#121F3E] truncate">{w.title}</p>
+                  <p className="text-sm font-bold text-ls-navy truncate">{w.title}</p>
                   <p className="text-[11px] text-[#555555]">
                     {w.date} · {w.startTime}–{w.finishTime} · {w.bookedCount}/{w.capacity}
                   </p>

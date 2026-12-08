@@ -43,7 +43,7 @@ function KpiTile({ label, value, icon: Icon, color, kpi, unit, vsLabel }: { labe
         <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${color}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>
         <span className="text-xs font-bold text-[#6B6B6B]">{label}</span>
       </div>
-      <span className="block text-2xl font-extrabold font-rubik text-[#111111]">{value}</span>
+      <span className="block text-2xl font-extrabold font-rubik text-ls-navy">{value}</span>
       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
         <span
           className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-bold ${up ? "bg-green-50 text-green-700" : down ? "bg-red-50 text-red-600" : "bg-[#F2F2F2] text-[#6B6B6B]"}`}
@@ -102,13 +102,13 @@ export default function AdminDashboardPage() {
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="flex items-center justify-between pb-2 border-b border-[#EAEAEA]">
           <div>
-            <h1 className="text-2xl font-bold font-rubik text-[#111111]">{t("adminx.an.title")}</h1>
+            <h1 className="text-2xl font-bold font-rubik text-ls-navy">{t("adminx.an.title")}</h1>
             <p className="text-xs text-ls-muted">{t("adminx.an.subtitle")}</p>
           </div>
 
           <div className="flex gap-2">
             <Link href="/admin/payouts">
-              <Button variant="primary" size="sm" className="gap-1.5 text-xs bg-[#790166] hover:bg-[#5C014E]">
+              <Button variant="primary" size="sm" className="gap-1.5 text-xs bg-ls-navy hover:bg-[#5C014E]">
                 <FileCheck className="w-4 h-4" /> {t("admin.approvePayouts").replace("{n}", String(pendingPayoutCount))}
               </Button>
             </Link>
@@ -129,7 +129,7 @@ export default function AdminDashboardPage() {
                 <select
                   value={s.value}
                   onChange={(e) => s.onChange(e.target.value)}
-                  className="h-10 min-w-40 rounded-xl border border-[#EAEAEA] bg-white pl-9 pr-3 text-xs font-bold text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+                  className="h-10 min-w-40 rounded-xl border border-[#EAEAEA] bg-white pl-9 pr-3 text-xs font-bold text-ls-navy focus:outline-none focus:ring-2 focus:ring-ls-pink"
                 >
                   {s.all !== null && <option value="">{s.all}</option>}
                   {s.options.map((o) => (
@@ -208,7 +208,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="min-w-0 overflow-hidden md:col-span-2 xl:col-span-1 bg-white p-5 rounded-2xl border border-[#EAEAEA] shadow-2xs space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold font-rubik text-[#111111]">{t("adminx.an.topShops")}</h3>
+                    <h3 className="text-sm font-bold font-rubik text-ls-navy">{t("adminx.an.topShops")}</h3>
                     <Link href="/admin/businesses" className="text-xs font-bold text-ls-accent-text hover:underline">{t("adminx.an.viewAll")} →</Link>
                   </div>
                   {an.topShops.length === 0 ? (
@@ -229,7 +229,7 @@ export default function AdminDashboardPage() {
                           <tr key={s.id}>
                             <td className="py-2 pr-2 text-ls-muted">{i + 1}</td>
                             <td className="py-2">
-                              <span className="flex items-center gap-2 font-bold text-[#111111]"><Avatar src={s.logoUrl} name={s.name} size="sm" shape="square" /> <span className="truncate">{s.name}</span></span>
+                              <span className="flex items-center gap-2 font-bold text-ls-navy"><Avatar src={s.logoUrl} name={s.name} size="sm" shape="square" /> <span className="truncate">{s.name}</span></span>
                             </td>
                             <td className="py-2 text-right">{s.orders}</td>
                             <td className="py-2 text-right font-bold">{f.currency(s.revenue)}</td>
@@ -258,51 +258,51 @@ export default function AdminDashboardPage() {
             {/* Pending Business Approvals */}
             <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold font-rubik text-[#111111] flex items-center gap-1.5">
+                <h3 className="text-sm font-bold font-rubik text-ls-navy flex items-center gap-1.5">
                   <Store className="w-4 h-4 text-ls-accent-text" /> {t("admin.shopsPendingApproval")}
                 </h3>
-                <span className="bg-[#FAE2F0] text-ls-accent-text text-xs font-bold px-2 py-0.5 rounded-full">{pendingShopCount} {t("admin.new")}</span>
+                <span className="bg-ls-pink-light text-ls-accent-text text-xs font-bold px-2 py-0.5 rounded-full">{pendingShopCount} {t("admin.new")}</span>
               </div>
 
               {firstShop ? (
-                <div className="p-3 bg-[#F9F9F9] rounded-2xl text-xs space-y-1">
-                  <span className="font-bold text-[#111111] block">{firstShop.name}</span>
+                <div className="p-3 bg-ls-bg rounded-2xl text-xs space-y-1">
+                  <span className="font-bold text-ls-navy block">{firstShop.name}</span>
                   <span className="text-ls-muted block">KVK: {firstShop.kvkNumber} • {firstShop.city}</span>
                   <Link href="/admin/businesses" className="text-xs font-bold text-ls-accent-text hover:underline pt-1 inline-block">
                     {t("admin.viewAndApprove")} →
                   </Link>
                 </div>
               ) : (
-                <div className="p-3 bg-[#F9F9F9] rounded-2xl text-xs text-ls-muted">-</div>
+                <div className="p-3 bg-ls-bg rounded-2xl text-xs text-ls-muted">-</div>
               )}
             </div>
 
             {/* Pending Payout Requests */}
             <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold font-rubik text-[#111111] flex items-center gap-1.5">
+                <h3 className="text-sm font-bold font-rubik text-ls-navy flex items-center gap-1.5">
                   <CreditCard className="w-4 h-4 text-[#54D1CA]" /> {t("admin.payoutRequests")}
                 </h3>
-                <span className="bg-[#E8D1ED] text-[#C04BDA] text-xs font-bold px-2 py-0.5 rounded-full">{pendingPayoutCount} {t("admin.pending")}</span>
+                <span className="bg-[#E8D1ED] text-[#7E2A92] text-xs font-bold px-2 py-0.5 rounded-full">{pendingPayoutCount} {t("admin.pending")}</span>
               </div>
 
               {firstPayout ? (
-                <div className="p-3 bg-[#F9F9F9] rounded-2xl text-xs space-y-1">
-                  <span className="font-bold text-[#111111] block">{firstPayout.businessName}</span>
+                <div className="p-3 bg-ls-bg rounded-2xl text-xs space-y-1">
+                  <span className="font-bold text-ls-navy block">{firstPayout.businessName}</span>
                   <span className="text-ls-muted block">{t("admin.amount")}: {f.currency(firstPayout.amount)}</span>
                   <Link href="/admin/payouts" className="text-xs font-bold text-[#54D1CA] hover:underline pt-1 inline-block">
                     {t("admin.review")} →
                   </Link>
                 </div>
               ) : (
-                <div className="p-3 bg-[#F9F9F9] rounded-2xl text-xs text-ls-muted">-</div>
+                <div className="p-3 bg-ls-bg rounded-2xl text-xs text-ls-muted">-</div>
               )}
             </div>
 
             {/* Subscription Breakdown */}
             <div className="bg-white p-5 rounded-3xl border border-[#EAEAEA] shadow-2xs space-y-3">
-              <h3 className="text-sm font-bold font-rubik text-[#111111] flex items-center gap-1.5">
-                <Crown className="w-4 h-4 text-[#790166]" /> {t("admin.subscriptionBreakdown")}
+              <h3 className="text-sm font-bold font-rubik text-ls-navy flex items-center gap-1.5">
+                <Crown className="w-4 h-4 text-ls-pink-text" /> {t("admin.subscriptionBreakdown")}
               </h3>
 
               <div className="space-y-2 text-xs">
@@ -311,7 +311,7 @@ export default function AdminDashboardPage() {
                     <span className="text-[#555555]">
                       {p.name} ({f.currency(p.price)}{t("adminx.dash.perMonthShort")})
                     </span>
-                    <span className="font-bold text-[#111111]">
+                    <span className="font-bold text-ls-navy">
                       {p.shops} {t("admin.shops")}
                     </span>
                   </div>

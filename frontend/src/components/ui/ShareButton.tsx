@@ -68,7 +68,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({ href, title, className
       </button>
       <span role="status" aria-live="polite" className="sr-only">{state === "copied" ? t("share.copied") : ""}</span>
       {state === "copied" && (
-        <span className="absolute right-0 top-11 z-20 whitespace-nowrap rounded-lg bg-[#121F3E] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+        <span className="absolute right-0 top-11 z-20 whitespace-nowrap rounded-lg bg-ls-navy px-2.5 py-1 text-[11px] font-bold text-white shadow">
           {t("share.copied")}
         </span>
       )}

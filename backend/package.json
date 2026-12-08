@@ -24,6 +24,7 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "ts-node prisma/seed.ts",
     "seed": "ts-node prisma/seed.ts",
+    "seed:sample": "ts-node prisma/seed-sample.ts",
     "seed:demo:disable": "ts-node prisma/disable-demo-users.ts",
     "demo:products:remove": "ts-node prisma/remove-demo-products.ts",
     "postinstall": "prisma generate"

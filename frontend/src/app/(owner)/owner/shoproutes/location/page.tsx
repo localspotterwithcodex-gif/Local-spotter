@@ -157,14 +157,14 @@ function LocationForm({ business }: { business: Business }) {
 
         <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#EAEAEA] shadow-md space-y-6">
           <div className="border-b border-[#EAEAEA] pb-4">
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("ownerx.location.title")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("ownerx.location.title")}</h1>
             <p className="text-xs text-ls-muted">
               {t("ownerx.location.subtitle")}
             </p>
           </div>
 
           {error && (
-            <div className="p-3 bg-[#F2D9DE] text-[#E54666] text-xs font-bold rounded-xl flex items-center gap-2">
+            <div className="p-3 bg-[#F2D9DE] text-[#A3243F] text-xs font-bold rounded-xl flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {error}
             </div>
@@ -196,7 +196,7 @@ function LocationForm({ business }: { business: Business }) {
 
             {/* Interactive Map Location Pin Preview */}
             <div className="space-y-2 pt-2">
-              <label className="text-sm font-bold text-[#111111]">{t("ownerx.location.mapPreview")}</label>
+              <label className="text-sm font-bold text-ls-navy">{t("ownerx.location.mapPreview")}</label>
               {coords ? (
                 <iframe
                   title={t("ownerx.location.mapPreview")}
@@ -218,12 +218,12 @@ function LocationForm({ business }: { business: Business }) {
                   })}
                 </span>
               )}
-              {mapError && <p className="text-xs font-bold text-[#E54666]">{mapError}</p>}
+              {mapError && <p className="text-xs font-bold text-[#A3243F]">{mapError}</p>}
               {pinStale && <p className="text-xs font-bold text-[#B7791F]">{t("manage.location.staleCoords")}</p>}
               {approximate && <p className="text-xs font-bold text-[#B7791F]">{t("manage.location.approximate")}</p>}
               {candidates.length > 1 && (
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-[#111111]">{t("manage.location.pickResult")}</span>
+                  <span className="text-xs font-bold text-ls-navy">{t("manage.location.pickResult")}</span>
                   <ul className="space-y-1">
                     {candidates.map((c) => {
                       const active = coords !== null && coords.lat === Number(c.lat) && coords.lng === Number(c.lon);
@@ -232,7 +232,7 @@ function LocationForm({ business }: { business: Business }) {
                           <button
                             type="button"
                             onClick={() => applyCoords(Number(c.lat), Number(c.lon))}
-                            className={`w-full text-left text-xs rounded-xl border px-3 py-2 ${active ? "border-[#54D1CA] bg-[#54D1CA]/10 font-bold" : "border-[#EAEAEA] bg-white hover:bg-[#F9F9F9]"}`}
+                            className={`w-full text-left text-xs rounded-xl border px-3 py-2 ${active ? "border-[#54D1CA] bg-[#54D1CA]/10 font-bold" : "border-[#EAEAEA] bg-white hover:bg-ls-bg"}`}
                           >
                             {c.display_name}
                           </button>
@@ -280,7 +280,7 @@ export default function ShoprouteLocationPage() {
   return (
     <OwnerLayout>
       <div className="max-w-2xl mx-auto space-y-6">
-        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" />
           {t("ownerx.backToDashboard")}
         </Link>

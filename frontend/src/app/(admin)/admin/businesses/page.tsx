@@ -49,7 +49,7 @@ export default function AdminBusinessesPage() {
       <div className="space-y-6 max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#EAEAEA]">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.businessesApproval")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.businessesApproval")}</h1>
             <p className="text-xs text-ls-muted">{t("adminx.biz.subtitle")}</p>
           </div>
         </div>
@@ -76,7 +76,7 @@ export default function AdminBusinessesPage() {
           <div className="bg-white rounded-3xl border border-[#EAEAEA] shadow-2xs overflow-hidden">
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-xs">
-                <thead className="bg-[#F9F9F9] border-b border-[#EAEAEA] font-bold text-[#111111]">
+                <thead className="bg-ls-bg border-b border-[#EAEAEA] font-bold text-ls-navy">
                   <tr>
                     <th className="p-3">{t("adminx.biz.colName")}</th>
                     <th className="p-3">{t("common.category")}</th>
@@ -87,23 +87,23 @@ export default function AdminBusinessesPage() {
                     <th className="p-3 text-right">{t("adminx.biz.colAction")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F9F9F9]">
+                <tbody className="divide-y divide-ls-line">
                   {businesses.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#F9F9F9]/50 transition-colors">
+                    <tr key={b.id} className="hover:bg-ls-bg/50 transition-colors">
                       <td className="p-3">
                         <div className="flex items-center gap-3">
                           <Avatar src={b.logoUrl} name={b.name} shape="square" />
                           <div>
-                            <div className="font-bold text-[#111111]">{b.name}</div>
+                            <div className="font-bold text-ls-navy">{b.name}</div>
                             {b.ownerName && <div className="text-[11px] text-ls-muted">{b.ownerName}</div>}
                           </div>
                         </div>
                       </td>
                       <td className="p-3 text-[#555555]">{b.category}</td>
-                      <td className="p-3 font-mono text-[#111111]">{b.kvkNumber}</td>
+                      <td className="p-3 font-mono text-ls-navy">{b.kvkNumber}</td>
                       <td className="p-3 text-[#555555]">{b.city}</td>
                       <td className="p-3">
-                        <span className="bg-[#FAE2F0] text-ls-accent-text font-bold px-2 py-0.5 rounded-full text-[10px]">
+                        <span className="bg-ls-pink-light text-ls-accent-text font-bold px-2 py-0.5 rounded-full text-[10px]">
                           {b.planName}
                         </span>
                       </td>
@@ -138,7 +138,7 @@ export default function AdminBusinessesPage() {
                           </Button>
                         ) : (
                           <div className="flex items-center justify-end gap-2">
-                            <span className="text-xs text-[#3B9B52] font-bold">{t("adminx.biz.approved")}</span>
+                            <span className="text-xs text-[#1F6633] font-bold">{t("adminx.biz.approved")}</span>
                             <Button
                               variant="ghost"
                               size="sm"

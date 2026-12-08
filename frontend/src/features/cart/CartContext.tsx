@@ -43,6 +43,9 @@ export interface AddCartItemInput {
   snapshot?: { name: string; image: string; price: number; businessName: string; variantLabel?: string };
 }
 
+/** Shown to a visitor whose cart lives in the browser; mirrors SERVICE_FEE_EUR in the backend, which charges the real amount. */
+const SERVICE_FEE_EUR = 1;
+
 interface CartContextType {
   items: CartLine[];
   itemCount: number; // total quantity across lines — drives the header badge
@@ -52,6 +55,8 @@ interface CartContextType {
   groups: CartStoreGroup[];
   subtotal: number;
   deliveryFee: number;
+  /** LocalSpotter service fee, once per checkout (0 for an empty cart). */
+  serviceFee: number;
   /** true while the visitor is not signed in: the cart then lives in this browser only. */
   isAnonymous: boolean;
   /** Names of items that could not be moved into the account cart after signing in. */
@@ -269,6 +274,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     groups,
     subtotal: anonymous ? local.reduce((sum, i) => sum + i.price * i.quantity, 0) : (cart?.subtotal ?? 0),
     deliveryFee: cart?.deliveryFee ?? 0,
+    serviceFee: items.length === 0 ? 0 : anonymous ? SERVICE_FEE_EUR : (cart?.serviceFee ?? SERVICE_FEE_EUR),
     isAnonymous: anonymous,
     mergeFailed,
     isLoading: authLoading || (anonymous && !localReady) || merging || (userId !== null && current === null),

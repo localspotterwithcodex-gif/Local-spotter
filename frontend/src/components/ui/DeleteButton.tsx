@@ -53,13 +53,13 @@ export function DeleteButton({ onConfirm, label, confirmText, className }: Delet
   return (
     <span className={cn("inline-flex flex-wrap items-center gap-2 text-xs", className)} role="group">
       <span className="font-bold text-[#555555]">{confirmText ?? t("manage.del.confirm")}</span>
-      <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="rounded-xl border border-[#EAEAEA] px-3 py-1.5 font-bold text-[#555555] hover:bg-[#F9F9F9] disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={() => setConfirming(false)} className="rounded-xl border border-[#EAEAEA] px-3 py-1.5 font-bold text-[#555555] hover:bg-ls-bg disabled:opacity-50">
         {t("common.cancel")}
       </button>
       <button type="button" disabled={busy} onClick={() => void run()} className="rounded-xl bg-[#ED4C5C] px-3 py-1.5 font-bold text-white hover:bg-[#D93B4B] disabled:opacity-50">
         {busy ? "…" : t("common.delete")}
       </button>
-      {error && <span role="alert" className="w-full text-[#E54666] font-bold">{error}</span>}
+      {error && <span role="alert" className="w-full text-[#A3243F] font-bold">{error}</span>}
     </span>
   );
 }

@@ -13,6 +13,7 @@ import { Prisma, RouteStatus, UserRole, BusinessStatus, SubscriptionStatus } fro
 import { TranslationService } from '../translation/translation.service';
 
 import { routeStats } from '../common/geo';
+import { walkingPath } from './walking-path';
 
 @Injectable()
 export class ShopRoutesService {
@@ -92,7 +93,7 @@ export class ShopRoutesService {
       await this.recomputeStats(route.id);
     }
 
-    return this.getRouteById(route.id);
+    return this.getRouteById(route.id, user);
   }
 
   async getPublicRoutes(query: QueryShopRouteDto) {
@@ -100,26 +101,7 @@ export class ShopRoutesService {
     const limit = Math.min(Math.max(Number(query.limit) || 10, 1), 100);
     const skip = (page - 1) * limit;
 
-    // Public routes belong to a shop that is approved and has a running plan that includes
-    // Shoproutes (SHOPROUTES or WORKSHOP). Admin-created routes (no business) stay visible.
-    const where: any = {
-      status: RouteStatus.PUBLISHED,
-      deletedAt: null,
-      OR: [
-        { businessId: null },
-        {
-          business: {
-            deletedAt: null,
-            status: BusinessStatus.ACTIVE,
-            subscription: {
-              status: SubscriptionStatus.ACTIVE,
-              currentPeriodEnd: { gt: new Date() },
-              plan: { shoproutesEnabled: true },
-            },
-          },
-        },
-      ],
-    };
+    const where: any = this.publicRouteWhere();
 
     if (query.city) {
       where.city = { contains: query.city, mode: 'insensitive' };
@@ -183,6 +165,40 @@ export class ShopRoutesService {
     };
   }
 
+  /**
+   * Public routes belong to a shop that is approved and has a running plan that includes
+   * Shoproutes (SHOPROUTES or WORKSHOP). Admin-created routes (no business) stay visible.
+   */
+  private publicRouteWhere(): Prisma.ShopRouteWhereInput {
+    return {
+      status: RouteStatus.PUBLISHED,
+      deletedAt: null,
+      OR: [
+        { businessId: null },
+        {
+          business: {
+            deletedAt: null,
+            status: BusinessStatus.ACTIVE,
+            subscription: {
+              status: SubscriptionStatus.ACTIVE,
+              currentPeriodEnd: { gt: new Date() },
+              plan: { shoproutesEnabled: true },
+            },
+          },
+        },
+      ],
+    };
+  }
+
+  /** The walking line for the route map (OpenRouteService when OPENROUTESERVICE_API_KEY is set, else straight lines). */
+  async getRoutePath(routeId: string, user?: any) {
+    const route = await this.getRouteById(routeId, user);
+    const stops = route.stops
+      .map((s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) }))
+      .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng) && (p.lat !== 0 || p.lng !== 0));
+    return walkingPath(stops, process.env.OPENROUTESERVICE_API_KEY?.trim() || undefined);
+  }
+
   async getRouteById(routeId: string, user?: any) {
     const route = await this.prisma.shopRoute.findUnique({
       where: { id: routeId },
@@ -201,7 +217,9 @@ export class ShopRoutesService {
       throw new NotFoundException('Route niet gevonden');
     }
 
-    if (route.status !== RouteStatus.PUBLISHED) {
+    // A link to a route of a shop whose plan no longer includes Shoproutes is not public either.
+    const isPublic = route.status === RouteStatus.PUBLISHED && (await this.prisma.shopRoute.count({ where: { id: routeId, ...this.publicRouteWhere() } })) > 0;
+    if (!isPublic) {
       if (!user) {
         throw new ForbiddenException('Deze route is niet openbaar');
       }

@@ -30,18 +30,18 @@ const storageOrigin = STORAGE_HOST ? ` https://${STORAGE_HOST}` : "";
 // Local development only: product photos of the open-data import (backend/scripts/import-open-data.ts).
 const devOpenData = isDev ? " https://images.openfoodfacts.org" : "";
 
-// Every third-party origin the browser talks to: Google sign-in, Cloudinary (images, video,
+// Every third-party origin the browser talks to: Google and Facebook sign-in, Cloudinary (images, video,
 // direct video upload), Unsplash images, OpenStreetMap (map iframes, address search).
 // shortcut: 'unsafe-inline' scripts because Next's inline bootstrap has no nonce here; move to nonces via middleware if XSS risk grows.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://accounts.google.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://accounts.google.com https://connect.facebook.net${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://accounts.google.com",
-  `img-src 'self' data: blob: https://res.cloudinary.com https://*.unsplash.com https://lh3.googleusercontent.com${storageOrigin}${devOpenData}`,
+  `img-src 'self' data: blob: https://tile.openstreetmap.org https://res.cloudinary.com https://*.unsplash.com https://lh3.googleusercontent.com${storageOrigin}${devOpenData}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://api.cloudinary.com https://nominatim.openstreetmap.org https://accounts.google.com${storageOrigin}${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://api.cloudinary.com https://nominatim.openstreetmap.org https://accounts.google.com https://graph.facebook.com https://www.facebook.com${storageOrigin}${isDev ? " ws:" : ""}`,
   `media-src 'self' blob: https://res.cloudinary.com${storageOrigin}`,
-  "frame-src https://www.openstreetmap.org https://accounts.google.com",
+  "frame-src https://www.openstreetmap.org https://accounts.google.com https://www.facebook.com https://web.facebook.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

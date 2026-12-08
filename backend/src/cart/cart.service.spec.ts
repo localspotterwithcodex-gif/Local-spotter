@@ -128,6 +128,7 @@ describe('CartService', () => {
       expect(result.items[1].unitPrice).toBe(12);
       expect(result.items[1].total).toBe(12);
       expect(result.subtotal).toBe(21);
+      expect(result.serviceFee).toBe(1); // once per checkout, not per store
       expect(result.groups).toHaveLength(2);
       expect(result.groups[0]).toMatchObject({ business: { id: 'bus-1' }, subtotal: 9 });
       expect(result.groups[0].fulfilmentOptions.shipping).toMatchObject({ enabled: true, fee: 4.95 });

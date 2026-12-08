@@ -35,7 +35,7 @@ export default function AdminChatReportsPage() {
       <div className="space-y-6 max-w-5xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA] flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.chatReports")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.chatReports")}</h1>
             <p className="text-xs text-ls-muted">{t("adminx.chat.subtitle")}</p>
           </div>
           <select
@@ -63,7 +63,7 @@ export default function AdminChatReportsPage() {
             {reports.map((r) => (
               <li key={r.id} className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold text-[#111111]">
+                  <span className="font-bold text-ls-navy">
                     {r.businessName} · {r.consumerName}
                   </span>
                   <span className="text-ls-muted">
@@ -71,7 +71,7 @@ export default function AdminChatReportsPage() {
                   </span>
                 </div>
                 {r.messageSnapshot !== null && (
-                  <blockquote className="bg-[#F9F9F9] rounded-xl p-3 text-[#111111] whitespace-pre-wrap break-words">
+                  <blockquote className="bg-ls-bg rounded-xl p-3 text-ls-navy whitespace-pre-wrap break-words">
                     {r.messageSnapshot || "—"}
                   </blockquote>
                 )}
@@ -90,7 +90,7 @@ export default function AdminChatReportsPage() {
                     <button
                       disabled={action.busyId !== null}
                       onClick={() => action.run(r.id, () => adminApi.resolveChatReport(r.id, "RESOLVED", notes[r.id]))}
-                      className="font-bold text-[#3B9B52] disabled:opacity-50"
+                      className="font-bold text-[#1F6633] disabled:opacity-50"
                     >
                       {t("adminx.chat.resolve")}
                     </button>

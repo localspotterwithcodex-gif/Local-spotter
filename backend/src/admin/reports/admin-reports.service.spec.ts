@@ -53,7 +53,9 @@ describe('AdminReportsService reconciliation', () => {
         ledger.filter((r) => within(r.createdAt, where) && (!where.businessId || (where.businessId.in ?? [where.businessId]).includes(r.businessId))),
       ),
     },
-    payment: { aggregate: jest.fn(async () => ({ _sum: { amount: 57 }, _count: 1 })) },
+    payment: {
+      aggregate: jest.fn(async ({ where }: any) => (where.purpose === 'PRODUCT_ORDER' ? { _sum: { amount: 3 }, _count: 3 } : { _sum: { amount: 57 }, _count: 1 })),
+    },
     payout: {
       aggregate: jest.fn(async ({ where }: any) => (where.status ? { _sum: { amount: null }, _count: 0 } : { _sum: { amount: 45 }, _count: 1 })),
       findMany: jest.fn(async () => [{ businessId: 'b', status: 'PENDING', amount: 45 }]),
@@ -77,7 +79,8 @@ describe('AdminReportsService reconciliation', () => {
       expect(m[k]).toBe(shops.items.reduce((t, i) => t + i[k], 0));
     }
     expect(m).toMatchObject({ orders: 2, workshopBookings: 1, grossSalesCents: 20000, refundsCents: 3000, commissionCents: 1100, netOwedCents: 15900 });
-    expect(m).toMatchObject({ subscriptionRevenueCents: 5700, payoutsCreated: { count: 1, cents: 4500 }, netPlatformRevenueCents: 6800 });
+    expect(m).toMatchObject({ subscriptionRevenueCents: 5700, serviceFees: 3, serviceFeeRevenueCents: 300, payoutsCreated: { count: 1, cents: 4500 } });
+    expect(m.netPlatformRevenueCents).toBe(1100 + 5700 + 300); // commission + subscriptions + service fees
     expect(shops.items.map((i) => i.commissionRateBps)).toEqual([500, 1000]); // plan rate, else the platform default
     expect(shops.items[1]).toMatchObject({ payoutStatus: 'PENDING', payoutCents: 4500, orders: 0 });
   });

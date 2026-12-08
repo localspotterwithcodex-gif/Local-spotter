@@ -1,3 +1,6 @@
+/** LocalSpotter service fee in EUR, charged once per product checkout (workshops and subscriptions excluded). */
+export const SERVICE_FEE_EUR = 1;
+
 /**
  * Flat delivery fee in EUR, configured with FLAT_SHIPPING_FEE (default 0).
  * Single source of truth for the cart preview and the order total so they never disagree.

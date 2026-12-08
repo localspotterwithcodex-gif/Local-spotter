@@ -72,7 +72,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
         <div className="flex items-center justify-between pb-4 border-b border-[#EAEAEA]">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-ls-accent-text" />
-            <h2 className="text-lg font-bold font-rubik text-[#111111]">
+            <h2 className="text-lg font-bold font-rubik text-ls-navy">
               {mode === "shoproutes" ? t("catmodal.chooseCity") : t("catmodal.popular")}
             </h2>
           </div>
@@ -81,7 +81,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
             aria-label={t("common.close")}
             className="p-2 rounded-full hover:bg-[#EAEAEA] transition-colors"
           >
-            <X className="w-5 h-5 text-[#111111]" />
+            <X className="w-5 h-5 text-ls-navy" />
           </button>
         </div>
 
@@ -112,7 +112,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                       onSelectCity?.(city);
                       onClose();
                     }}
-                    className="flex items-center gap-2 p-3 rounded-xl bg-[#F9F9F9] hover:bg-[#FAE2F0] hover:text-ls-accent-text border border-[#EAEAEA] text-xs font-bold text-[#111111] transition-all text-left"
+                    className="flex items-center gap-2 p-3 rounded-xl bg-ls-bg hover:bg-ls-pink-light hover:text-ls-accent-text border border-[#EAEAEA] text-xs font-bold text-ls-navy transition-all text-left"
                   >
                     <MapPin className="w-4 h-4 text-[#54D1CA] shrink-0" />
                     <span className="truncate">{city}</span>
@@ -135,7 +135,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                       onSelectCategory?.(cat.value);
                       onClose();
                     }}
-                    className="p-3 rounded-xl bg-[#F9F9F9] hover:bg-[#FAE2F0] hover:text-ls-accent-text border border-[#EAEAEA] text-xs font-bold text-[#111111] transition-all text-center"
+                    className="p-3 rounded-xl bg-ls-bg hover:bg-ls-pink-light hover:text-ls-accent-text border border-[#EAEAEA] text-xs font-bold text-ls-navy transition-all text-center"
                   >
                     {t(cat.labelKey)}
                   </button>
@@ -167,7 +167,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
                         onSelectCategory?.(cat.name);
                         onClose();
                       }}
-                      className="p-3 rounded-xl bg-[#F9F9F9] hover:bg-[#FAE2F0] hover:text-ls-accent-text border border-[#EAEAEA] text-xs font-bold text-[#111111] transition-all text-center"
+                      className="p-3 rounded-xl bg-ls-bg hover:bg-ls-pink-light hover:text-ls-accent-text border border-[#EAEAEA] text-xs font-bold text-ls-navy transition-all text-center"
                     >
                       {cat.name}
                     </button>

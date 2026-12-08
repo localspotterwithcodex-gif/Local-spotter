@@ -177,6 +177,7 @@ export class ProductsService {
             city: true,
             latitude: true,
             longitude: true,
+            logoAsset: { select: { url: true } },
           },
         },
       },
@@ -254,6 +255,7 @@ export class ProductsService {
         business: {
           include: {
             subscription: { include: { plan: true } },
+            logoAsset: { select: { url: true } },
           },
         },
       },

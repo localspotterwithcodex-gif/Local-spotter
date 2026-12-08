@@ -82,13 +82,13 @@ export default function OwnerSubscriptionPage() {
 
   const header = (
     <>
-      <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+      <Link href="/owner" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
         <ArrowLeft className="w-4 h-4" />
         {t("ownerx.backToDashboard")}
       </Link>
 
       <div>
-        <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("ownerx.sub.title")}</h1>
+        <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("ownerx.sub.title")}</h1>
         <p className="text-xs text-ls-muted">{t("ownerx.sub.subtitle")}</p>
       </div>
     </>
@@ -137,7 +137,7 @@ export default function OwnerSubscriptionPage() {
         {(actionError || notice) && (
           <div
             className={`p-3 text-xs font-bold rounded-xl flex items-center gap-2 ${
-              actionError ? "bg-[#F2D9DE] text-[#E54666]" : "bg-[#FAE2F0] text-[#790166]"
+              actionError ? "bg-[#F2D9DE] text-[#A3243F]" : "bg-ls-pink-light text-ls-pink-text"
             }`}
           >
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -146,9 +146,9 @@ export default function OwnerSubscriptionPage() {
         )}
 
         {/* Current Subscription Banner */}
-        <div className="bg-white p-6 rounded-3xl border border-[#FAE2F0] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white p-6 rounded-3xl border border-ls-pink-light shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAE2F0] text-ls-accent-text flex items-center justify-center font-bold text-2xl">
+            <div className="w-14 h-14 rounded-2xl bg-ls-pink-light text-ls-accent-text flex items-center justify-center font-bold text-2xl">
               <Crown className="w-7 h-7" />
             </div>
             <div>
@@ -156,7 +156,7 @@ export default function OwnerSubscriptionPage() {
                 <>
                   <span
                     className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full inline-block mb-1 ${
-                      isActive ? "bg-[#CBF5D5] text-[#3B9B52]" : "bg-[#F2D9DE] text-[#E54666]"
+                      isActive ? "bg-[#CBF5D5] text-[#1F6633]" : "bg-[#F2D9DE] text-[#A3243F]"
                     }`}
                   >
                     {isActive
@@ -167,7 +167,7 @@ export default function OwnerSubscriptionPage() {
                           ? t("ownerx.sub.statusPastDue")
                           : t("ownerx.sub.statusInactive")}
                   </span>
-                  <h2 className="text-lg font-bold font-rubik text-[#111111]">
+                  <h2 className="text-lg font-bold font-rubik text-ls-navy">
                     {currentPlan
                       ? t("ownerx.sub.planWithPrice", { name: currentPlan.name, price: f.currency(currentPlan.monthlyPrice) })
                       : sub.planSlug}
@@ -180,7 +180,7 @@ export default function OwnerSubscriptionPage() {
                 </>
               ) : (
                 <>
-                  <h2 className="text-lg font-bold font-rubik text-[#111111]">{t("ownerx.sub.none")}</h2>
+                  <h2 className="text-lg font-bold font-rubik text-ls-navy">{t("ownerx.sub.none")}</h2>
                   <p className="text-xs text-ls-muted">{t("ownerx.sub.noneDesc")}</p>
                 </>
               )}
@@ -205,22 +205,22 @@ export default function OwnerSubscriptionPage() {
                 <div
                   key={plan.id}
                   className={`bg-white rounded-3xl p-6 border-2 flex flex-col justify-between ${
-                    isCurrent ? "border-[#FA1EFF] shadow-md" : "border-[#EAEAEA]"
+                    isCurrent ? "border-ls-pink shadow-md" : "border-[#EAEAEA]"
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <h3 className="text-base font-bold font-rubik text-[#111111]">{plan.name}</h3>
+                      <h3 className="text-base font-bold font-rubik text-ls-navy">{plan.name}</h3>
                       {isCurrent && (
-                        <span className="text-[10px] font-bold bg-[#FA1EFF] text-white px-2 py-0.5 rounded-full">
+                        <span className="text-[10px] font-bold bg-ls-pink text-ls-navy px-2 py-0.5 rounded-full">
                           {t("ownerx.sub.current")}
                         </span>
                       )}
                     </div>
-                    <div className="text-2xl font-extrabold text-[#111111]">
+                    <div className="text-2xl font-extrabold text-ls-navy">
                       {f.currency(plan.monthlyPrice)} <span className="text-xs text-ls-muted font-normal">{t("ownerx.sub.perMonthShort")}</span>
                     </div>
-                    <ul className="space-y-1.5 pt-2 border-t border-[#F9F9F9]">
+                    <ul className="space-y-1.5 pt-2 border-t border-ls-line">
                       {(PLAN_FEATURE_KEYS[plan.slug]?.map((k) => t(k)) ?? plan.features).map((feature, i) => (
                         <li key={i} className="text-xs text-[#555555] flex items-center gap-1.5">
                           <Check className="w-3.5 h-3.5 text-ls-accent-text shrink-0" />

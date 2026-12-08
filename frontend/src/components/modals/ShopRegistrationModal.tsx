@@ -181,7 +181,7 @@ const EMPTY_FORM: FormState = {
 function Field({ label, required, error, children }: { label: string; required?: boolean; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-bold text-[#111111]">
+      <label className="mb-1.5 block text-sm font-bold text-ls-navy">
         {label}
         {required && <span className="ml-1 text-ls-accent-text">*</span>}
       </label>
@@ -192,7 +192,7 @@ function Field({ label, required, error, children }: { label: string; required?:
 }
 
 const inputClass =
-  "w-full min-h-12 rounded-xl border border-transparent bg-[#EAEAEA] px-4 py-3 text-sm text-[#111111] placeholder:text-[#B7B7B7] outline-none transition-all focus:border-[#FA1EFF] focus:bg-white focus:ring-2 focus:ring-[#FA1EFF]/25";
+  "w-full min-h-12 rounded-xl border border-transparent bg-[#EAEAEA] px-4 py-3 text-sm text-ls-navy placeholder:text-[#B7B7B7] outline-none transition-all focus:border-ls-pink focus:bg-white focus:ring-2 focus:ring-ls-pink/25";
 
 function TextField({
   value,
@@ -256,14 +256,14 @@ function OptionGrid({
             aria-pressed={active}
             className={`flex min-h-11 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm leading-snug transition-colors ${
               active
-                ? "border-[#FA1EFF] bg-[#FAE2F0] text-[#111111]"
-                : "border-transparent bg-[#F5F5F5] text-[#111111] hover:border-[#F5CEE6]"
+                ? "border-ls-pink bg-ls-pink-light text-ls-navy"
+                : "border-transparent bg-[#F5F5F5] text-ls-navy hover:border-ls-pink-light-hover"
             }`}
           >
             <span
               className={`grid h-4 w-4 shrink-0 place-items-center border ${
                 multi ? "rounded-[4px]" : "rounded-full"
-              } ${active ? "border-[#FA1EFF] bg-[#FA1EFF]" : "border-[#B7B7B7]"}`}
+              } ${active ? "border-ls-pink bg-ls-pink" : "border-[#B7B7B7]"}`}
             >
               {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
             </span>
@@ -465,7 +465,7 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-[#EAEAEA] bg-[#FCE1F0] px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#FA1EFF] text-white">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-ls-pink text-ls-navy">
               <Store className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -487,8 +487,8 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
         <div className="overflow-y-auto px-6 py-6">
           {done ? (
             <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-[#FA1EFF] text-2xl text-white">✓</span>
-              <h3 className="font-rubik text-lg font-bold text-[#111111]">{copy.successTitle}</h3>
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-ls-pink text-2xl text-ls-navy">✓</span>
+              <h3 className="font-rubik text-lg font-bold text-ls-navy">{copy.successTitle}</h3>
               <p className="max-w-sm text-sm text-[#5B5B5B]">{copy.successBody}</p>
               <Button variant="primary" size="md" className="mt-3" onClick={handleClose}>
                 {copy.close}
@@ -503,9 +503,9 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
                     <span
                       className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
                         index === step
-                          ? "bg-[#FA1EFF] text-white"
+                          ? "bg-ls-pink text-ls-navy"
                           : index < step
-                          ? "bg-[#FBBC3E] text-white"
+                          ? "bg-[#FBBC3E] text-ls-navy"
                           : "bg-[#EAEAEA] text-ls-muted"
                       }`}
                     >
@@ -516,7 +516,7 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
                 ))}
               </ol>
               <div>
-                <h3 className="font-rubik text-lg font-bold text-[#111111]">{copy.steps[step].title}</h3>
+                <h3 className="font-rubik text-lg font-bold text-ls-navy">{copy.steps[step].title}</h3>
                 <p className="text-sm text-[#5B5B5B]">{copy.steps[step].subtitle}</p>
               </div>
 
@@ -579,7 +579,7 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
 
               {step === 2 && (
                 <div className="space-y-6">
-                  <p className="rounded-2xl border border-[#F5CEE6] bg-[#FCE1F0]/50 p-4 text-sm leading-relaxed text-[#5B5B5B]">
+                  <p className="rounded-2xl border border-ls-pink-light-hover bg-[#FCE1F0]/50 p-4 text-sm leading-relaxed text-[#5B5B5B]">
                     {copy.info.localSpotter}
                   </p>
                   <Field label={copy.fields.pilotInterest} required error={errors.pilotInterest}>
@@ -595,7 +595,7 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
                     </Field>
                   )}
                   <div className="space-y-5 border-t border-[#EAEAEA] pt-5">
-                    <h4 className="font-rubik text-sm font-bold text-[#111111]">{copy.sections.pricing}</h4>
+                    <h4 className="font-rubik text-sm font-bold text-ls-navy">{copy.sections.pricing}</h4>
                     <Field label={copy.fields.monthlyPrice}>
                       <OptionGrid options={MONTHLY_PRICES} selected={[form.monthlyPrice]} onSelect={(v) => set("monthlyPrice", v)} label={optionLabel} />
                     </Field>
@@ -604,7 +604,7 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
                     </Field>
                   </div>
                   <div className="space-y-5 border-t border-[#EAEAEA] pt-5">
-                    <h4 className="font-rubik text-sm font-bold text-[#111111]">{copy.sections.routes}</h4>
+                    <h4 className="font-rubik text-sm font-bold text-ls-navy">{copy.sections.routes}</h4>
                     <p className="text-xs text-ls-muted">{copy.info.routes}</p>
                     <Field label={copy.fields.routeInterest}>
                       <OptionGrid options={ROUTE_INTEREST} selected={[form.routeInterest]} onSelect={(v) => set("routeInterest", v)} label={optionLabel} />
@@ -619,7 +619,7 @@ export const ShopRegistrationModal: React.FC<ShopRegistrationModalProps> = ({
                     )}
                   </div>
                   <div className="space-y-3 border-t border-[#EAEAEA] pt-5">
-                    <h4 className="font-rubik text-sm font-bold text-[#111111]">{copy.sections.challenge}</h4>
+                    <h4 className="font-rubik text-sm font-bold text-ls-navy">{copy.sections.challenge}</h4>
                     <TextField textarea rows={4} value={form.biggestChallenge} onChange={(v) => set("biggestChallenge", v)} placeholder={copy.placeholders.challenge} />
                   </div>
                 </div>

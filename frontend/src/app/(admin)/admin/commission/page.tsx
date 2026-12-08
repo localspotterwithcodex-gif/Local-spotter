@@ -41,7 +41,7 @@ function PlanRow({ plan, defaultBps, onSaved }: { plan: AdminPlanCommission; def
     <li className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-bold text-[#111111]">{plan.name}</p>
+          <p className="text-sm font-bold text-ls-navy">{plan.name}</p>
           <p className="text-[11px] text-ls-muted">{f.currency(plan.monthlyPrice)} / {t("adminx.commission.month")}</p>
         </div>
         <p className="text-xs text-[#555555]">
@@ -57,7 +57,7 @@ function PlanRow({ plan, defaultBps, onSaved }: { plan: AdminPlanCommission; def
             onChange={(e) => setText(e.target.value)}
             placeholder={t("adminx.commission.defaultPlaceholder")}
             aria-invalid={invalid}
-            className="mt-1 block w-40 h-9 rounded-lg bg-[#EAEAEA] px-3 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="mt-1 block w-40 h-9 rounded-lg bg-[#EAEAEA] px-3 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-ls-pink"
           />
         </label>
         <Button variant="primary" size="sm" isLoading={action.busyId === plan.id} disabled={action.busyId !== null} onClick={save}>
@@ -78,7 +78,7 @@ export default function AdminCommissionPage() {
     <AdminLayout>
       <div className="space-y-6 max-w-3xl mx-auto">
         <div className="pb-2 border-b border-[#EAEAEA]">
-          <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("admin.commission")}</h1>
+          <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("admin.commission")}</h1>
           <p className="text-xs text-ls-muted">{t("adminx.commission.subtitle")}</p>
         </div>
         {error ? (

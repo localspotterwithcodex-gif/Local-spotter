@@ -19,6 +19,7 @@ import { quoteFulfilment, requiresAddress } from './fulfilment';
 import { ConfigService } from '@nestjs/config';
 import { SmsService, phoneLast4 } from '../sms/sms.service';
 import { normalizeMobile } from '../common/phone';
+import { SERVICE_FEE_EUR } from '../common/config/shipping';
 import { orderSmsPurpose, orderSmsText } from './order-sms';
 
 /** Payment states in which a store may see and process an order. */
@@ -220,7 +221,7 @@ export class OrdersService {
         });
       }
 
-      await tx.customerOrder.update({ where: { id: customerOrder.id }, data: { totalAmount: Math.round(grandTotal * 100) / 100 } });
+      await tx.customerOrder.update({ where: { id: customerOrder.id }, data: { serviceFee: SERVICE_FEE_EUR, totalAmount: Math.round((grandTotal + SERVICE_FEE_EUR) * 100) / 100 } });
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
       return tx.customerOrder.findUnique({
@@ -282,7 +283,7 @@ export class OrdersService {
           business: {
             select: { id: true, name: true, slug: true, city: true },
           },
-          customerOrder: { select: { id: true, orderNumber: true, paymentStatus: true, totalAmount: true } },
+          customerOrder: { select: { id: true, orderNumber: true, paymentStatus: true, totalAmount: true, serviceFee: true } },
           items: true,
         },
       }),
@@ -384,7 +385,7 @@ export class OrdersService {
             phone: true,
           },
         },
-        customerOrder: { select: { id: true, orderNumber: true, paymentStatus: true, totalAmount: true } },
+        customerOrder: { select: { id: true, orderNumber: true, paymentStatus: true, totalAmount: true, serviceFee: true } },
         items: true,
         statusEvents: { orderBy: { createdAt: 'asc' } },
       },

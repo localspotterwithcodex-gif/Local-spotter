@@ -361,6 +361,26 @@ describe('ShopRoutesService', () => {
       ).rejects.toThrow(ForbiddenException);
     });
 
+    it('hides a published route from the public once the shop plan no longer includes Shoproutes', async () => {
+      prisma.shopRoute.findUnique.mockResolvedValue({ ...mockRoute, status: 'PUBLISHED', deletedAt: null, stops: [] });
+      prisma.shopRoute.count.mockResolvedValue(0); // fails the public filter (plan, shop status, subscription)
+      await expect(service.getRouteById('route-1')).rejects.toThrow(ForbiddenException);
+      expect(prisma.shopRoute.count.mock.calls[0][0].where).toMatchObject({ id: 'route-1', status: 'PUBLISHED' });
+    });
+
+    it('serves the walking path of a public route (straight lines without a routing key)', async () => {
+      prisma.shopRoute.findUnique.mockResolvedValue({
+        ...mockRoute, status: 'PUBLISHED', deletedAt: null,
+        stops: [{ latitude: '52.38', longitude: '4.63' }, { latitude: 0, longitude: 0 }, { latitude: '52.39', longitude: '4.64' }],
+      });
+      prisma.shopRoute.count.mockResolvedValue(1);
+      const prev = process.env.OPENROUTESERVICE_API_KEY;
+      delete process.env.OPENROUTESERVICE_API_KEY;
+      const path = await service.getRoutePath('route-1');
+      if (prev !== undefined) process.env.OPENROUTESERVICE_API_KEY = prev;
+      expect(path).toEqual({ source: 'straight', points: [{ lat: 52.38, lng: 4.63 }, { lat: 52.39, lng: 4.64 }], distanceKm: null, durationMinutes: null });
+    });
+
     it('should allow owner to view draft route', async () => {
       prisma.shopRoute.findUnique.mockResolvedValue(mockDraftRoute);
       prisma.businessOwnerProfile.findUnique.mockResolvedValue(mockOwnerProfile);

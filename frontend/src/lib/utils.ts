@@ -30,3 +30,11 @@ export function formatShortDate(dateString: string, locale: "en" | "nl" = "nl"):
   const day = date.getDate().toString();
   return { month, day };
 }
+
+/** Design HTML placeholder tints: a stable pastel per id, for items without a photo. */
+const PASTELS = ["bg-ls-peach", "bg-ls-sage", "bg-ls-sand", "bg-ls-butter", "bg-ls-slate", "bg-ls-lilac", "bg-ls-mint", "bg-ls-pink-light"] as const;
+export function pastelFor(id: string): (typeof PASTELS)[number] {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0;
+  return PASTELS[Math.abs(h) % PASTELS.length];
+}

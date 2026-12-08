@@ -64,16 +64,16 @@ export default function TeamPage() {
   return (
     <OwnerLayout>
       <div className="max-w-[640px] mx-auto space-y-4">
-        <Link href="/owner/settings" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-[#111111]">
+        <Link href="/owner/settings" className="flex w-fit ml-auto items-center gap-1.5 text-xs font-bold text-ls-muted hover:text-ls-navy">
           <ArrowLeft className="w-4 h-4" /> {t("manage.nav.settings")}
         </Link>
-        <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("team.title")}</h1>
+        <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("team.title")}</h1>
         <p className="text-xs text-[#555555]">{t("team.intro")}</p>
 
         <form onSubmit={invite} className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3">
           <Input label={t("team.email")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <div className="space-y-1.5">
-            <label htmlFor="team-role" className="text-sm font-bold text-[#111111]">{t("team.role")}</label>
+            <label htmlFor="team-role" className="text-sm font-bold text-ls-navy">{t("team.role")}</label>
             <select
               id="team-role"
               value={role}
@@ -85,7 +85,7 @@ export default function TeamPage() {
             </select>
           </div>
           {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
-          {notice && <p role="status" className="text-xs text-[#3B9B52]">{notice}</p>}
+          {notice && <p role="status" className="text-xs text-[#1F6633]">{notice}</p>}
           <Button type="submit" variant="primary" isLoading={busy}>{t("team.invite")}</Button>
         </form>
 
@@ -100,7 +100,7 @@ export default function TeamPage() {
             {(team.data ?? []).map((m) => (
               <li key={m.id} className="bg-white rounded-2xl border border-[#EAEAEA] p-3 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
-                  <p className="font-bold text-[#121F3E] truncate">{m.email}</p>
+                  <p className="font-bold text-ls-navy truncate">{m.email}</p>
                   <p className="text-ls-muted">
                     {m.role === "MANAGER" ? t("staff.roleManager") : t("staff.roleStaff")} ·{" "}
                     {m.status === "ACTIVE" ? t("team.active") : t("team.pending", { date: m.inviteExpiresAt ? f.date(m.inviteExpiresAt) : "" })}

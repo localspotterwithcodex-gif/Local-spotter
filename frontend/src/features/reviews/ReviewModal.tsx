@@ -67,12 +67,12 @@ export function ReviewModal({ item, onClose, onSubmitted }: Props) {
       <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-xl space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="review-title" className="text-base font-bold font-rubik text-[#111111]">
+            <h2 id="review-title" className="text-base font-bold font-rubik text-ls-navy">
               {done ? t("manage.review.thanksTitle") : t("manage.review.title")}
             </h2>
             <p className="text-xs text-ls-muted truncate">{item.businessName} · {item.label}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t("common.close")} className="text-ls-muted hover:text-[#111111]">
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="text-ls-muted hover:text-ls-navy">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -80,8 +80,8 @@ export function ReviewModal({ item, onClose, onSubmitted }: Props) {
         {done ? (
           <div className="text-center space-y-3 py-2">
             <CheckCircle2 className="w-12 h-12 mx-auto text-[#2E9E6B]" />
-            <p className="text-sm font-bold text-[#111111]">{t("manage.review.thanks")}</p>
-            {mediaNote && <p className="text-xs text-[#E54666]">{t("manage.review.mediaPartly")} {mediaNote}</p>}
+            <p className="text-sm font-bold text-ls-navy">{t("manage.review.thanks")}</p>
+            {mediaNote && <p className="text-xs text-[#A3243F]">{t("manage.review.mediaPartly")} {mediaNote}</p>}
             <Button variant="primary" fullWidth onClick={onClose}>{t("common.close")}</Button>
           </div>
         ) : (
@@ -99,7 +99,7 @@ export function ReviewModal({ item, onClose, onSubmitted }: Props) {
                   onClick={() => setRating(n)}
                   className="p-1"
                 >
-                  <Star className={`w-9 h-9 ${n <= shown ? "text-[#D4B011] fill-[#D4B011]" : "text-[#DADADA]"}`} />
+                  <Star className={`w-9 h-9 ${n <= shown ? "text-ls-yellow fill-ls-yellow" : "text-[#DADADA]"}`} />
                 </button>
               ))}
             </div>
@@ -109,11 +109,11 @@ export function ReviewModal({ item, onClose, onSubmitted }: Props) {
               maxLength={1000}
               rows={3}
               placeholder={t("manage.review.placeholder")}
-              className="w-full rounded-2xl border border-[#EAEAEA] bg-[#F9F9F9] p-3 text-xs outline-none focus:border-[#FA1EFF]"
+              className="w-full rounded-2xl border border-[#EAEAEA] bg-ls-bg p-3 text-xs outline-none focus:border-ls-pink"
             />
             {mediaOn && (
               <label className="block text-xs text-ls-muted space-y-1">
-                <span className="font-bold text-[#111111]">{t("manage.review.media")}</span>
+                <span className="font-bold text-ls-navy">{t("manage.review.media")}</span>
                 <input
                   type="file"
                   multiple
@@ -124,7 +124,7 @@ export function ReviewModal({ item, onClose, onSubmitted }: Props) {
                 <span className="block text-[11px]">{t("manage.review.mediaHelp")}</span>
               </label>
             )}
-            {error && <p role="alert" className="text-xs font-bold text-[#E54666]">{error}</p>}
+            {error && <p role="alert" className="text-xs font-bold text-[#A3243F]">{error}</p>}
             <div className="flex gap-2">
               <Button variant="outline" fullWidth disabled={busy} onClick={onClose}>{t("manage.review.later")}</Button>
               <Button variant="primary" fullWidth isLoading={busy} onClick={() => void submit()}>{t("manage.review.send")}</Button>

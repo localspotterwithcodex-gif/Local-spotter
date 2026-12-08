@@ -60,7 +60,7 @@ interface AuthContextType {
   /** Admin login step 2: authenticator or recovery code. */
   verifyMfa: (mfaToken: string, code: string) => Promise<User>;
   /** Signs in / up with a Google ID token. `role` is only needed for a brand-new account. */
-  socialLogin: (provider: "google", token: string, role?: UserRole) => Promise<User>;
+  socialLogin: (provider: "google" | "facebook", token: string, role?: UserRole) => Promise<User>;
   /** Creates the account (phone already verified) and signs it in. */
   register: (payload: RegisterPayload) => Promise<User>;
   /** Starts a password-less guest session for checkout (after the visitor accepted the terms). */
@@ -130,7 +130,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await apiClient.post("/auth/login/otp/resend", { otpToken });
   }, []);
 
-  const socialLogin = useCallback(async (provider: "google", token: string, role?: UserRole) => {
+  const socialLogin = useCallback(async (provider: "google" | "facebook", token: string, role?: UserRole) => {
     const res = await apiClient.post<{ user: BackendUser }>("/auth/social", { provider, token, role });
     const mapped = mapBackendUser(res.user);
     setUser(mapped);
@@ -184,7 +184,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const finish = () => {
       setUser(null);
       if (typeof window !== "undefined") {
-        document.cookie = "ls_guest=; path=/; max-age=0";
         window.location.assign("/login");
       }
     };

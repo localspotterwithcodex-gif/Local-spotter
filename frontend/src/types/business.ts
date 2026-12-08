@@ -10,6 +10,8 @@ export interface BusinessLocation {
   province: string;
   postalCode?: string;
   country: string;
+  /** One readable line ("Zijlstraat 41, 2011 TL Haarlem"): the shop's own free-text address, completed with the city when it lacks it. */
+  addressLine: string;
 }
 
 export interface BusinessHours {

@@ -45,13 +45,14 @@ export const Badge: React.FC<BadgeProps> = ({
   }
 
   const variantStyles = {
-    processing: "bg-[#F2D9DE] text-[#E54666]",
-    completed: "bg-[#CBF5D5] text-[#3B9B52]",
-    ontheway: "bg-[#F0E9DF] text-[#E8A74A]",
-    cancelled: "bg-[#D9DFF2] text-[#344DB1]",
-    new: "bg-[#E8D1ED] text-[#C04BDA]",
-    default: "bg-[#EAEAEA] text-[#111111]",
-    pink: "bg-[#FAE2F0] text-ls-accent-text",
+    // Figma tints with text darkened to pass WCAG AA.
+    processing: "bg-[#F2D9DE] text-[#A3243F]",
+    completed: "bg-[#CBF5D5] text-[#1F6633]",
+    ontheway: "bg-[#F0E9DF] text-[#7F5210]",
+    cancelled: "bg-[#D9DFF2] text-[#2E449E]",
+    new: "bg-[#E8D1ED] text-[#7E2A92]",
+    default: "bg-[#EEF0F4] text-ls-navy",
+    pink: "bg-ls-pink-light text-ls-accent-text",
   };
 
   return (

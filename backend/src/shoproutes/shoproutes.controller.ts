@@ -52,6 +52,14 @@ export class ShopRoutesController {
     return this.shopRoutesService.getRouteById(routeId, req?.user);
   }
 
+  @UseGuards(OptionalJwtAuthGuard)
+  @Get('shop-routes/:routeId/path')
+  @ApiOperation({ summary: 'Walking line through the stops of a route (straight lines when no routing provider is configured)' })
+  @ApiResponse({ status: 200, description: 'Points of the line, its source, and walking distance/time when known.' })
+  async getRoutePath(@Param('routeId') routeId: string, @Req() req: any) {
+    return this.shopRoutesService.getRoutePath(routeId, req?.user);
+  }
+
   @Get('maps/businesses')
   @ApiOperation({ summary: 'Get map markers for eligible businesses' })
   @ApiResponse({ status: 200, description: 'List of eligible businesses for map.' })

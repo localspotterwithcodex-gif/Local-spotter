@@ -102,13 +102,13 @@ describe('PaymentsService', () => {
       workshopBooking: { findUnique: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
       businessSubscription: { findUnique: jest.fn(), update: jest.fn() },
       business: { findUnique: jest.fn() },
-      payment: { findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn(), updateMany: jest.fn() },
+      payment: { findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn(), create: jest.fn(), update: jest.fn(), updateMany: jest.fn(), count: jest.fn() },
       businessLedgerEntry: { findMany: jest.fn(), findFirst: jest.fn(), findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
       auditLog: { findFirst: jest.fn(), create: jest.fn() },
       $queryRaw: jest.fn(),
       $executeRaw: jest.fn().mockResolvedValue(1),
     };
-    prisma.$transaction = jest.fn(async (cb: (tx: unknown) => unknown) => cb(prisma));
+    prisma.$transaction = jest.fn(async (cb: any) => (Array.isArray(cb) ? Promise.all(cb) : cb(prisma)));
     prisma.business.findUnique.mockImplementation(async ({ where }: { where: { id: string } }) =>
       [businessA, businessB].find((b) => b.id === where.id) ?? null,
     );
@@ -395,6 +395,32 @@ describe('PaymentsService', () => {
       expect(prisma.order.update).toHaveBeenCalledWith({ where: { id: 'order-1' }, data: { paymentStatus: PaymentStatus.REFUNDED } });
     });
 
+    it('refunds the service fee once every shop part of the checkout is fully refunded', async () => {
+      prisma.payment.findUnique.mockResolvedValue({ ...basePayment, customerOrderId: 'co-1' });
+      prisma.businessLedgerEntry.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ amountCents: -10000 }]);
+      prisma.order.findMany = jest.fn().mockResolvedValue([{ paymentStatus: PaymentStatus.REFUNDED }]);
+      prisma.payment.count.mockResolvedValue(0);
+      prisma.payment.findFirst.mockResolvedValue({ id: 'pay-fee', amount: 1, currency: 'EUR', providerTransactionId: 'cs_test_123' });
+
+      await service.processRefund('pay-1', admin, { amount: 100 });
+
+      expect(prisma.payment.count).toHaveBeenCalledWith({ where: { customerOrderId: 'co-1', businessId: { not: null }, status: { in: [PaymentStatus.PAID, PaymentStatus.PARTIALLY_REFUNDED] } } });
+      expect(gateway.refund).toHaveBeenLastCalledWith(expect.objectContaining({ paymentId: 'pay-fee', amountCents: 100, idempotencyKey: 'service-fee-pay-fee' }));
+      expect(prisma.payment.updateMany).toHaveBeenCalledWith({ where: { id: 'pay-fee', status: PaymentStatus.PAID }, data: expect.objectContaining({ status: PaymentStatus.REFUNDED }) });
+    });
+
+    it('keeps the service fee while another shop part of the checkout is still paid', async () => {
+      prisma.payment.findUnique.mockResolvedValue({ ...basePayment, customerOrderId: 'co-1' });
+      prisma.businessLedgerEntry.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([{ amountCents: -10000 }]);
+      prisma.order.findMany = jest.fn().mockResolvedValue([{ paymentStatus: PaymentStatus.REFUNDED }, { paymentStatus: PaymentStatus.PAID }]);
+      prisma.payment.count.mockResolvedValue(1);
+
+      await service.processRefund('pay-1', admin, { amount: 100 });
+
+      expect(gateway.refund).toHaveBeenCalledTimes(1); // the shop refund only
+      expect(prisma.payment.findFirst).not.toHaveBeenCalled();
+    });
+
     it('prevents cumulative over-refunding, including in-flight refunds', async () => {
       prisma.businessLedgerEntry.findMany.mockResolvedValue([{ amountCents: -6000 }, { amountCents: -3000 }]);
       await expect(service.processRefund('pay-1', ownerA, { amount: 20 })).rejects.toThrow(/refundable balance \(10\.00 EUR\)/);
@@ -445,6 +471,7 @@ describe('PaymentsService', () => {
       orderNumber: 'LS-ABC',
       consumerProfileId: 'cp-a',
       cancelledAt: null,
+      serviceFee: 0,
       orders: [
         { id: 'order-1', businessId: 'biz-1', totalAmount: 60, status: 'PENDING' },
         { id: 'order-2', businessId: 'biz-2', totalAmount: 40.5, status: 'PENDING' },
@@ -492,6 +519,20 @@ describe('PaymentsService', () => {
       });
       expect(result).toMatchObject({ paymentId: 'pay-1', amount: 100.5, checkoutUrl: 'https://pay.stripe.test/checkout/cs_test_new' });
       expect(prisma.$executeRaw).toHaveBeenCalled(); // advisory lock
+    });
+
+    it('adds the LocalSpotter service fee as one extra row without a shop, after the shop rows', async () => {
+      prisma.customerOrder.findUnique.mockResolvedValue({ ...checkout, serviceFee: 1 });
+      let n = 0;
+      prisma.payment.create.mockImplementation(async ({ data }: any) => ({ id: `pay-${++n}`, createdAt: new Date(), ...data }));
+
+      const result = await service.createPaymentIntent(consumerA, intent(PaymentPurpose.PRODUCT_ORDER, 'co-1'));
+
+      expect(gateway.createPayment).toHaveBeenCalledWith(expect.objectContaining({ amountCents: 10150, metadata: expect.objectContaining({ paymentId: 'pay-1' }) }));
+      expect(prisma.payment.create).toHaveBeenCalledTimes(3);
+      expect(prisma.payment.create.mock.calls[2][0].data).toMatchObject({ customerOrderId: 'co-1', businessId: null, amount: 1 });
+      expect(prisma.payment.create.mock.calls[2][0].data.orderId).toBeUndefined();
+      expect(result).toMatchObject({ paymentId: 'pay-1', amount: 101.5 });
     });
 
     it('only asks to pay for the stores whose order is still active', async () => {

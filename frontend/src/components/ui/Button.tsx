@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "danger";
+  variant?: "primary" | "secondary" | "navy" | "yellow" | "outline" | "ghost" | "danger";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
   fullWidth?: boolean;
@@ -29,21 +29,24 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     // of the crash described in PROMPT.md item 7. Pages that want a submit
     // button must pass type="submit" explicitly (the signup/login/
     // onboarding forms already do).
+    // Logo palette: Pink fills carry Navy text (white on Pink is only 2.3:1).
     const baseStyles =
-      "inline-flex items-center justify-center font-bold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#FA1EFF] disabled:opacity-50 disabled:cursor-not-allowed select-none";
+      "inline-flex items-center justify-center gap-2 font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-ls-navy disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98]";
 
     const variantStyles = {
-      primary: "bg-[#FA1EFF] text-white hover:bg-[#E000EC] active:scale-[0.98]",
-      secondary: "bg-[#FAE2F0] text-ls-accent-text hover:bg-[#F5CEE6] active:scale-[0.98]",
-      outline: "border-2 border-[#FA1EFF] text-ls-accent-text bg-transparent hover:bg-[#FAE2F0]/50",
-      ghost: "text-[#111111] hover:bg-[#EAEAEA]/60",
-      danger: "bg-[#ED4C5C] text-white hover:bg-[#D93B4B]",
+      primary: "bg-ls-pink text-ls-navy hover:bg-ls-pink-hover",
+      secondary: "bg-ls-pink-light text-ls-navy hover:bg-ls-pink-light-hover",
+      navy: "bg-ls-navy text-white hover:bg-[#152744]",
+      yellow: "bg-ls-yellow text-ls-navy hover:bg-[#F4AE22]",
+      outline: "border border-[#D9CCD4] bg-white text-ls-navy hover:border-ls-navy",
+      ghost: "text-ls-navy hover:bg-ls-pink-light/60",
+      danger: "border border-[#EBC3CC] bg-white text-[#A3243F] hover:bg-[#FBEFF2]",
     };
 
     const sizeStyles = {
-      sm: "h-9 px-3 text-xs rounded-md",
-      md: "h-12 px-6 text-sm rounded-lg",
-      lg: "h-14 px-8 text-base rounded-xl",
+      sm: "h-9 px-3.5 text-[13px] rounded-lg",
+      md: "h-12 px-5 text-[15px] rounded-xl",
+      lg: "h-14 px-7 text-base rounded-xl",
     };
 
     return (

@@ -61,7 +61,7 @@ export interface Order {
   fulfilmentMethod: FulfilmentMethod;
   paymentStatus: PaymentState;
   /** The checkout this order belongs to (absent on legacy orders). */
-  customerOrder?: { id: string; orderNumber: string; paymentStatus: PaymentState };
+  customerOrder?: { id: string; orderNumber: string; paymentStatus: PaymentState; serviceFee: number };
   createdAt: string;
   updatedAt: string;
   /** When the order was delivered / picked up (starts the return window). */

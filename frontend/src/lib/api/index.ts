@@ -58,6 +58,8 @@ export interface ServerCart {
   groups: CartGroup[];
   subtotal: number;
   deliveryFee: number;
+  /** LocalSpotter service fee, charged once per checkout. */
+  serviceFee: number;
 }
 interface RawCartItem {
   id: string;
@@ -81,6 +83,7 @@ interface RawCart {
   }[];
   subtotal: number;
   deliveryFee: number;
+  serviceFee?: number;
 }
 
 export interface PaymentIntent {
@@ -625,9 +628,8 @@ export const api = {
 
   // ---------------- WORKSHOPS ----------------
   async getWorkshops(params?: { limit?: number; businessId?: string }): Promise<Workshop[]> {
-    const path = params?.businessId
-      ? `/businesses/${params.businessId}/workshops${qs({ limit: params.limit })}`
-      : `/workshops${qs({ limit: params?.limit })}`;
+    // The public list (one shop's when businessId is given); /businesses/:id/workshops is the owner's own list.
+    const path = `/workshops${qs({ limit: params?.limit, businessId: params?.businessId })}`;
     const res = await apiClient.get<RawWorkshop[] | { data: RawWorkshop[] }>(path);
     return unwrap(res).map(toWorkshop);
   },
@@ -682,6 +684,10 @@ export const api = {
     return raw ? toShoproute(raw) : null;
   },
 
+  /** Walking line through the stops; `source: "straight"` when the server has no routing provider. */
+  getShoproutePath: (id: string) =>
+    apiClient.get<{ source: "openrouteservice" | "straight"; points: { lat: number; lng: number }[]; distanceKm: number | null; durationMinutes: number | null }>(`/shop-routes/${id}/path`),
+
   // ---------------- CART ----------------
   async getCart(): Promise<ServerCart> {
     const raw = await apiClient.get<RawCart>("/cart");
@@ -701,6 +707,7 @@ export const api = {
       business: raw.business,
       subtotal: raw.subtotal,
       deliveryFee: raw.deliveryFee,
+      serviceFee: raw.serviceFee ?? 0,
       items: raw.items.map(toLine),
       groups: (raw.groups ?? []).map((g) => ({
         business: g.business,

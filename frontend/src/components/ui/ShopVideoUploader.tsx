@@ -75,7 +75,7 @@ export function ShopVideoUploader({ value, onChange, label, onBusyChange, busine
 
   return (
     <div className="space-y-2">
-      {label && <span className="text-sm font-bold text-[#111111] block">{label}</span>}
+      {label && <span className="text-sm font-bold text-ls-navy block">{label}</span>}
 
       {value && !uploading && (
         <div className="space-y-2">
@@ -104,7 +104,7 @@ export function ShopVideoUploader({ value, onChange, label, onBusyChange, busine
             {t("manage.video.uploading", { percent: String(Math.round((progress ?? 0) * 100)) })}
           </div>
           <div className="h-2 rounded-full bg-[#EEEEEE] overflow-hidden">
-            <div className="h-full bg-[#111111] transition-[width]" style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} />
+            <div className="h-full bg-ls-navy transition-[width]" style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} />
           </div>
           <button type="button" onClick={() => abortRef.current?.abort()} className="text-xs font-bold text-[#6B6B6B] hover:underline">
             {t("manage.video.cancel")}
@@ -116,7 +116,7 @@ export function ShopVideoUploader({ value, onChange, label, onBusyChange, busine
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex items-center justify-center gap-2 w-full max-w-md rounded-xl border-2 border-dashed border-[#D9D9D9] px-4 py-5 text-sm font-bold text-[#6B6B6B] hover:border-[#111111] hover:text-[#111111] transition-colors"
+          className="flex items-center justify-center gap-2 w-full max-w-md rounded-xl border-2 border-dashed border-[#D9D9D9] px-4 py-5 text-sm font-bold text-[#6B6B6B] hover:border-ls-navy hover:text-ls-navy transition-colors"
         >
           {value ? <Upload size={18} aria-hidden="true" /> : <Film size={18} aria-hidden="true" />}
           {value ? t("manage.video.replace") : t("manage.video.choose")}

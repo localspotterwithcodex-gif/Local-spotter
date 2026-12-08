@@ -48,7 +48,7 @@ export default function BusinessListingPage() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#EAEAEA]">
           <div>
-            <h1 className="text-xl font-bold font-rubik text-[#111111]">{t("shops.title")}</h1>
+            <h1 className="text-xl font-bold font-rubik text-ls-navy">{t("shops.title")}</h1>
             <p className="text-xs text-ls-muted">{t("shops.subtitle")}</p>
           </div>
 
@@ -66,8 +66,8 @@ export default function BusinessListingPage() {
           <span className="text-xs font-bold text-ls-muted">{t("shops.city")}</span>
           <button
             onClick={() => setSelectedCity(null)}
-            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
-              selectedCity === null ? "bg-[#FA1EFF] text-white" : "bg-[#EAEAEA] text-[#111111]"
+            className={`min-h-9 px-3.5 py-2 rounded-full text-xs font-bold transition-colors ${
+              selectedCity === null ? "bg-ls-pink text-ls-navy" : "bg-[#EAEAEA] text-ls-navy"
             }`}
           >
             {t("shops.allCities")}
@@ -76,8 +76,8 @@ export default function BusinessListingPage() {
             <button
               key={city}
               onClick={() => setSelectedCity(city)}
-              className={`px-3 py-1 rounded-full text-xs font-bold transition-colors flex items-center gap-1 ${
-                selectedCity === city ? "bg-[#54D1CA] text-white" : "bg-[#EAEAEA] text-[#111111]"
+              className={`min-h-9 px-3.5 py-2 rounded-full text-xs font-bold transition-colors flex items-center gap-1 ${
+                selectedCity === city ? "bg-[#54D1CA] text-ls-navy" : "bg-[#EAEAEA] text-ls-navy"
               }`}
             >
               <MapPin className="w-3 h-3" />
@@ -89,7 +89,7 @@ export default function BusinessListingPage() {
         <div className="flex flex-wrap items-end gap-3 text-xs">
           <label className="flex flex-col gap-1 font-bold text-ls-muted">
             {t("filters.sort")}
-            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-[#111111]">
+            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-ls-navy">
               <option value="newest">{t("filters.sortNewest")}</option>
               <option value="rating">{t("filters.sortRating")}</option>
               <option value="name">{t("filters.sortName")}</option>
@@ -100,13 +100,13 @@ export default function BusinessListingPage() {
             type="button"
             onClick={() => (nearMe.active ? nearMe.disable() : nearMe.enable())}
             aria-pressed={nearMe.active}
-            className={`flex h-10 items-center gap-1.5 rounded-xl border px-3 font-bold ${nearMe.active ? "border-[#FA1EFF] bg-[#FAE2F0] text-ls-accent-text" : "border-[#EAEAEA] text-[#111111]"}`}
+            className={`flex h-10 items-center gap-1.5 rounded-xl border px-3 font-bold ${nearMe.active ? "border-ls-pink bg-ls-pink-light text-ls-accent-text" : "border-[#EAEAEA] text-ls-navy"}`}
           >
             <LocateFixed className="h-4 w-4" />
             {nearMe.active ? t("filters.nearMeOn", { km: nearMe.radiusKm }) : t("filters.nearMe")}
           </button>
           {nearMe.active && (
-            <select value={nearMe.radiusKm} onChange={(e) => nearMe.setRadiusKm(Number(e.target.value))} aria-label={t("filters.radius")} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-[#111111]">
+            <select value={nearMe.radiusKm} onChange={(e) => nearMe.setRadiusKm(Number(e.target.value))} aria-label={t("filters.radius")} className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-ls-navy">
               {[5, 10, 25, 50, 100].map((km) => (
                 <option key={km} value={km}>{km} km</option>
               ))}
@@ -130,7 +130,7 @@ export default function BusinessListingPage() {
             }}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {businesses.map((business) => (
               <BusinessCard key={business.id} business={business} />
             ))}

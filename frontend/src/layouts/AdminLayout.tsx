@@ -26,7 +26,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#F9F9F9]">
+    <div className="min-h-dvh flex flex-col bg-ls-bg">
       <div className="md:hidden">
         <AppHeader />
       </div>
@@ -37,8 +37,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         {/* Admin Sidebar */}
         <aside className="w-64 shrink-0 bg-white border-r border-[#EAEAEA] p-4 flex-col justify-between hidden md:flex">
           <div className="space-y-4">
-            <div className="p-3 bg-[#790166] text-white rounded-2xl flex items-center gap-2.5">
-              <ShieldCheck className="w-6 h-6 text-[#FA1EFF]" />
+            <div className="p-3 bg-ls-navy text-white rounded-2xl flex items-center gap-2.5">
+              <ShieldCheck className="w-6 h-6 text-ls-pink-text" />
               <div>
                 <span className="block text-xs font-bold font-rubik">LocalSpotter</span>
                 <span className="block text-[10px] text-white/80">{t("admin.panelTitle")}</span>
@@ -59,8 +59,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                     href={link.href}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                       isActive
-                        ? "bg-[#790166] text-white shadow-xs"
-                        : "text-[#111111] hover:bg-[#F9F9F9]"
+                        ? "bg-ls-navy text-white shadow-xs"
+                        : "text-ls-navy hover:bg-ls-bg"
                     }`}
                   >
                     <Icon className={`w-4 h-4 ${isActive ? "text-ls-accent-text" : "text-ls-muted"}`} />

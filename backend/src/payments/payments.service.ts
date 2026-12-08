@@ -65,13 +65,14 @@ export interface RefundResult {
 
 type EntityLink =
   | { orderId: string; customerOrderId?: string }
+  | { customerOrderId: string }
   | { workshopBookingId: string }
   | { businessSubscriptionId: string };
 
-/** One Payment row per paid-to business; all rows of one checkout share the provider payment. */
+/** One Payment row per paid-to business; all rows of one checkout share the provider payment. A null business is LocalSpotter's own service fee. */
 interface PaymentPart {
   amountCents: number;
-  businessId: string;
+  businessId: string | null;
   link: EntityLink;
 }
 
@@ -282,12 +283,17 @@ export class PaymentsService {
           if (checkout.cancelledAt || payable.length === 0) {
             throw new ConflictException('This order can no longer be paid');
           }
+          const feeCents = toCents(checkout.serviceFee);
           return {
-            parts: payable.map((o) => ({
-              amountCents: toCents(o.totalAmount),
-              businessId: o.businessId,
-              link: { orderId: o.id, customerOrderId: checkout.id },
-            })),
+            parts: [
+              ...payable.map((o) => ({
+                amountCents: toCents(o.totalAmount),
+                businessId: o.businessId as string | null,
+                link: { orderId: o.id, customerOrderId: checkout.id } as EntityLink,
+              })),
+              // Last, so the first row (the return page's payment id) is a shop part the customer may view.
+              ...(feeCents > 0 ? [{ amountCents: feeCents, businessId: null, link: { customerOrderId: checkout.id } }] : []),
+            ],
             scope: { customerOrderId: checkout.id },
             scopeId: checkout.id,
             description: `LocalSpotter ${checkout.orderNumber}`,
@@ -834,7 +840,37 @@ export class PaymentsService {
       throw providerError('The payment provider could not process the refund');
     }
 
-    return this.confirmRefund(paymentId, reservation.ledgerEntryId, actor, amountCents, providerRefundId, input.reason);
+    const result = await this.confirmRefund(paymentId, reservation.ledgerEntryId, actor, amountCents, providerRefundId, input.reason);
+    if (result.status === PaymentStatus.REFUNDED) await this.refundServiceFeeIfNothingLeft(paymentId);
+    return result;
+  }
+
+  /**
+   * The checkout's service fee goes back once every shop part of it is fully refunded (nothing was
+   * delivered). Never throws: a failure is audited for an admin, the shop refund itself already succeeded.
+   */
+  private async refundServiceFeeIfNothingLeft(shopPaymentId: string): Promise<void> {
+    try {
+      const shopPayment = await this.prisma.payment.findUnique({ where: { id: shopPaymentId }, select: { customerOrderId: true } });
+      if (!shopPayment?.customerOrderId) return;
+      const customerOrderId = shopPayment.customerOrderId;
+      const stillPaid = await this.prisma.payment.count({ where: { customerOrderId, businessId: { not: null }, status: { in: REFUNDABLE_STATUSES } } });
+      if (stillPaid > 0) return;
+      const fee = await this.prisma.payment.findFirst({ where: { customerOrderId, businessId: null, status: PaymentStatus.PAID } });
+      if (!fee) return;
+      const amountCents = toCents(fee.amount);
+      // Same key on a retry or a concurrent call, so the provider refunds the fee at most once.
+      const { providerRefundId } = await this.gateway.refund({ paymentId: fee.id, providerTransactionId: fee.providerTransactionId, amountCents, currency: fee.currency, idempotencyKey: `service-fee-${fee.id}` });
+      await this.prisma.$transaction([
+        this.prisma.payment.updateMany({ where: { id: fee.id, status: PaymentStatus.PAID }, data: { status: PaymentStatus.REFUNDED, refundedAt: new Date() } }),
+        this.prisma.auditLog.create({ data: { action: 'PAYMENT_REFUNDED', targetType: 'PAYMENT', targetId: fee.id, metadata: { amountCents, providerRefundId, reason: 'Service fee: every shop part of the checkout was refunded' } } }),
+      ]);
+    } catch {
+      this.logger.error(`Service fee refund failed after refund of payment ${shopPaymentId}`);
+      await this.prisma.auditLog
+        .create({ data: { action: 'PAYMENT_AUTO_REFUND_FAILED', targetType: 'PAYMENT', targetId: shopPaymentId, metadata: { reason: 'Service fee refund failed' } } })
+        .catch(() => undefined);
+    }
   }
 
   private validateRefundAmount(amount: number): number {

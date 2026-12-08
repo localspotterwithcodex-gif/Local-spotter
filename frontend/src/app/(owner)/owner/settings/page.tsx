@@ -30,9 +30,9 @@ export default function OwnerSettingsHubPage() {
     { key: "fulfilment", label: t("fulfilmentSettings.title"), href: "/owner/settings/fulfilment", icon: Truck, tint: "bg-[#CFF1F1] text-[#1E9AA0]" },
     { key: "team", label: t("team.title"), href: "/owner/settings/team", icon: Users, tint: "bg-[#DDE4FA] text-[#4D5BD6]" },
     { key: "payouts", label: t("manage.settings.payouts"), href: "/owner/payouts", icon: CreditCard, tint: "bg-[#D5F2E3] text-[#2E9E6B]" },
-    { key: "notifications", label: t("manage.settings.notifications"), href: "/notifications", icon: Bell, tint: "bg-[#FAE2F0] text-ls-accent-text" },
+    { key: "notifications", label: t("manage.settings.notifications"), href: "/notifications", icon: Bell, tint: "bg-ls-pink-light text-ls-accent-text" },
     { key: "privacy", label: t("privacySettings.title"), href: "/privacy-settings", icon: ShieldCheck, tint: "bg-[#D5F2E3] text-[#2E9E6B]" },
-    { key: "terms", label: t("manage.settings.terms"), href: "/terms", icon: FileText, tint: "bg-[#E4E4E4] text-[#121F3E]" },
+    { key: "terms", label: t("manage.settings.terms"), href: "/terms", icon: FileText, tint: "bg-[#E4E4E4] text-ls-navy" },
     { key: "help", label: t("manage.settings.help"), href: "/help", icon: LifeBuoy, tint: "bg-[#CFF1F1] text-[#1E9AA0]" },
     { key: "language", label: t("manage.settings.language"), icon: Languages, tint: "bg-[#DDE4FA] text-[#4D5BD6]" },
   ];
@@ -42,13 +42,13 @@ export default function OwnerSettingsHubPage() {
     <OwnerLayout>
       <div className="max-w-[428px] md:max-w-3xl mx-auto space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-bold font-rubik text-[#111111]">{t("manage.settings.title")}</h1>
+          <h1 className="text-lg font-bold font-rubik text-ls-navy">{t("manage.settings.title")}</h1>
           <button
             type="button"
             onClick={() => setSearching((v) => !v)}
             aria-label={t("manage.settings.search")}
             aria-expanded={searching}
-            className="w-9 h-9 rounded-full bg-[#FAE2F0] text-[#121F3E] flex items-center justify-center"
+            className="w-9 h-9 rounded-full bg-ls-pink-light text-ls-navy flex items-center justify-center"
           >
             <Search className="w-4 h-4" />
           </button>
@@ -61,7 +61,7 @@ export default function OwnerSettingsHubPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("manage.settings.search")}
             aria-label={t("manage.settings.search")}
-            className="w-full h-11 bg-[#EAEAEA] rounded-lg px-4 text-sm focus:outline-none focus:ring-2 focus:ring-[#FA1EFF]"
+            className="w-full h-11 bg-[#EAEAEA] rounded-lg px-4 text-sm focus:outline-none focus:ring-2 focus:ring-ls-pink"
           />
         )}
 
@@ -73,7 +73,7 @@ export default function OwnerSettingsHubPage() {
                 <span className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${r.tint}`}>
                   <Icon className="w-5 h-5" />
                 </span>
-                <span className="flex-1 text-xs font-bold text-[#121F3E]">{r.label}</span>
+                <span className="flex-1 text-xs font-bold text-ls-navy">{r.label}</span>
                 {r.href ? <ChevronRight className="w-4 h-4 text-ls-muted" /> : <LanguageSwitcher className="bg-[#F4F5FA]" />}
               </>
             );

@@ -217,7 +217,7 @@ export function PanoramaViewer({ src, alt, className }: { src: string; alt: stri
   }, []);
 
   return (
-    <div ref={wrapRef} className={`relative w-full ${className ?? "aspect-[16/10] md:aspect-[2/1]"} bg-[#111111] rounded-2xl overflow-hidden`}>
+    <div ref={wrapRef} className={`relative w-full ${className ?? "aspect-[16/10] md:aspect-[2/1]"} bg-ls-navy rounded-2xl overflow-hidden`}>
       <canvas
         ref={canvasRef}
         role="img"
@@ -229,7 +229,7 @@ export function PanoramaViewer({ src, alt, className }: { src: string; alt: stri
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onWheel={onWheel}
-        className="w-full h-full touch-none cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FA1EFF]"
+        className="w-full h-full touch-none cursor-grab active:cursor-grabbing focus:outline-none focus-visible:ring-2 focus-visible:ring-ls-pink"
       />
       {state === "loading" && <p className="absolute inset-0 flex items-center justify-center text-xs text-white/80">{t("panorama.loading")}</p>}
       {state === "error" && <p role="alert" className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-white/80">{t("panorama.error")}</p>}

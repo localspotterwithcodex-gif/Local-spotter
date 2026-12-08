@@ -20,6 +20,7 @@ import { useLocale } from "@/i18n/LocaleContext";
 import { useAuth } from "@/features/auth/AuthContext";
 import { googleDirectionsUrl, googleMapsUrl, hasCoords, osmEmbedUrl } from "@/lib/geocode";
 import { SOCIAL_LABEL } from "@/lib/social-links";
+import { pastelFor } from "@/lib/utils";
 
 /** "https://www.example.com/path/" → "example.com/path" for compact display. */
 function displayUrl(url: string): string {
@@ -125,22 +126,21 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
     );
   }
 
-  const hasShoproutes = business.subscriptionPlan === "shoproutes" || business.subscriptionPlan === "workshop";
   const hasWorkshops = business.subscriptionPlan === "workshop";
   const hasReviews = business.subscriptionPlan === "workshop";
 
   return (
     <ConsumerLayout>
-      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         {/* Hero & Profile Header */}
         <div className="bg-white rounded-3xl overflow-hidden border border-[#EAEAEA] shadow-2xs">
           {/* Cover Image */}
-          <div className="relative h-44 md:h-64 w-full bg-[#FAE2F0]">
+          <div className={`relative h-44 md:h-64 w-full ${pastelFor(business.id)}`}>
             {business.heroImageUrl ? (
               <Image src={business.heroImageUrl} alt={business.name} fill className="object-cover" />
             ) : null}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+            {business.heroImageUrl && <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />}
           </div>
 
           {/* Business Info Header */}
@@ -152,26 +152,26 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
                   {business.logoUrl ? (
                     <Image src={business.logoUrl} alt={business.name} fill className="object-cover rounded-xl" />
                   ) : (
-                    <div className="w-full h-full bg-[#FAE2F0] text-ls-accent-text font-bold text-3xl flex items-center justify-center rounded-xl">
+                    <div className="w-full h-full bg-ls-pink-light text-ls-accent-text font-bold text-3xl flex items-center justify-center rounded-xl">
                       {business.name.charAt(0)}
                     </div>
                   )}
                 </div>
 
                 <div className="pb-1">
-                  <span className="text-xs font-bold text-ls-accent-text bg-[#FAE2F0] px-2.5 py-1 rounded-full">
+                  <span className="text-xs font-bold text-ls-accent-text bg-ls-pink-light px-2.5 py-1 rounded-full">
                     {business.category}
                   </span>
-                  <h1 className="text-xl md:text-2xl font-bold font-rubik text-[#111111] mt-1">
+                  <h1 className="text-xl md:text-2xl font-bold font-rubik text-ls-navy mt-1">
                     {business.name}
                   </h1>
                 </div>
               </div>
 
-              {/* Follow CTA */}
-              <div className="flex items-center gap-3">
+              {/* Follow CTA: two equal buttons on a phone, side by side from md */}
+              <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:gap-3">
                 {(!isAuthenticated || isConsumer) && (
-                  <Button variant="outline" size="md" onClick={openChat} isLoading={chatBusy} className="gap-2">
+                  <Button variant="outline" size="md" onClick={openChat} isLoading={chatBusy} className="gap-2 whitespace-nowrap px-3 text-sm md:px-5 md:text-[15px]">
                     <MessageCircle className="w-4 h-4" /> {t("manage.chat.withShop")}
                   </Button>
                 )}
@@ -181,7 +181,7 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
                   onClick={toggleFollow}
                   isLoading={followBusy}
                   disabled={isAuthenticated && !isConsumer}
-                  className="gap-2"
+                  className="gap-2 whitespace-nowrap px-3 text-sm md:px-5 md:text-[15px]"
                 >
                   {isFollowing ? (
                     <>
@@ -203,28 +203,28 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
             )}
 
             {/* Stats Row */}
-            <div className="grid grid-cols-5 gap-2 py-3 px-4 bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA] text-center my-4">
+            <div className="grid grid-cols-5 gap-1 sm:gap-2 py-3 px-2 sm:px-4 bg-ls-bg rounded-2xl border border-[#EAEAEA] text-center my-4">
               <div>
-                <div className="flex items-center justify-center gap-1 text-sm font-bold text-[#111111]">
-                  <Star className="w-4 h-4 fill-[#D4B011] text-[#D4B011]" />
+                <div className="flex items-center justify-center gap-1 text-sm font-bold text-ls-navy">
+                  <Star className="w-4 h-4 fill-ls-yellow text-ls-yellow" />
                   {business.rating}
                 </div>
                 <span className="text-[11px] text-ls-muted">{t("shops.detail.score")}</span>
               </div>
               <div>
-                <span className="block text-sm font-bold text-[#111111]">{business.reviewCount}</span>
+                <span className="block text-sm font-bold text-ls-navy">{business.reviewCount}</span>
                 <span className="text-[11px] text-ls-muted">{t("shops.detail.reviews")}</span>
               </div>
               <div>
-                <span className="block text-sm font-bold text-[#111111]">{followerCount}</span>
+                <span className="block text-sm font-bold text-ls-navy">{followerCount}</span>
                 <span className="text-[11px] text-ls-muted">{t("shops.detail.followers")}</span>
               </div>
               <div>
-                <span className="block text-sm font-bold text-[#111111]">{products.length}</span>
+                <span className="block text-sm font-bold text-ls-navy">{products.length}</span>
                 <span className="text-[11px] text-ls-muted">{t("shops.detail.products")}</span>
               </div>
               <div>
-                <span className="block text-sm font-bold text-[#111111]">{liveViews ?? business.viewCount ?? 0}</span>
+                <span className="block text-sm font-bold text-ls-navy">{liveViews ?? business.viewCount ?? 0}</span>
                 <span className="text-[11px] text-ls-muted">{t("shops.detail.views")}</span>
               </div>
             </div>
@@ -238,8 +238,8 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
       <aside className="space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:sticky lg:top-24" aria-label={t("manage.shop.details")}>
         {business.panoramaUrl && (
           <section className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3" aria-label={t("panorama.title")}>
-            <h2 className="flex items-center gap-2 text-sm font-bold font-rubik text-[#111111]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAE2F0] text-ls-accent-text"><Orbit className="h-4 w-4" aria-hidden="true" /></span>
+            <h2 className="flex items-center gap-2 text-sm font-bold font-rubik text-ls-navy">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ls-pink-light text-ls-accent-text"><Orbit className="h-4 w-4" aria-hidden="true" /></span>
               {t("panorama.title")}
             </h2>
             <PanoramaViewer src={business.panoramaUrl} alt={t("panorama.alt", { name: business.name })} className="aspect-[16/10]" />
@@ -248,8 +248,8 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
 
         {business.videoUrl && (
           <section className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3" aria-label={t("manage.video.publicTitle")}>
-            <h2 className="flex items-center gap-2 text-sm font-bold font-rubik text-[#111111]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAE2F0] text-ls-accent-text"><Video className="h-4 w-4" aria-hidden="true" /></span>
+            <h2 className="flex items-center gap-2 text-sm font-bold font-rubik text-ls-navy">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ls-pink-light text-ls-accent-text"><Video className="h-4 w-4" aria-hidden="true" /></span>
               {t("manage.video.publicTitle")}
             </h2>
             <video
@@ -264,27 +264,27 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
         )}
 
         <section className="bg-white rounded-2xl border border-[#EAEAEA] p-4 space-y-3" aria-label={t("manage.shop.details")}>
-          <h2 className="flex items-center gap-2 text-sm font-bold font-rubik text-[#111111]">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FAE2F0] text-ls-accent-text"><Store className="h-4 w-4" aria-hidden="true" /></span>
+          <h2 className="flex items-center gap-2 text-sm font-bold font-rubik text-ls-navy">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ls-pink-light text-ls-accent-text"><Store className="h-4 w-4" aria-hidden="true" /></span>
             {t("manage.shop.details")}
           </h2>
           <dl className="divide-y divide-[#F2F2F2] text-xs">
             <div className="flex items-start justify-between gap-3 py-2.5">
               <dt className="flex items-center gap-2 text-[#6B6B6B] shrink-0"><MapPin className="h-4 w-4" aria-hidden="true" /> {t("manage.shop.address")}</dt>
-              <dd className="text-right font-medium text-[#111111] break-words min-w-0">
-                {business.location.street} {business.location.houseNumber}, {business.location.city}
+              <dd className="text-right font-medium text-ls-navy break-words min-w-0">
+                {business.location.addressLine}
               </dd>
             </div>
             {business.phone && (
               <div className="flex items-start justify-between gap-3 py-2.5">
                 <dt className="flex items-center gap-2 text-[#6B6B6B] shrink-0"><Phone className="h-4 w-4" aria-hidden="true" /> {t("ownerx.settings.phone")}</dt>
-                <dd className="text-right font-medium text-[#111111]">{business.phone}</dd>
+                <dd className="text-right font-medium text-ls-navy">{business.phone}</dd>
               </div>
             )}
             {business.kvkNumber && (
               <div className="flex items-start justify-between gap-3 py-2.5">
                 <dt className="flex items-center gap-2 text-[#6B6B6B] shrink-0"><FileText className="h-4 w-4" aria-hidden="true" /> {t("ownerx.settings.kvk")}</dt>
-                <dd className="text-right font-medium text-[#111111]">{business.kvkNumber}</dd>
+                <dd className="text-right font-medium text-ls-navy">{business.kvkNumber}</dd>
               </div>
             )}
             {business.websiteUrl && (
@@ -312,10 +312,10 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
         <div className="flex items-center border-b border-[#EAEAEA] gap-2 overflow-x-auto">
           <button
             onClick={() => setActiveTab("products")}
-            className={`px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3 md:px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === "products"
-                ? "border-[#FA1EFF] text-ls-accent-text"
-                : "border-transparent text-ls-muted hover:text-[#111111]"
+                ? "border-ls-pink text-ls-accent-text"
+                : "border-transparent text-ls-muted hover:text-ls-navy"
             }`}
           >
             <ShoppingBag className="w-4 h-4" /> {t("shops.detail.tabProducts", { n: products.length })}
@@ -323,10 +323,10 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
 
           <button
             onClick={() => setActiveTab("workshops")}
-            className={`px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3 md:px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === "workshops"
-                ? "border-[#FA1EFF] text-ls-accent-text"
-                : "border-transparent text-ls-muted hover:text-[#111111]"
+                ? "border-ls-pink text-ls-accent-text"
+                : "border-transparent text-ls-muted hover:text-ls-navy"
             }`}
           >
             <Calendar className="w-4 h-4" /> {t("shops.detail.tabWorkshops", { n: workshops.length })}
@@ -335,22 +335,21 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
 
           <button
             onClick={() => setActiveTab("map")}
-            className={`px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3 md:px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === "map"
-                ? "border-[#FA1EFF] text-ls-accent-text"
-                : "border-transparent text-ls-muted hover:text-[#111111]"
+                ? "border-ls-pink text-ls-accent-text"
+                : "border-transparent text-ls-muted hover:text-ls-navy"
             }`}
           >
             <MapPin className="w-4 h-4" /> {t("shops.detail.tabMap")}
-            {!hasShoproutes && <Lock className="w-3 h-3 text-ls-muted" />}
           </button>
 
           <button
             onClick={() => setActiveTab("reviews")}
-            className={`px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`shrink-0 whitespace-nowrap px-3 md:px-5 py-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
               activeTab === "reviews"
-                ? "border-[#FA1EFF] text-ls-accent-text"
-                : "border-transparent text-ls-muted hover:text-[#111111]"
+                ? "border-ls-pink text-ls-accent-text"
+                : "border-transparent text-ls-muted hover:text-ls-navy"
             }`}
           >
             <Star className="w-4 h-4" /> {t("shops.detail.tabReviews", { n: reviews.length })}
@@ -369,7 +368,7 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
             ) : products.length === 0 ? (
               <EmptyState title={t("shops.detail.noProductsTitle")} description={t("shops.detail.noProductsDesc")} />
             ) : (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -382,9 +381,9 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
         {activeTab === "workshops" && (
           <div>
             {!hasWorkshops ? (
-              <div className="p-8 text-center bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA]">
+              <div className="p-8 text-center bg-ls-bg rounded-2xl border border-[#EAEAEA]">
                 <Lock className="w-8 h-8 text-ls-muted mx-auto mb-2" />
-                <h3 className="text-base font-bold font-rubik text-[#111111]">{t("shops.detail.workshopsOffTitle")}</h3>
+                <h3 className="text-base font-bold font-rubik text-ls-navy">{t("shops.detail.workshopsOffTitle")}</h3>
                 <p className="text-xs text-ls-muted max-w-sm mx-auto mt-1">
                   {t("shops.detail.workshopsOffDesc")}
                 </p>
@@ -408,15 +407,7 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
         {/* 3. Map Tab */}
         {activeTab === "map" && (
           <div>
-            {!hasShoproutes ? (
-              <div className="p-8 text-center bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA]">
-                <Lock className="w-8 h-8 text-ls-muted mx-auto mb-2" />
-                <h3 className="text-base font-bold font-rubik text-[#111111]">{t("shops.detail.mapOffTitle")}</h3>
-                <p className="text-xs text-ls-muted max-w-sm mx-auto mt-1">
-                  {t("shops.detail.mapOffDesc")}
-                </p>
-              </div>
-            ) : (
+            {/* Every plan shows where the shop is; walking routes come with Shoproutes and Workshop. */}
               <div className="bg-white rounded-2xl p-4 border border-[#EAEAEA] space-y-4">
                 {hasCoords(business.location.lat, business.location.lng) ? (
                   <>
@@ -430,13 +421,13 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="flex items-center gap-1.5 text-xs text-[#555555]">
                         <MapPin className="w-4 h-4 text-[#54D1CA]" aria-hidden="true" />
-                        {business.location.street} {business.location.houseNumber}, {business.location.city}
+                        {business.location.addressLine}
                       </p>
                       <div className="flex gap-2">
-                        <a href={googleMapsUrl(business.location.lat, business.location.lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#EAEAEA] px-3 py-1.5 text-xs font-bold text-[#111111] hover:bg-[#F9F9F9]">
+                        <a href={googleMapsUrl(business.location.lat, business.location.lng)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#EAEAEA] px-3 py-1.5 text-xs font-bold text-ls-navy hover:bg-ls-bg">
                           {t("manage.geo.openMap")}
                         </a>
-                        <a href={googleDirectionsUrl(business.location.lat, business.location.lng)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#FA1EFF] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90">
+                        <a href={googleDirectionsUrl(business.location.lat, business.location.lng)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-ls-pink px-3 py-1.5 text-xs font-bold text-ls-navy hover:opacity-90">
                           <Navigation className="w-3.5 h-3.5" aria-hidden="true" /> {t("manage.geo.directions")}
                         </a>
                       </div>
@@ -445,15 +436,14 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
                 ) : (
                   <div className="h-48 w-full bg-[#54D1CA]/10 rounded-xl flex flex-col items-center justify-center border border-[#54D1CA]/30 text-center px-4">
                     <MapPin className="w-6 h-6 text-[#54D1CA] mb-2" aria-hidden="true" />
-                    <span className="text-sm font-bold text-[#111111]">{t("shops.detail.mapHere")}</span>
+                    <span className="text-sm font-bold text-ls-navy">{t("shops.detail.mapHere")}</span>
                     <span className="text-xs text-[#555555]">
-                      {business.location.street} {business.location.houseNumber}, {business.location.city}
+                      {business.location.addressLine}
                     </span>
                     <span className="mt-1 text-[11px] text-ls-muted">{t("manage.geo.noPin")}</span>
                   </div>
                 )}
               </div>
-            )}
           </div>
         )}
 
@@ -461,9 +451,9 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
         {activeTab === "reviews" && (
           <div>
             {!hasReviews ? (
-              <div className="p-8 text-center bg-[#F9F9F9] rounded-2xl border border-[#EAEAEA]">
+              <div className="p-8 text-center bg-ls-bg rounded-2xl border border-[#EAEAEA]">
                 <Lock className="w-8 h-8 text-ls-muted mx-auto mb-2" />
-                <h3 className="text-base font-bold font-rubik text-[#111111]">{t("shops.detail.reviewsOffTitle")}</h3>
+                <h3 className="text-base font-bold font-rubik text-ls-navy">{t("shops.detail.reviewsOffTitle")}</h3>
                 <p className="text-xs text-ls-muted max-w-sm mx-auto mt-1">
                   {t("shops.detail.reviewsOffDesc")}
                 </p>
@@ -480,17 +470,17 @@ export default function BusinessDetailPage({ params }: { params: Promise<{ busin
                   <div key={rev.id} className="bg-white rounded-2xl p-4 border border-[#EAEAEA] space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-[#121F3E] text-white flex items-center justify-center text-xs font-bold">
+                        <div className="w-8 h-8 rounded-full bg-ls-navy text-white flex items-center justify-center text-xs font-bold">
                           {rev.consumerName.charAt(0)}
                         </div>
-                        <span className="text-xs font-bold text-[#111111]">{rev.consumerName}</span>
+                        <span className="text-xs font-bold text-ls-navy">{rev.consumerName}</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 fill-[#D4B011] text-[#D4B011]" />
-                        <span className="text-xs font-bold text-[#111111]">{rev.rating}</span>
+                        <Star className="w-3.5 h-3.5 fill-ls-yellow text-ls-yellow" />
+                        <span className="text-xs font-bold text-ls-navy">{rev.rating}</span>
                       </div>
                     </div>
-                    {rev.title && <h4 className="text-xs font-bold text-[#111111]">{rev.title}</h4>}
+                    {rev.title && <h4 className="text-xs font-bold text-ls-navy">{rev.title}</h4>}
                     <p className="text-xs text-[#555555] leading-relaxed">{rev.comment}</p>
                   </div>
                 ))}
