@@ -1,14 +1,14 @@
 /**
  * Creates or updates the three subscription plans (staging/production). Creates no users.
  *
- *   npx ts-node scripts/seed-plans.ts --webshop=12 --shoproutes=27 --workshop=57
+ *   npm run db:prod:seed:plans -- --webshop=12 --shoproutes=27 --workshop=57
  *
  * Prices are monthly, in EUR, and always passed in (never hardcoded). Safe to re-run: an existing plan only
  * gets the new price; commission and active/inactive set in the admin panel are left alone.
  */
 import { PrismaClient, SubscriptionPlanSlug } from '@prisma/client';
-import { MAX_PLAN_PRICE } from '../src/admin/admin-plans.service';
-import { PLAN_ENTITLEMENT_DEFAULTS } from '../src/subscriptions/plan-entitlement-defaults';
+import { MAX_PLAN_PRICE } from '../../src/admin/admin-plans.service';
+import { PLAN_ENTITLEMENT_DEFAULTS } from '../../src/subscriptions/plan-entitlement-defaults';
 
 const PLANS: Record<SubscriptionPlanSlug, { arg: string; name: string; description: string }> = {
   WEBSHOP: { arg: 'webshop', name: 'Webshop', description: 'Online winkelprofiel, productcatalogus, voorraadbeheer en directe verkoop.' },

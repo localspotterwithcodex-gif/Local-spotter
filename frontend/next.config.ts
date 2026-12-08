@@ -27,7 +27,7 @@ const isDev = process.env.NODE_ENV !== "production";
 // Supabase Storage host (e.g. abcd.supabase.co): images/video are served from it and browsers upload to it directly.
 const STORAGE_HOST = (process.env.SUPABASE_STORAGE_HOST ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 const storageOrigin = STORAGE_HOST ? ` https://${STORAGE_HOST}` : "";
-// Local development only: product photos of the open-data import (backend/scripts/import-open-data.ts).
+// Local development only: product photos of the open-data import (backend/database/seeds/import-open-data.ts).
 const devOpenData = isDev ? " https://images.openfoodfacts.org" : "";
 
 // Every third-party origin the browser talks to: Google and Facebook sign-in, Cloudinary (images, video,

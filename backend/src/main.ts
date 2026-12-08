@@ -1,3 +1,4 @@
+import './load-env'; // first: .env.local must be in process.env before Prisma loads .env
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';

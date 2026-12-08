@@ -1,6 +1,6 @@
 import { PrismaClient, UserRole, UserStatus, BusinessStatus, SubscriptionPlanSlug, SubscriptionStatus, OrderStatus, ReviewStatus, WorkshopStatus, RouteStatus, PayoutStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
-import { PLAN_ENTITLEMENT_DEFAULTS } from '../src/subscriptions/plan-entitlement-defaults';
+import { PLAN_ENTITLEMENT_DEFAULTS } from '../../src/subscriptions/plan-entitlement-defaults';
 
 const prisma = new PrismaClient();
 
@@ -20,8 +20,8 @@ async function main() {
   if (process.env.ALLOW_DEMO_SEED !== 'yes') {
     console.error('Refusing to seed: demo accounts have publicly known passwords.');
     console.error(`Target database: ${describeTarget()}`);
-    console.error('If this is a development/staging/demo database, re-run with ALLOW_DEMO_SEED=yes.');
-    console.error('Remove the demo logins again later with: npm run seed:demo:disable');
+    console.error('If this is a development/staging/demo database, run it as `npm run db:seed:demo`.');
+    console.error('Remove the demo logins again later with: npm run db:demo:disable');
     process.exit(1);
   }
   console.log(`🌱 Starting LocalSpotter database seed on ${describeTarget()} ...`);

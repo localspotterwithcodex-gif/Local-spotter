@@ -1,7 +1,7 @@
 /**
  * Creates the FIRST super admin on a fresh database (staging/production). Never prints the password.
  *
- *   ADMIN_EMAIL=you@your-domain.nl npx ts-node scripts/create-admin.ts
+ *   ADMIN_EMAIL=you@your-domain.nl npm run db:prod:seed:admin
  *
  * The password is typed interactively (hidden, asked twice). Refuses when a super admin already exists
  * or the e-mail is taken. At first login the admin must enrol the authenticator app (needs ENCRYPTION_KEY).
@@ -64,7 +64,7 @@ function askHidden(question: string): Promise<string> {
 
 async function main() {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
-  if (!email) throw new Error('Set ADMIN_EMAIL, e.g. ADMIN_EMAIL=you@your-domain.nl npx ts-node scripts/create-admin.ts');
+  if (!email) throw new Error('Set ADMIN_EMAIL, e.g. ADMIN_EMAIL=you@your-domain.nl npm run db:prod:seed:admin');
   if (!process.stdin.isTTY) throw new Error('Run this in an interactive terminal: the password must be typed, not piped');
 
   const prisma = new PrismaClient();

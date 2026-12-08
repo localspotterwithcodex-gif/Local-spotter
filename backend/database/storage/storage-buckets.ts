@@ -1,13 +1,13 @@
 /**
  * Creates or updates the Supabase Storage buckets (MASTER-PROMPT Phase 4). Safe to re-run.
  *
- *   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npx ts-node scripts/storage-buckets.ts
+ *   npm run db:storage   (production: db:prod:storage; reads SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)
  *
  * shop-media, product-images and review-media are public (unguessable file names); chat-attachments is private
  * (signed URLs only). Size limits and allowed types are enforced by Supabase as well as by the API.
  */
-import { BUCKETS } from '../src/media/storage-layout';
-import { SupabaseStorageClient } from '../src/media/supabase-storage';
+import { BUCKETS } from '../../src/media/storage-layout';
+import { SupabaseStorageClient } from '../../src/media/supabase-storage';
 
 async function main() {
   const url = process.env.SUPABASE_URL;

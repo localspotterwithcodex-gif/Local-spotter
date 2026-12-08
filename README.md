@@ -15,8 +15,8 @@ cd backend
 cp .env.example .env        # set DATABASE_URL and a JWT_SECRET of 32+ random characters
 npm install
 npx prisma generate
-npx prisma migrate deploy   # forward-only migrations; never reset a shared database
-npm run prisma:seed         # DEV ONLY – creates well-known demo accounts
+npm run db:migrate          # forward-only migrations; never reset a shared database (all commands: backend/database/README.md)
+npm run db:seed:demo        # DEV ONLY – creates well-known demo accounts
 npm run start:dev           # http://localhost:4000/api/v1 (Swagger at /api/v1/docs)
 
 # 2. Frontend

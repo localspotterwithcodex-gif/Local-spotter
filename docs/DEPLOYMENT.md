@@ -27,17 +27,19 @@ Bird (SMS) · Stripe Checkout iDEAL · Resend (e-mail) · DeepL · Google sign-i
    - `DATABASE_URL` = **transaction pooler** (port 6543) + `?pgbouncer=true&connection_limit=1`
    - `DIRECT_URL` = **session pooler** (port 5432). The direct host is IPv6-only unless the IPv4 add-on is bought.
 3. API keys: the **service role / secret key** goes only into `localspotter-api` (`SUPABASE_SERVICE_ROLE_KEY`).
-4. From a trusted machine (never in the Vercel build), in `backend/` with `npm ci` done and the two URLs exported:
+4. From a trusted machine (never in the Vercel build), in `backend/` with `npm ci` done and the production values in
+   `backend/.env` (`DATABASE_URL`, `DIRECT_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). Each write prints and
+   requires `CONFIRM_DB=<user@host>`; see `backend/database/README.md`.
 
    ```bash
-   npx prisma migrate deploy                 # all migrations; never migrate dev / reset on staging or production
-   npx ts-node scripts/check-rls.ts           # must print "RLS enabled on every public table."
-   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... npx ts-node scripts/storage-buckets.ts
-   npx ts-node scripts/seed-plans.ts --webshop=<price> --shoproutes=<price> --workshop=<price>
-   ADMIN_EMAIL=you@your-domain.nl npx ts-node scripts/create-admin.ts   # password typed, hidden
+   CONFIRM_DB=<user@host> npm run db:prod:migrate      # all migrations; never migrate dev / reset on staging or production
+   npm run db:prod:rls                                 # must print "RLS enabled on every public table."
+   npm run db:prod:storage
+   CONFIRM_DB=<user@host> npm run db:prod:seed:plans -- --webshop=<price> --shoproutes=<price> --workshop=<price>
+   CONFIRM_DB=<user@host> ADMIN_EMAIL=you@your-domain.nl npm run db:prod:seed:admin   # password typed, hidden
    ```
 
-   Never run `prisma db seed` there: it creates demo logins with public passwords (it refuses without `ALLOW_DEMO_SEED=yes`).
+   Demo and sample seeds have no `db:prod:` command: they create logins with public passwords or invented shops.
 5. Gate: migrations clean, `check-rls` OK, 3 plans, 1 super admin, 4 buckets, no demo users.
 
 ## 2. Bird (SMS)

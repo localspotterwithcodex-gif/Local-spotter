@@ -1,6 +1,6 @@
 /**
  * Fails (exit 1) when any table in the "public" schema has Row Level Security disabled.
- * Run after `prisma migrate deploy` in CI:  npx ts-node scripts/check-rls.ts
+ * Run after `prisma migrate deploy`:  npm run db:rls  (CI and production: db:prod:rls)
  * A new table needs `ALTER TABLE ... ENABLE ROW LEVEL SECURITY;` in its migration (no policies: only the
  * backend, which owns the tables, may read them; Supabase's public API gets nothing).
  */

@@ -1,7 +1,7 @@
 /**
  * LOCAL DEVELOPMENT ONLY: fills the local database with real-world open data, fetched live on every run.
  *
- *   ALLOW_DEMO_SEED=yes npx ts-node scripts/import-open-data.ts [--city=Amsterdam] [--max=60]
+ *   npm run db:seed:open-data -- --city=Amsterdam --max=60
  *
  * - Shops: OpenStreetMap via the Overpass API (name, address, GPS, opening hours, phone, website).
  *   © OpenStreetMap contributors, ODbL — https://www.openstreetmap.org/copyright
@@ -161,7 +161,7 @@ async function main() {
     const bizCat = new Map((await prisma.businessCategory.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id]));
     const foodCatId = (await prisma.productCategory.findUniqueOrThrow({ where: { slug: 'eten-drinken' } })).id;
     const plan = await prisma.subscriptionPlan.findUnique({ where: { slug: SubscriptionPlanSlug.WEBSHOP } });
-    if (!plan) throw new Error('No WEBSHOP plan in this database: run the demo seed or scripts/seed-plans.ts first.');
+    if (!plan) throw new Error('No WEBSHOP plan in this database: run `npm run db:seed:plans` first.');
 
     const owner = await prisma.user.upsert({
       where: { email: OWNER_EMAIL },

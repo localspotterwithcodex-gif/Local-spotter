@@ -1,4 +1,4 @@
--- Removes ONLY the two demo rows created by `ALLOW_DEMO_SEED=yes npm run seed`
+-- Removes ONLY the two demo rows created by `npm run db:seed:demo`
 -- (matched by their seed slugs). Review, then run yourself against the intended database.
 -- Not a migration: it is never applied automatically. Run inside a transaction and check the counts.
 BEGIN;

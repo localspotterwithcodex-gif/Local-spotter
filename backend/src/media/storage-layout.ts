@@ -10,7 +10,7 @@ export const VIDEO_TYPES: Record<string, string> = { 'video/mp4': 'mp4' };
 export const MAX_REVIEW_VIDEO_BYTES = 20 * 1024 * 1024;
 export const MAX_REVIEW_VIDEO_SECONDS = 30;
 
-/** Buckets (MASTER-PROMPT Phase 4), created by scripts/storage-buckets.ts, never by hand. */
+/** Buckets (MASTER-PROMPT Phase 4), created by database/storage/storage-buckets.ts (npm run db:storage), never by hand. */
 export const BUCKETS: BucketSpec[] = [
   { id: 'shop-media', public: true, fileSizeLimit: MAX_VIDEO_BYTES, allowedMimeTypes: [...Object.keys(IMAGE_TYPES), ...Object.keys(VIDEO_TYPES)] },
   { id: 'product-images', public: true, fileSizeLimit: MAX_CONTENT_IMAGE_BYTES, allowedMimeTypes: Object.keys(IMAGE_TYPES) },

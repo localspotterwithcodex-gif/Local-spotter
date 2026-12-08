@@ -1,17 +1,18 @@
 import { PrismaClient, UserRole, UserStatus, BusinessStatus, SubscriptionPlanSlug, SubscriptionStatus, ReviewStatus, WorkshopStatus, SessionStatus, RouteStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
+import { assertWritable } from '../lib/target';
 
 /**
  * LOCAL sample data: 2 shops per subscription plan, 5 products each, plus workshops, shop routes and
  * reviews where the plan allows them. Shops and people are invented; photos are Unsplash (free licence),
  * logos live in frontend/public/sample/logos. Dates are relative to "now": re-run to move workshops forward.
  *
- *   ALLOW_DEMO_SEED=yes npx ts-node prisma/seed-sample.ts     (after `npm run seed`, which creates the plans)
+ *   npm run db:seed:sample     (after `npm run db:seed:demo` or `db:seed:plans`, which create the plans)
  *
  * A hosted dev/test database must be named on purpose, and its sample accounts get an unknown random password
  * (shops and products show, nobody can log in as them):
- *   ALLOW_DEMO_SEED=yes SAMPLE_SEED_HOST=<exact database host> npx ts-node prisma/seed-sample.ts
+ *   CONFIRM_DB=<user@host, as the refusal prints it> npm run db:seed:sample
  */
 const prisma = new PrismaClient();
 const DAY = 24 * 60 * 60 * 1000;
@@ -131,22 +132,14 @@ const REVIEW_TEXTS: [number, string, string][] = [
 
 const slugify = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
-/** true for a local database; a hosted one is allowed only when SAMPLE_SEED_HOST names exactly that host. */
-function assertTarget(): boolean {
-  if (process.env.ALLOW_DEMO_SEED !== 'yes') throw new Error('Refusing to seed: re-run with ALLOW_DEMO_SEED=yes on a local or dev database.');
-  const host = new URL(process.env.DIRECT_URL || process.env.DATABASE_URL || 'x://invalid').hostname;
-  if (host === 'localhost' || host === '127.0.0.1') return true;
-  if (process.env.SAMPLE_SEED_HOST !== host) throw new Error(`Refusing to seed sample data into ${host}: set SAMPLE_SEED_HOST=${host} if this is a dev/test database.`);
-  return false;
-}
-
 async function main() {
-  const local = assertTarget();
+  if (process.env.ALLOW_DEMO_SEED !== 'yes') throw new Error('Refusing to seed: run it as `npm run db:seed:sample` on a local or dev database.');
+  const { local } = assertWritable('seed sample data');
   const now = Date.now();
   // The known password is for local databases only; elsewhere a random one nobody sees locks the sample accounts.
   const ownerHash = await bcrypt.hash(local ? 'Owner@123' : randomBytes(32).toString('hex'), 10);
   const plans = new Map((await prisma.subscriptionPlan.findMany()).map((p) => [p.slug, p]));
-  if (plans.size < 3) throw new Error('Plans missing: run `ALLOW_DEMO_SEED=yes npm run seed` first.');
+  if (plans.size < 3) throw new Error('Plans missing: run `npm run db:seed:plans` first.');
 
   const productCats = new Map<string, string>();
   for (const [name, slug, sortOrder] of [

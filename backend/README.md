@@ -66,7 +66,7 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5432/localspotter?schema=
 
 ```bash
 npx prisma generate
-npx prisma migrate dev --name init
+npm run db:migrate
 ```
 
 ### 4. Seed Development Data
@@ -74,10 +74,10 @@ npx prisma migrate dev --name init
 Local development database only. The seed creates demo logins whose passwords are in the code, so it refuses to run unless you opt in:
 
 ```bash
-ALLOW_DEMO_SEED=yes npm run prisma:seed
+npm run db:seed:demo
 ```
 
-It seeds a super admin, a business owner and a consumer (see `prisma/seed.ts`), plus the subscription plans. Never run it on staging or production: there, use `scripts/seed-plans.ts` and `scripts/create-admin.ts`. Lock the demo logins again with `npm run seed:demo:disable`.
+It seeds a super admin, a business owner and a consumer (see `database/seeds/seed.ts`), plus the subscription plans. It has no production command: there, use `db:prod:seed:plans` and `db:prod:seed:admin`. Lock the demo logins again with `npm run db:demo:disable`. All database and storage commands: [`database/README.md`](database/README.md).
 
 ### 5. Run Server
 

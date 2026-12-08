@@ -1,6 +1,6 @@
 # LocalSpotter — Database
 
-PostgreSQL through Prisma (`backend/prisma/schema.prisma`, 52 models). Production and staging: one Supabase project
+PostgreSQL through Prisma (`backend/database/schema.prisma`, 52 models). Production and staging: one Supabase project
 each (Frankfurt). Locally: any Postgres (a Docker one-liner is in `backend/.env.example`).
 
 ## Rules
@@ -11,7 +11,7 @@ each (Frankfurt). Locally: any Postgres (a Docker one-liner is in `backend/.env.
 - Conventions: snake_case columns (`@map`), UUID ids, `created_at` / `updated_at`.
 - **Row Level Security** is enabled on every table in `public` with no policies (migration `20261120100100_enable_rls`):
   Supabase's public data API sees nothing; the API connects as the table owner. A new table must enable RLS in its own
-  migration — `npx ts-node scripts/check-rls.ts` (in CI) fails otherwise.
+  migration — `npm run db:rls` (in CI) fails otherwise.
 - `schema.prisma` matches the migrations exactly: CI runs `prisma migrate diff --exit-code` after `migrate deploy`.
 
 ## Main tables
@@ -37,12 +37,16 @@ The last four: `20261101100000_security_hardening` (session revocation, admin MF
 
 ## Commands
 
+All database and storage commands run from `backend/` through one runner; the full list, the local/production
+targets and the `CONFIRM_DB` guard are in [`backend/database/README.md`](../backend/database/README.md).
+
 ```bash
 npx prisma validate && npx prisma generate
-npx prisma migrate deploy                       # with DATABASE_URL and DIRECT_URL set
-npx ts-node scripts/check-rls.ts
-npx ts-node scripts/seed-plans.ts --webshop=12 --shoproutes=27 --workshop=57   # idempotent, no users
-ADMIN_EMAIL=you@example.nl npx ts-node scripts/create-admin.ts                 # first super admin only
-ALLOW_DEMO_SEED=yes npx prisma db seed           # LOCAL ONLY: demo logins with public passwords
+npm run db:status                                # local (.env.local); db:prod:status for production (.env)
+CONFIRM_DB=<user@host> npm run db:prod:migrate   # writes to a hosted database must name it
+npm run db:prod:rls
+CONFIRM_DB=<user@host> npm run db:prod:seed:plans -- --webshop=12 --shoproutes=27 --workshop=57   # idempotent, no users
+CONFIRM_DB=<user@host> ADMIN_EMAIL=you@example.nl npm run db:prod:seed:admin                      # first super admin only
+npm run db:seed:demo                             # never on production: demo logins with public passwords
 TEST_DATABASE_URL=... npm run test:e2e           # end-to-end tests on a separate, disposable database
 ```

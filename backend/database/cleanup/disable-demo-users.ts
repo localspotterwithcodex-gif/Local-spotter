@@ -1,10 +1,10 @@
 import { PrismaClient, UserStatus } from '@prisma/client';
 
 /**
- * Disables the three demo logins created by prisma/seed.ts (username login +
+ * Disables the three demo logins created by seeds/seed.ts (username login +
  * password removed, status SUSPENDED). Non-destructive: rows stay so that
  * demo orders/businesses keep their references. Run before real launch:
- *   npm run seed:demo:disable
+ *   npm run db:demo:disable   (production: db:prod:demo:disable)
  */
 const prisma = new PrismaClient();
 
