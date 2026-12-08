@@ -36,3 +36,6 @@ cd backend  && npm run db:test:status && npm run db:test:migrate && npm run test
 cd backend  && npm run db:prod:status                  # READ-ONLY check of the application DB
 ```
 Data lives only in PostgreSQL. See `docs/REPAIR-CHANGELOG.md` for known limitations and open owner decisions.
+
+
+
