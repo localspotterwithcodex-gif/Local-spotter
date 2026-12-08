@@ -31,6 +31,43 @@ interface RouteMapProps {
 
 const TEAL = "#54D1CA";
 
+export interface LeafletHandle {
+  L: typeof Leaflet;
+  map: Leaflet.Map;
+  /** Cleared and redrawn by the owning component whenever its data changes. */
+  layer: Leaflet.LayerGroup;
+}
+
+/** An OpenStreetMap map inside `el`, or null until Leaflet has loaded (it touches `window`, so browser only). */
+export function useLeafletMap(el: React.RefObject<HTMLDivElement | null>): LeafletHandle | null {
+  const [handle, setHandle] = useState<LeafletHandle | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let observer: ResizeObserver | undefined;
+    let map: Leaflet.Map | undefined;
+    void import("leaflet").then((mod) => {
+      const L = (mod.default ?? mod) as typeof Leaflet;
+      if (cancelled || !el.current) return;
+      map = L.map(el.current, { scrollWheelZoom: false, zoomControl: true });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      }).addTo(map);
+      // The box can still change size after the map starts (layout, fonts); Leaflet only loads tiles for the size it knows.
+      const m = map;
+      observer = new ResizeObserver(() => m.invalidateSize());
+      observer.observe(el.current);
+      setHandle({ L, map, layer: L.layerGroup().addTo(map) });
+    });
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      map?.remove();
+    };
+  }, [el]);
+  return handle;
+}
+
 function stopIcon(L: typeof Leaflet, label: string, selected: boolean) {
   const size = selected ? 40 : 32;
   return L.divIcon({
@@ -44,45 +81,18 @@ function stopIcon(L: typeof Leaflet, label: string, selected: boolean) {
 /** OpenStreetMap route map: numbered stops, the walking line and, once the visitor asks for it, their own position. */
 export function RouteMap({ stops, path, pathIsWalking, selectedId, onSelect, userLocation, youAreHereLabel, ariaLabel, className }: RouteMapProps) {
   const el = useRef<HTMLDivElement>(null);
-  const ref = useRef<{ L: typeof Leaflet; map: Leaflet.Map; layer: Leaflet.LayerGroup; markers: Map<string, Leaflet.Marker>; me?: Leaflet.Marker } | null>(null);
-  const [ready, setReady] = useState(false);
+  const m = useLeafletMap(el);
+  const markers = useRef(new Map<string, Leaflet.Marker>());
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
   });
 
-  // Leaflet touches `window`, so it is loaded in the browser only.
-  useEffect(() => {
-    let cancelled = false;
-    let observer: ResizeObserver | undefined;
-    void import("leaflet").then((mod) => {
-      const L = (mod.default ?? mod) as typeof Leaflet;
-      if (cancelled || !el.current) return;
-      const map = L.map(el.current, { scrollWheelZoom: false, zoomControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-      ref.current = { L, map, layer: L.layerGroup().addTo(map), markers: new Map() };
-      // The box can still change size after the map starts (layout, fonts); Leaflet only loads tiles for the size it knows.
-      observer = new ResizeObserver(() => map.invalidateSize());
-      observer.observe(el.current);
-      setReady(true);
-    });
-    return () => {
-      cancelled = true;
-      observer?.disconnect();
-      ref.current?.map.remove();
-      ref.current = null;
-    };
-  }, []);
-
   // Stops and line.
   useEffect(() => {
-    const m = ref.current;
-    if (!ready || !m) return;
+    if (!m) return;
     m.layer.clearLayers();
-    m.markers.clear();
+    markers.current.clear();
     const line = path && path.length > 1 ? path : stops;
     if (line.length > 1) {
       m.L.polyline(line.map((p) => [p.lat, p.lng] as [number, number]), { color: TEAL, weight: 5, opacity: 0.9, dashArray: pathIsWalking ? undefined : "8 10" }).addTo(m.layer);
@@ -91,32 +101,27 @@ export function RouteMap({ stops, path, pathIsWalking, selectedId, onSelect, use
       const marker = m.L.marker([s.lat, s.lng], { icon: stopIcon(m.L, s.label, s.id === selectedId), title: `${s.label}. ${s.name}`, alt: `${s.label}. ${s.name}`, keyboard: true })
         .on("click", () => onSelectRef.current?.(s.id))
         .addTo(m.layer);
-      m.markers.set(s.id, marker);
+      markers.current.set(s.id, marker);
     }
     const pts = [...line, ...stops, ...(userLocation ? [userLocation] : [])];
     if (pts.length === 1) m.map.setView([pts[0].lat, pts[0].lng], 16);
     else if (pts.length > 1) m.map.fitBounds(m.L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])), { padding: [48, 48] });
     // Only the data, not the selection, redraws everything (the selection effect below restyles the pins).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, stops, path, pathIsWalking]);
+  }, [m, stops, path, pathIsWalking]);
 
   // Selected stop.
   useEffect(() => {
-    const m = ref.current;
-    if (!ready || !m) return;
-    for (const s of stops) m.markers.get(s.id)?.setIcon(stopIcon(m.L, s.label, s.id === selectedId)).setZIndexOffset(s.id === selectedId ? 1000 : 0);
+    if (!m) return;
+    for (const s of stops) markers.current.get(s.id)?.setIcon(stopIcon(m.L, s.label, s.id === selectedId)).setZIndexOffset(s.id === selectedId ? 1000 : 0);
     const sel = stops.find((s) => s.id === selectedId);
     if (sel) m.map.panTo([sel.lat, sel.lng]);
-  }, [ready, selectedId, stops]);
+  }, [m, selectedId, stops]);
 
   // "You are here", only after the visitor asked for their location.
   useEffect(() => {
-    const m = ref.current;
-    if (!ready || !m) return;
-    m.me?.remove();
-    m.me = undefined;
-    if (!userLocation) return;
-    m.me = m.L.marker([userLocation.lat, userLocation.lng], {
+    if (!m || !userLocation) return;
+    const me = m.L.marker([userLocation.lat, userLocation.lng], {
       icon: m.L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<span class="block h-[18px] w-[18px] rounded-full border-[3px] border-white bg-ls-navy shadow-md"></span>' }),
       title: youAreHereLabel,
       zIndexOffset: 2000,
@@ -125,7 +130,10 @@ export function RouteMap({ stops, path, pathIsWalking, selectedId, onSelect, use
       .addTo(m.map);
     const pts = [userLocation, ...stops];
     m.map.fitBounds(m.L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])), { padding: [48, 48], maxZoom: 17 });
-  }, [ready, userLocation, stops, youAreHereLabel]);
+    return () => {
+      me.remove();
+    };
+  }, [m, userLocation, stops, youAreHereLabel]);
 
   return <div ref={el} role="region" aria-label={ariaLabel} className={`z-0 bg-[#54D1CA]/10 ${className ?? ""}`} />;
 }
