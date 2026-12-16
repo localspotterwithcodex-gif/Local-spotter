@@ -31,6 +31,7 @@ const PUBLIC_PATHS = [
   "/guest",
   "/businesses",
   "/shoproutes",
+  "/map",
   "/workshops",
   "/terms",
   "/privacy-policy",

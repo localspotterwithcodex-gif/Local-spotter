@@ -12,7 +12,7 @@ import { CreateShopRouteDto, CreateRouteStopDto, UpdateShopRouteDto, UpdateRoute
 import { Prisma, RouteStatus, UserRole, BusinessStatus, SubscriptionStatus } from '@prisma/client';
 import { TranslationService } from '../translation/translation.service';
 
-import { routeStats } from '../common/geo';
+import { boundingBox, hasGeo, haversineKm, routeStats } from '../common/geo';
 import { walkingPath } from './walking-path';
 
 @Injectable()
@@ -116,6 +116,19 @@ export class ShopRoutesService {
     if (query.maxDurationMinutes !== undefined) where.durationMinutes = { lte: query.maxDurationMinutes };
     if (query.featured) where.featured = true;
 
+    const geo = hasGeo(query) ? query : null;
+    if (geo) {
+      // Database pre-filter: a visible stop inside the square around the circle; the exact distance is checked below.
+      const box = boundingBox(geo.lat, geo.lng, geo.radiusKm);
+      where.stops = {
+        some: {
+          business: this.paidShoproutesShop(),
+          latitude: { gte: box.minLat, lte: box.maxLat },
+          longitude: { gte: box.minLng, lte: box.maxLng },
+        },
+      };
+    }
+
     const orderBy: any =
       query.sort === 'distance'
         ? [{ distanceKm: 'asc' }]
@@ -147,6 +160,7 @@ export class ShopRoutesService {
             select: { id: true, name: true, slug: true, city: true, latitude: true, longitude: true },
           },
           stops: {
+            where: { business: this.paidShoproutesShop() },
             orderBy: { sequence: 'asc' },
             include: { business: { select: { id: true, name: true, slug: true, city: true } } },
           },
@@ -159,8 +173,15 @@ export class ShopRoutesService {
       this.prisma.shopRoute.update({ where: { id: r.id }, data: { translations: b.translations as any, sourceLocale: b.sourceLocale } }),
     );
 
+    // shortcut: the exact radius check runs per page, so `total` may count a route just outside the circle; fine while the map loads one page of 100.
+    const data = geo
+      ? routes
+          .map((r) => ({ ...r, nearestStopKm: Math.min(...r.stops.map((s) => haversineKm(geo.lat, geo.lng, Number(s.latitude), Number(s.longitude)))) }))
+          .filter((r) => r.nearestStopKm <= geo.radiusKm)
+      : routes;
+
     return {
-      data: routes,
+      data,
       meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
@@ -173,20 +194,20 @@ export class ShopRoutesService {
     return {
       status: RouteStatus.PUBLISHED,
       deletedAt: null,
-      OR: [
-        { businessId: null },
-        {
-          business: {
-            deletedAt: null,
-            status: BusinessStatus.ACTIVE,
-            subscription: {
-              status: SubscriptionStatus.ACTIVE,
-              currentPeriodEnd: { gt: new Date() },
-              plan: { shoproutesEnabled: true },
-            },
-          },
-        },
-      ],
+      OR: [{ businessId: null }, { business: this.paidShoproutesShop() }],
+    };
+  }
+
+  /** An approved shop whose running plan includes Shoproutes: the only shops the public sees in routes and on the map. */
+  private paidShoproutesShop(): Prisma.BusinessWhereInput {
+    return {
+      deletedAt: null,
+      status: BusinessStatus.ACTIVE,
+      subscription: {
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: { gt: new Date() },
+        plan: { shoproutesEnabled: true },
+      },
     };
   }
 
@@ -207,6 +228,7 @@ export class ShopRoutesService {
           select: { id: true, name: true, slug: true, city: true, latitude: true, longitude: true },
         },
         stops: {
+          where: { business: this.paidShoproutesShop() },
           orderBy: { sequence: 'asc' },
           include: { business: { select: { id: true, name: true, slug: true, city: true, latitude: true, longitude: true } } },
         },
@@ -501,13 +523,7 @@ export class ShopRoutesService {
   // ==========================================
 
   async getMapBusinesses(query: QueryShopRouteDto) {
-    const where: any = {
-      status: BusinessStatus.ACTIVE,
-      subscription: {
-        status: SubscriptionStatus.ACTIVE,
-        currentPeriodEnd: { gt: new Date() },
-      },
-    };
+    const where: any = this.paidShoproutesShop();
 
     if (query.city) {
       where.city = { contains: query.city, mode: 'insensitive' };

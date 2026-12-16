@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Sparkles, SlidersHorizontal, MapPin, Store, ShieldCheck, BadgeCheck, Truck, RotateCcw, ChevronRight, Search, CreditCard, PackageCheck } from "lucide-react";
+import { Sparkles, SlidersHorizontal, MapPin, Store, ShieldCheck, BadgeCheck, Truck, RotateCcw, ChevronRight, Search, CreditCard, PackageCheck, LocateFixed } from "lucide-react";
 import { ConsumerLayout } from "@/layouts/ConsumerLayout";
 import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
 import { SmartSearchInput } from "@/components/search/SmartSearchInput";
@@ -22,9 +22,12 @@ import { useFormat } from "@/i18n/useFormat";
 import { ShopRegistrationModal } from "@/components/modals/ShopRegistrationModal";
 import type { PlanSlug } from "@/types/subscription";
 import { useRecentlyViewed, clearRecentlyViewed } from "@/features/recentlyViewed";
-import { pastelFor } from "@/lib/utils";
+import { useNearMe } from "@/lib/hooks/useNearMe";
 
 type DiscoveryTab = "producten" | "workshops" | "shoproutes";
+
+/** The home page shows only products from shops this close to the visitor (owner's decision). */
+const HOME_RADIUS_KM = 5;
 
 export default function DiscoveryHomePage() {
   const { t } = useLocale();
@@ -43,16 +46,39 @@ export default function DiscoveryHomePage() {
   };
 
   const onProducts = activeTab === "producten";
+  const nearMe = useNearMe(HOME_RADIUS_KM);
+  const { coords: here, enable: enableNearMe } = nearMe;
+  // Visitors who already allowed location see nearby products without a click; others get the prompt below.
+  useEffect(() => {
+    navigator.permissions?.query({ name: "geolocation" }).then((p) => p.state === "granted" && enableNearMe(), () => {});
+  }, [enableNearMe]);
+  // No products until we know where the visitor is: the home page never lists far-away shops.
   const productsRes = useApiResource(
-    `home-products:${selectedCategory ?? ""}:${searchQuery}:${photoWords.join(",")}`,
-    () => api.getProducts({ category: selectedCategory || undefined, query: searchQuery || undefined, anyOf: photoWords.length ? photoWords : undefined })
+    here ? `home-products:${selectedCategory ?? ""}:${searchQuery}:${photoWords.join(",")}:${here.lat}:${here.lng}` : null,
+    () =>
+      api.getProducts({
+        category: selectedCategory || undefined,
+        query: searchQuery || undefined,
+        anyOf: photoWords.length ? photoWords : undefined,
+        lat: here!.lat,
+        lng: here!.lng,
+        radiusKm: HOME_RADIUS_KM,
+      })
+  );
+  const nearbyPrompt = (
+    <EmptyState
+      icon={<LocateFixed className="w-12 h-12 text-ls-pink-text" aria-hidden="true" />}
+      title={t("home.nearby.title", { km: HOME_RADIUS_KM })}
+      description={nearMe.error ? t(nearMe.error) : t("home.nearby.desc")}
+      actionLabel={t("home.nearby.cta")}
+      onAction={nearMe.enable}
+    />
   );
   const businessesRes = useApiResource(`home-businesses:${selectedCity ?? ""}`, () =>
     api.getBusinesses({ city: selectedCity || undefined })
   );
   const workshopsRes = useApiResource("home-workshops", () => api.getWorkshops());
   const routesRes = useApiResource(`home-routes:${selectedCity ?? ""}`, () => api.getShoproutes({ city: selectedCity || undefined }));
-  const categoriesRes = useApiResource("product-categories", () => api.getProductCategories());
   const recent = useRecentlyViewed();
 
   const products = productsRes.data ?? [];
@@ -120,22 +146,6 @@ export default function DiscoveryHomePage() {
             ))}
           </section>
 
-          {(categoriesRes.data ?? []).length > 0 && (
-            <section className="flex flex-col gap-5">
-              <h2 className="font-rubik font-medium text-2xl text-ls-navy">{t("site.home.browseCategory")}</h2>
-              <div className="flex gap-6 overflow-x-auto no-scrollbar pb-1">
-                {(categoriesRes.data ?? []).map((c) => (
-                  <Link key={c.id} href={`/products?category=${encodeURIComponent(c.name)}`} className="group flex flex-col items-center gap-2 w-24 shrink-0">
-                    <span className={`w-20 h-20 rounded-full ${pastelFor(c.id)} flex items-center justify-center text-2xl font-extrabold text-ls-navy group-hover:ring-2 group-hover:ring-ls-pink transition`} aria-hidden="true">
-                      {c.icon && c.icon.length <= 4 ? c.icon : c.name.charAt(0)}
-                    </span>
-                    <span className="text-[13px] font-bold text-ls-navy text-center leading-tight">{c.name}</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
           {recent.length > 0 && (
             <HomeRow title={t("site.home.recent")} action={<button type="button" onClick={clearRecentlyViewed} className="text-sm font-bold text-ls-navy underline underline-offset-4">{t("site.home.clearHistory")}</button>}>
               <div className="grid grid-cols-6 gap-5">
@@ -147,7 +157,9 @@ export default function DiscoveryHomePage() {
           )}
 
           <HomeRow title={t("home.popularProducts")} href="/products" linkLabel={t("site.home.seeAll")}>
-            {productsRes.loading ? (
+            {!here ? (
+              nearbyPrompt
+            ) : productsRes.loading ? (
               <div className="grid grid-cols-5 gap-5">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <ProductCardSkeleton key={i} />
@@ -156,7 +168,7 @@ export default function DiscoveryHomePage() {
             ) : productsRes.error ? (
               <ErrorState message={productsRes.error} onRetry={productsRes.reload} />
             ) : products.length === 0 ? (
-              <EmptyState title={t("home.noProductsTitle")} description={t("home.noProductsDesc")} />
+              <EmptyState title={t("home.noProductsTitle")} description={t("home.nearby.none", { km: HOME_RADIUS_KM })} />
             ) : (
               <div className="grid grid-cols-5 gap-x-5 gap-y-8">
                 {products.slice(0, 10).map((product) => (
@@ -310,10 +322,12 @@ export default function DiscoveryHomePage() {
                 <Sparkles className="w-4 h-4 text-[#EA89B1]" />
                 {t("home.popularProducts")}
               </h2>
-              <span className="text-xs font-bold text-[#5F6B7D]">{t("home.results", { n: products.length })}</span>
+              {here && <span className="text-xs font-bold text-[#5F6B7D]">{t("home.results", { n: products.length })}</span>}
             </div>
 
-            {productsRes.loading ? (
+            {!here ? (
+              nearbyPrompt
+            ) : productsRes.loading ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <ProductCardSkeleton key={i} />

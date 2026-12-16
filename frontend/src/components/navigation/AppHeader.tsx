@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag, LogOut, X, Store, MapPin, Calendar, Home, MessageCircle, Bell, Heart, UserRound } from "lucide-react";
+import { Menu, ShoppingBag, LogOut, X, Store, MapPin, Map as MapIcon, Calendar, Home, MessageCircle, Bell, Heart, UserRound } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useLocale } from "@/i18n/LocaleContext";
@@ -48,6 +48,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ title, onMenuClick }) => {
     { label: t("nav.products"), href: "/products", icon: ShoppingBag },
     { label: t("nav.localShops"), href: "/businesses", icon: Store },
     { label: t("nav.shopRoutes"), href: "/shoproutes", icon: MapPin },
+    { label: t("nav.map"), href: "/map", icon: MapIcon },
     { label: t("nav.workshops"), href: "/workshops", icon: Calendar },
   ];
   // Consumers have no chat tab in the bottom nav (design): messages, notifications and favourites live here.

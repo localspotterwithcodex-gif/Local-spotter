@@ -51,6 +51,8 @@ export interface RawProduct {
 
 export interface RawBusiness {
   id: string;
+  /** Only on "near me" queries. */
+  distanceKm?: Dec | null;
   ownerProfileId: string;
   name: string;
   slug: string;
@@ -222,6 +224,7 @@ export function toBusiness(r: RawBusiness): Business {
     subscriptionPlan: slug,
     status: r.status === "ACTIVE" ? "ACTIVE" : r.status === "PENDING_APPROVAL" ? "PENDING_APPROVAL" : "INACTIVE",
     createdAt: r.createdAt,
+    distanceKm: r.distanceKm === null || r.distanceKm === undefined ? undefined : num(r.distanceKm),
   };
 }
 

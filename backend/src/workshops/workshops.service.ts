@@ -224,9 +224,16 @@ export class WorkshopsService {
       (user?.role === UserRole.BUSINESS_OWNER &&
         workshop.business.ownerProfileId === ownerProfile?.id);
 
+    // Like the public list: a link to a workshop of a shop whose plan no longer includes workshops is not public either.
+    const sub = workshop.business.subscription;
+    const paid =
+      workshop.business.status === BusinessStatus.ACTIVE &&
+      sub?.status === SubscriptionStatus.ACTIVE &&
+      sub.currentPeriodEnd > new Date() &&
+      !!sub.plan?.workshopsEnabled;
     if (
       !isOwnerOrAdmin &&
-      (workshop.status === WorkshopStatus.DRAFT || workshop.status === WorkshopStatus.CANCELLED)
+      (workshop.status === WorkshopStatus.DRAFT || workshop.status === WorkshopStatus.CANCELLED || !paid)
     ) {
       throw new ForbiddenException('Je hebt geen toegang tot deze workshop');
     }

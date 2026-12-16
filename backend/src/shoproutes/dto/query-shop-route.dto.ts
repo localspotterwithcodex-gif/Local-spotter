@@ -1,8 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsNumber, IsOptional, IsString, IsUUID, MaxLength, Min, Max } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
+import { GeoQueryDto } from '../../common/dto/geo-query.dto';
 
-export class QueryShopRouteDto {
+/** lat/lng/radiusKm: only routes with a stop within the radius (the nearby map). */
+export class QueryShopRouteDto extends GeoQueryDto {
   @ApiPropertyOptional({ description: 'Page number' })
   @IsOptional()
   @Type(() => Number)
