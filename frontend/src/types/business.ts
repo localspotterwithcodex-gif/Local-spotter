@@ -74,5 +74,7 @@ export interface Business {
   productCount: number;
   subscriptionPlan: PlanSlug;
   status: "ACTIVE" | "PENDING_APPROVAL" | "INACTIVE";
+  /** Distance from the visitor, only on "near me" queries. */
+  distanceKm?: number;
   createdAt: string;
 }

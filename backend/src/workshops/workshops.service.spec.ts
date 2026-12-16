@@ -12,7 +12,7 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { UserRole, WorkshopStatus, BookingStatus, BusinessStatus, SessionStatus } from '@prisma/client';
+import { UserRole, WorkshopStatus, BookingStatus, BusinessStatus, SessionStatus, SubscriptionStatus } from '@prisma/client';
 import { withEntitlementAsserts } from '../subscriptions/entitlement-test-stub';
 
 describe('WorkshopsService', () => {
@@ -741,6 +741,18 @@ describe('WorkshopsService', () => {
 
       const result = await service.getWorkshopById('workshop-1', mockUserAdmin);
       expect(result.id).toBe('workshop-1');
+    });
+
+    it('shows a workshop to the public only while the shop plan includes workshops', async () => {
+      const withPlan = (workshopsEnabled: boolean) => ({
+        ...mockWorkshop,
+        sessions: [],
+        business: { ...mockWorkshop.business, subscription: { status: SubscriptionStatus.ACTIVE, currentPeriodEnd: new Date(Date.now() + 86400000), plan: { workshopsEnabled } } },
+      });
+      prisma.workshop.findUnique.mockResolvedValue(withPlan(false));
+      await expect(service.getWorkshopById('workshop-1', undefined)).rejects.toThrow(ForbiddenException);
+      prisma.workshop.findUnique.mockResolvedValue(withPlan(true));
+      await expect(service.getWorkshopById('workshop-1', undefined)).resolves.toMatchObject({ id: 'workshop-1' });
     });
   });
 

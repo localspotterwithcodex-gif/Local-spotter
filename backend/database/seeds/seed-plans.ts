@@ -1,7 +1,7 @@
 /**
  * Creates or updates the three subscription plans (staging/production). Creates no users.
  *
- *   npm run db:prod:seed:plans -- --webshop=12 --shoproutes=27 --workshop=57
+ *   npm run db:prod:seed:plans -- --webshop=24.95 --shoproutes=34.95 --workshop=54.95
  *
  * Prices are monthly, in EUR, and always passed in (never hardcoded). Safe to re-run: an existing plan only
  * gets the new price; commission and active/inactive set in the admin panel are left alone.

@@ -75,6 +75,7 @@ export const TopNav: React.FC = () => {
     ...(categories.data ?? []).slice(0, 8).map((c) => ({ label: c.name, href: `/products?category=${encodeURIComponent(c.name)}`, base: "/products" })),
     { label: t("nav.workshops"), href: "/workshops", base: "/workshops" },
     { label: t("nav.shopRoutes"), href: "/shoproutes", base: "/shoproutes" },
+    { label: t("nav.map"), href: "/map", base: "/map" },
     { label: t("nav.localShops"), href: "/businesses", base: "/businesses" },
   ];
   const accountHref = role === "BUSINESS_OWNER" ? "/owner/settings" : role === "SUPER_ADMIN" ? "/admin" : "/account";

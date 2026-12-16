@@ -672,9 +672,12 @@ export const api = {
     maxDistanceKm?: number;
     maxDurationMinutes?: number;
     sort?: "featured" | "newest" | "distance" | "duration";
+    lat?: number;
+    lng?: number;
+    radiusKm?: number;
   }): Promise<Shoproute[]> {
     const res = await apiClient.get<RawRoute[] | { data: RawRoute[] }>(
-      `/shop-routes${qs({ city: params?.city, limit: params?.limit, theme: params?.theme, maxDistanceKm: params?.maxDistanceKm, maxDurationMinutes: params?.maxDurationMinutes, sort: params?.sort })}`
+      `/shop-routes${qs({ city: params?.city, limit: params?.limit, theme: params?.theme, maxDistanceKm: params?.maxDistanceKm, maxDurationMinutes: params?.maxDurationMinutes, sort: params?.sort, lat: params?.lat, lng: params?.lng, radiusKm: params?.radiusKm })}`
     );
     return unwrap(res).map(toShoproute);
   },

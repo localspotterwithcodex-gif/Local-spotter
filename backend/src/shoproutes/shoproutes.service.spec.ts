@@ -310,6 +310,22 @@ describe('ShopRoutesService', () => {
       expect(sub.plan).toEqual({ shoproutesEnabled: true });
       // search must not clobber the visibility OR
       expect(where.AND).toHaveLength(1);
+      // stops of shops that do not pay for Shoproutes are left out too
+      const stopShop = prisma.shopRoute.findMany.mock.calls[0][0].include.stops.where.business;
+      expect(stopShop.subscription.plan).toEqual({ shoproutesEnabled: true });
+    });
+
+    it('lists only routes with a visible stop within the radius when a location is given', async () => {
+      prisma.shopRoute.findMany.mockResolvedValue([
+        { id: 'near', stops: [{ latitude: 52.09, longitude: 5.12 }] },
+        { id: 'far', stops: [{ latitude: 52.16, longitude: 5.12 }] }, // ~7.8 km north: inside the pre-filter square, outside the circle
+      ]);
+      prisma.shopRoute.count.mockResolvedValue(2);
+      const result = await service.getPublicRoutes({ lat: 52.09, lng: 5.12, radiusKm: 5 } as any);
+      expect(result.data.map((r: any) => r.id)).toEqual(['near']);
+      const stopWhere = prisma.shopRoute.findMany.mock.calls[0][0].where.stops.some;
+      expect(stopWhere.business.subscription.plan).toEqual({ shoproutesEnabled: true });
+      expect(stopWhere.latitude.lte).toBeGreaterThan(52.13);
     });
 
     it('filters by theme, length and duration and lists featured routes first', async () => {

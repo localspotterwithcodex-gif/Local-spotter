@@ -28,6 +28,13 @@
       "port": 3000
     },
     {
+      "name": "frontend-live-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "frontend", "run", "dev"],
+      "env": { "BACKEND_URL": "https://api.localspotter.nl" },
+      "port": 3000
+    },
+    {
       "name": "frontend-prod",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--prefix", "frontend", "next", "start", "frontend", "-p", "3001"],

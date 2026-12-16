@@ -3,8 +3,10 @@
  *
  *   ADMIN_EMAIL=you@your-domain.nl npm run db:prod:seed:admin
  *
- * The password is typed interactively (hidden, asked twice). Refuses when a super admin already exists
- * or the e-mail is taken. At first login the admin must enrol the authenticator app (needs ENCRYPTION_KEY).
+ * The password is typed interactively (hidden, asked twice). Refuses when a usable super admin (active, with a
+ * password) already exists, or the e-mail belongs to another account. A locked super admin (no password, e.g. the
+ * demo admin after `db:demo:disable`) given by its e-mail gets the new password and is unlocked.
+ * At first login the admin must enrol the authenticator app (needs ENCRYPTION_KEY).
  */
 import { PrismaClient, UserRole, UserStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -68,9 +70,10 @@ async function main() {
   if (!process.stdin.isTTY) throw new Error('Run this in an interactive terminal: the password must be typed, not piped');
 
   const prisma = new PrismaClient();
+  const usableAdmin = { role: UserRole.SUPER_ADMIN, deletedAt: null, status: UserStatus.ACTIVE, passwordHash: { not: null } };
   try {
     console.log(`Target database: ${describeTarget()}`);
-    if (await prisma.user.findFirst({ where: { role: UserRole.SUPER_ADMIN, deletedAt: null }, select: { id: true } })) {
+    if (await prisma.user.findFirst({ where: usableAdmin, select: { id: true } })) {
       throw new Error('A super admin already exists. This script only creates the first one.');
     }
 
@@ -83,11 +86,19 @@ async function main() {
     // Check and insert together, so two runs at the same time cannot create two admins.
     const admin = await prisma.$transaction(
       async (tx) => {
-        if (await tx.user.findFirst({ where: { role: UserRole.SUPER_ADMIN, deletedAt: null }, select: { id: true } })) {
+        if (await tx.user.findFirst({ where: usableAdmin, select: { id: true } })) {
           throw new Error('A super admin already exists. This script only creates the first one.');
         }
-        if (await tx.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } })) {
-          throw new Error('That e-mail address already belongs to an account.');
+        const existing = await tx.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true, role: true, passwordHash: true, deletedAt: true } });
+        if (existing) {
+          const locked = existing.role === UserRole.SUPER_ADMIN && !existing.passwordHash && !existing.deletedAt;
+          if (!locked) throw new Error('That e-mail address already belongs to an account.');
+          // sessionVersion bump: any session from the account's demo days is void
+          return tx.user.update({
+            where: { id: existing.id },
+            data: { passwordHash, status: UserStatus.ACTIVE, emailVerifiedAt: new Date(), sessionVersion: { increment: 1 } },
+            select: { id: true, email: true },
+          });
         }
         return tx.user.create({
           data: { email, passwordHash, role: UserRole.SUPER_ADMIN, status: UserStatus.ACTIVE, emailVerifiedAt: new Date() },

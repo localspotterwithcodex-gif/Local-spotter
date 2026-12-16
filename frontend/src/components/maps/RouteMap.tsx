@@ -68,6 +68,15 @@ export function useLeafletMap(el: React.RefObject<HTMLDivElement | null>): Leafl
   return handle;
 }
 
+/** The visitor's own position: a navy dot with a permanent label. */
+export function youAreHereMarker(L: typeof Leaflet, at: MapPoint, label: string): Leaflet.Marker {
+  return L.marker([at.lat, at.lng], {
+    icon: L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<span class="block h-[18px] w-[18px] rounded-full border-[3px] border-white bg-ls-navy shadow-md"></span>' }),
+    title: label,
+    zIndexOffset: 2000,
+  }).bindTooltip(label, { permanent: true, direction: "top", offset: [0, -10] });
+}
+
 function stopIcon(L: typeof Leaflet, label: string, selected: boolean) {
   const size = selected ? 40 : 32;
   return L.divIcon({
@@ -121,13 +130,7 @@ export function RouteMap({ stops, path, pathIsWalking, selectedId, onSelect, use
   // "You are here", only after the visitor asked for their location.
   useEffect(() => {
     if (!m || !userLocation) return;
-    const me = m.L.marker([userLocation.lat, userLocation.lng], {
-      icon: m.L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<span class="block h-[18px] w-[18px] rounded-full border-[3px] border-white bg-ls-navy shadow-md"></span>' }),
-      title: youAreHereLabel,
-      zIndexOffset: 2000,
-    })
-      .bindTooltip(youAreHereLabel, { permanent: true, direction: "top", offset: [0, -10] })
-      .addTo(m.map);
+    const me = youAreHereMarker(m.L, userLocation, youAreHereLabel).addTo(m.map);
     const pts = [userLocation, ...stops];
     m.map.fitBounds(m.L.latLngBounds(pts.map((p) => [p.lat, p.lng] as [number, number])), { padding: [48, 48], maxZoom: 17 });
     return () => {
